@@ -1,5 +1,8 @@
 # Reishi Balm (Vanilla Fixes)
 
+> [!CAUTION]
+> Work in progress: this mod has not been fully tested yet. Expect bugs.
+
 Project Zomboid (Build 42) mod: small fixes for vanilla bugs.
 
 - [Aim toggle](#aim-toggle): with **Options > Controls > "Toggle Left Control key to Aim"** on, right-click no longer
