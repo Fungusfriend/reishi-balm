@@ -25,18 +25,18 @@ for.
 
 "Long" means hold for about a second; "short" means a quick tap (under 0.4 s).
 
-| # | Case | Pass |
+| # | Case | Last run |
 |---|---|---|
-| A1 | **Repro without the fix.** Mod off. Long right-click: the player keeps aiming after release. Long right-click again: aiming stops. | [ ] |
-| A2 | **Long right-click.** Mod on. The player aims while held and stops on release. `AimToggle: undid force-aim toggle` logged. | [ ] |
-| A3 | **Short right-click.** Aims while held, stops on release. No log line. | [ ] |
-| A4 | **Ctrl toggles.** Tap Left Ctrl: aiming stays on. Tap again: off. No log line. | [ ] |
-| A5 | **Right-click while toggled on.** Tap Ctrl (aiming on), long right-click and release: still aiming. Tap Ctrl: off. | [ ] |
-| A6 | **Ctrl held.** Hold Left Ctrl for a second: aims while held, stops on release (vanilla hold behaviour). | [ ] |
-| A7 | **Right-click over inventory.** Long right-click on an item in an inventory window: context menu, no aim afterwards. | [ ] |
-| A8 | **Option off.** Turn the option off: right-click and Ctrl both aim only while held. No log lines. | [ ] |
-| A9 | **Rebound.** Aim alt key set to a keyboard key (e.g. C): tapping it toggles. Restore the default after. | [ ] |
-| A10 | **Multiplayer.** Join a server that has the mod in its mod list: cases A2 and A4 behave the same. | [ ] |
+| A1 | **Repro without the fix.** Mod off. Long right-click: the player keeps aiming after release. Long right-click again: aiming stops. | |
+| A2 | **Long right-click.** Mod on. The player aims while held and stops on release. `AimToggle: undid force-aim toggle` logged. | |
+| A3 | **Short right-click.** Aims while held, stops on release. No log line. | |
+| A4 | **Ctrl toggles.** Tap Left Ctrl: aiming stays on. Tap again: off. No log line. | |
+| A5 | **Right-click while toggled on.** Tap Ctrl (aiming on), long right-click and release: still aiming. Tap Ctrl: off. | |
+| A6 | **Ctrl held.** Hold Left Ctrl for a second: aims while held, stops on release (vanilla hold behaviour). | |
+| A7 | **Right-click over inventory.** Long right-click on an item in an inventory window: context menu, no aim afterwards. | |
+| A8 | **Option off.** Turn the option off: right-click and Ctrl both aim only while held. No log lines. | |
+| A9 | **Rebound.** Aim alt key set to a keyboard key (e.g. C): tapping it toggles. Restore the default after. | |
+| A10 | **Multiplayer.** Join a server that has the mod in its mod list: cases A2 and A4 behave the same. | |
 
 ## Seasoning menu
 
@@ -45,18 +45,18 @@ for.
 - To age items, use the debug item editor (right-click the item > Edit Item) and set Age. Basil is fresh below age 6,
   stale from 6 and rotten from 10 (DaysFresh 6, DaysTotallyRotten 10 in build 42 scripts).
 
-| # | Case | Pass |
+| # | Case | Last run |
 |---|---|---|
-| S1 | **Repro without the fix.** Mod off. Right-click the pot > Stew (or Create Stew from ...): one "Salt (Spice)" entry per salt shaker. | [ ] |
-| S2 | **Collapsed.** Mod on. Same menu: one entry each for Salt, Pepper, Basil, Butter. `SeasoningMenu: collapsed N duplicate option(s)` logged. | [ ] |
-| S3 | **Nearest to stale.** Basil at ages 1, 2, 4, 5 (all fresh). Add Basil from the menu: the one at age 5 is used (the others keep their age). | [ ] |
-| S4 | **Stages kept apart.** Set one Basil to age 7 (stale): two entries, "Basil (Fresh)" and "Basil (Stale)". Each adds a basil of that stage. | [ ] |
-| S5 | **Least left on a tie.** Use some of one salt shaker (add it to a stew once). Next time, Salt adds from the partly used shaker. | [ ] |
-| S6 | **Frozen.** One Butter in a freezer until frozen, one thawed, both in reach: two entries; the frozen one greyed out with vanilla's tooltip. | [ ] |
-| S7 | **Containers.** Spread the salt across the main inventory, a bag and a nearby counter: still one entry; selecting it walks to / takes from the right container. | [ ] |
-| S8 | **Salad and soup.** Cases S2 and S4 in the bowl's Salad menu and the pot's Soup menu. | [ ] |
-| S9 | **Ingredients unchanged.** Non-seasoning food (several carrots) and the "Add random ..." entries look as they do with the mod off. | [ ] |
-| S10 | **Multiplayer.** On a server that has the mod in its mod list, S2 and S3 behave the same, and the ingredient is added. | [ ] |
+| S1 | **Repro without the fix.** Mod off. Right-click the pot > Stew (or Create Stew from ...): one "Salt (Spice)" entry per salt shaker. | |
+| S2 | **Collapsed.** Mod on. Same menu: one entry each for Salt, Pepper, Basil, Butter. `SeasoningMenu: collapsed N duplicate option(s)` logged. | |
+| S3 | **Nearest to stale.** Basil at ages 1, 2, 4, 5 (all fresh). Add Basil from the menu: the one at age 5 is used (the others keep their age). | |
+| S4 | **Stages kept apart.** Set one Basil to age 7 (stale): two entries, "Basil (Fresh)" and "Basil (Stale)". Each adds a basil of that stage. | |
+| S5 | **Least left on a tie.** Use some of one salt shaker (add it to a stew once). Next time, Salt adds from the partly used shaker. | |
+| S6 | **Frozen.** One Butter in a freezer until frozen, one thawed, both in reach: two entries; the frozen one greyed out with vanilla's tooltip. | |
+| S7 | **Containers.** Spread the salt across the main inventory, a bag and a nearby counter: still one entry; selecting it walks to / takes from the right container. | |
+| S8 | **Salad and soup.** Cases S2 and S4 in the bowl's Salad menu and the pot's Soup menu. | |
+| S9 | **Ingredients unchanged.** Non-seasoning food (several carrots) and the "Add random ..." entries look as they do with the mod off. | |
+| S10 | **Multiplayer.** On a server that has the mod in its mod list, S2 and S3 behave the same, and the ingredient is added. | |
 
 ## Reload speed
 
@@ -65,22 +65,22 @@ for.
 - "Errors" means the error counter in the corner of the screen (debug mode) and `ERROR` lines in `console.txt`.
 - With `-debug`, startup logs `ReloadSpeed: vanilla setReloadSpeed has the ammo strap bug; using the fixed copy`.
 
-| # | Case | Pass |
+| # | Case | Last run |
 |---|---|---|
-| R1 | **Repro without the fix.** Mod off. Wear the ALICE Belt and Suspenders, no bandolier. Reload the SN38 Revolver with R: an error at the start, then the counter climbs until the reload ends. | [ ] |
-| R2 | **Revolver.** Mod on, same setup: the revolver reloads, no errors. Startup log line shown. | [ ] |
-| R3 | **Shotgun.** Same with the JS-2000 Shotgun and 12g Rounds: reloads, no errors. | [ ] |
-| R4 | **Other holders.** R2 and R3 with the Chest Rig, then the Holster - Shoulder, in place of the ALICE belt. | [ ] |
-| R5 | **Bandolier still counts.** ALICE belt plus Bullets Bandolier: the revolver reloads visibly faster than in R2. Shells Bandolier: the shotgun does. | [ ] |
-| R6 | **Magazines unchanged.** ALICE belt, M9 Pistol: swapping magazines is faster than without the belt, as in vanilla. No errors. | [ ] |
-| R7 | **Rack and unload.** ALICE belt, no bandolier, revolver in hand: unload it (context menu) and rack it. No errors. | [ ] |
-| R8 | **Multiplayer.** On a dedicated server with the mod in its mod list: R2 and R3, and the rounds end up in the gun (check the ammo count after reloading and after relogging). No errors in the client's `console.txt` or the server's `server-console.txt`. | [ ] |
+| R1 | **Repro without the fix.** Mod off. Wear the ALICE Belt and Suspenders, no bandolier. Reload the SN38 Revolver with R: an error at the start, then the counter climbs until the reload ends. | |
+| R2 | **Revolver.** Mod on, same setup: the revolver reloads, no errors. Startup log line shown. | |
+| R3 | **Shotgun.** Same with the JS-2000 Shotgun and 12g Rounds: reloads, no errors. | |
+| R4 | **Other holders.** R2 and R3 with the Chest Rig, then the Holster - Shoulder, in place of the ALICE belt. | |
+| R5 | **Bandolier still counts.** ALICE belt plus Bullets Bandolier: the revolver reloads visibly faster than in R2. Shells Bandolier: the shotgun does. | |
+| R6 | **Magazines unchanged.** ALICE belt, M9 Pistol: swapping magazines is faster than without the belt, as in vanilla. No errors. | |
+| R7 | **Rack and unload.** ALICE belt, no bandolier, revolver in hand: unload it (context menu) and rack it. No errors. | |
+| R8 | **Multiplayer.** On a dedicated server with the mod in its mod list: R2 and R3, and the rounds end up in the gun (check the ammo count after reloading and after relogging). No errors in the client's `console.txt` or the server's `server-console.txt`. | |
 
 ## All
 
-| # | Case | Pass |
+| # | Case | Last run |
 |---|---|---|
-| B1 | **No errors.** Search `console.txt` for `ReishiBalm`, `ERROR` and `tried to call nil`. No `isn't available in this build`, `fix not applied` or `has changed` line. | [ ] |
+| B1 | **No errors.** Search `console.txt` for `ReishiBalm`, `ERROR` and `tried to call nil`. No `isn't available in this build`, `fix not applied` or `has changed` line. | |
 
 ## Results
 
