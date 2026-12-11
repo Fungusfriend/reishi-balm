@@ -1,0 +1,4 @@
+name=Reishi Balm (Vanilla Fixes)
+id=ReishiBalm
+description=Small fixes for vanilla bugs. With "Toggle Left Control key to Aim" on, right-click no longer toggles aiming. Seasonings are listed once each when adding to a stew, soup or salad, using the one closest to going off. Reloading a revolver or shotgun while wearing an ALICE belt, chest rig or shoulder holster no longer throws errors. In multiplayer the server must have it too.
+versionMin=42.0.0

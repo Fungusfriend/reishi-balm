@@ -1,0 +1,6 @@
+﻿# Editor / OS clutter
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.zip

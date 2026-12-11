@@ -1,0 +1,136 @@
+# Reishi Balm (Vanilla Fixes)
+
+Project Zomboid (Build 42) mod: small fixes for vanilla bugs.
+
+- [Aim toggle](#aim-toggle): with **Options > Controls > "Toggle Left Control key to Aim"** on, right-click no longer
+  toggles aiming.
+- [Seasoning menu](#seasoning-menu): when adding to a stew, soup, salad or other evolved recipe, each seasoning is
+  listed once instead of once per item, and the one picked is the one closest to going off.
+- [Reload speed](#reload-speed): no error when reloading a revolver or shotgun while wearing an ALICE belt, chest rig
+  or shoulder holster without an ammo strap.
+
+Each fix can be turned off from another mod:
+
+```lua
+ReishiBalm.AimToggle.enabled = false
+ReishiBalm.SeasoningMenu.enabled = false
+ReishiBalm.ReloadSpeed.enabled = false
+```
+
+## Aim toggle
+
+With the toggle option on, only the keyboard Aim key (Left Ctrl by default) toggles; holding right-click aims while
+held, as with the option off.
+
+### The bug
+
+The Aim keybind has a primary key (Left Ctrl, code 29) and an alt key (right mouse, code 10001, saved as
+`Aim=key:29;altCode:10001` in `Lua\keysB42.ini`). With the toggle option on, both feed one `TimedInputHandler`
+(`CharacterInputComponent.toggleAim`). On release, `CharacterInputComponent.updateToggleToAim` toggles force-aim when
+
+```java
+toggleAim.wasMouseKey() != toggleAim.isKeyClicked()   // clicked = released within 400 ms
+```
+
+So a keyboard key toggles on a short tap, as intended, but a mouse button toggles after a hold of **400 ms or more**.
+Nearly every right-click aim lasts that long, so releasing it leaves the player aiming, and the next long right-click
+turns it off. A short right-click (under 400 ms) doesn't toggle.
+
+### The fix
+
+Lua can't change that Java code, so `AimToggle.lua` mirrors the press tracking on `OnTick` for player 1 (the only
+player that uses keyboard and mouse): which Aim key started the press (primary first, then alt, as
+`GameKeyboard.whichKeyDown` does), and when it was released. If force-aim flips within 2 ticks of releasing a press a
+mouse button started, it sets it back. Force-aim changes at any other time (another mod, the debug Firearm panel) are
+left alone.
+
+Depending on where `OnTick` falls in the frame, the undo can come one frame after vanilla's toggle, so force-aim may
+be on for one frame after the release.
+
+Keys are judged by code, not by slot: if Aim is rebound so a mouse button is primary and a key is alt, the key toggles
+and the mouse button doesn't.
+
+## Seasoning menu
+
+### The bug
+
+Right-clicking a pot of stew, soup, a salad bowl or another evolved recipe (or an ingredient for one) gives a submenu
+with one entry per usable item. `ISInventoryPaneContextMenu.doEvorecipeMenu` deduplicates non-seasoning food by type
+and amount used, but seasonings (items with `Spice = true`: salt, pepper, herbs, butter, mayonnaise, vinegar and so
+on) skip that check. Ten salt shakers in reach give ten identical "Salt (Spice)" entries.
+
+### The fix
+
+`SeasoningMenu.lua` lets vanilla build the submenu as usual, then collapses entries that look the same (same item
+type, same label, same availability and tooltip) to one. Labels include the freshness stage, so "Basil (Fresh)" and
+"Basil (Stale)" stay separate entries, as do frozen and thawed items.
+
+The entry kept is the one whose item is closest to its next stage: a fresh item closest to going stale, a stale item
+closest to going rotten. Items that don't go off (salt, dried herbs) or are already rotten have no next stage; among
+those, the one with the least left is kept, so open containers get finished first. If they're equal in that too,
+vanilla's first is kept. The entry keeps its place in the list.
+
+Time to the next stage is measured in item age, so it doesn't account for a fridge slowing the decay of one copy.
+
+It doesn't change non-seasoning food, which vanilla already deduplicates (keeping the first it finds), or the "Add
+random ..." entries.
+
+`addItemInEvoRecipe` runs once per item as in vanilla, so mods that wrap it still see every item; only entries it
+added for duplicates are removed afterwards.
+
+## Reload speed
+
+### The bug
+
+Reported on the forums as
+[42.22.0 Error when reloading a revolver while wearing ALICE belt and suspenders](https://theindiestone.com/forums/topic/102797-42220-error-when-reloading-a-revolver-while-wearing-alice-belt-and-suspenders/).
+Still present in 42.22.2.
+
+`ISReloadWeaponAction.setReloadSpeed` gives a 15% faster reload when the right ammo holder is worn. Since 42.22.0
+its check also runs when a worn item has the `ReloadFastMagazines` tag (ALICE belt and suspenders, chest rigs, the
+shoulder holster). For a gun that doesn't take magazines it then compares the ammo strap's name without checking
+that a strap is worn:
+
+```lua
+strap:getClothingItemName() == "AmmoStrap_Bullets"   -- revolvers; "AmmoStrap_Shells" for shotguns
+```
+
+With no bandolier, `strap` is nil and that errors: `attempted index: getClothingItemName of non-table: null`. The
+reload's `initVars` stops there, so `update()` errors every frame (`__sub not defined`) until the reload ends. The
+server runs `initVars` too in multiplayer. Racking, unloading and loading bullets into a magazine call the same
+function, so they error the same way while a revolver or shotgun is in hand.
+
+### The fix
+
+`ReloadSpeedVanilla.lua` is a copy of vanilla's `setReloadSpeed` with `strap and` added before the two name checks,
+so a missing strap counts as no strap. Nothing else changes: the speed is what vanilla gives whenever it doesn't error
+(checked offline against the game's own file in every combination of gun, strap, tags, racking and driving).
+
+`ReloadSpeed.lua` installs it only while vanilla still has the bug: at load it runs vanilla's function on a stand-in
+character in the failing state, and replaces it only if that fails on the ammo strap. If a game update fixes or
+changes the function, vanilla's is kept and a line in `console.txt` says why. It's in `shared`, so it runs on the
+server as well as the client.
+
+## Testing
+
+See [TESTING.md](TESTING.md). Offline tests: `.\tests\run-tests.ps1` (needs LuaJIT). They model vanilla's aim toggle
+from the bytecode and a reduced evolved-recipe menu, and check each fix against them. The reload speed tests load the
+game's own `ISReloadWeaponAction.lua` from the install (found through pz-tools, or `-GameDir`); without it they use a
+model of the bug.
+
+## Contributing
+
+Bug reports, fixes and translations are welcome: see the shared
+[contributing guide](https://github.com/Fungusfriend/pz-tools/blob/main/CONTRIBUTING.md) in pz-tools.
+
+## License
+
+Copyright (C) 2026 Fungusfriend. Licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later):
+see [LICENSE](LICENSE). A copy ships with the mod in `Contents/mods/ReishiBalm/LICENSE`.
+
+`ReloadSpeedVanilla.lua` ports Lua code from Project Zomboid (`ISReloadWeaponAction.setReloadSpeed`), which belongs
+to The Indie Stone. That file is not licensed under the GPL; its header says so.
+
+Additional permission under GNU GPL version 3 section 7: If you modify this mod, or any covered work, by combining it
+with `ReloadSpeedVanilla.lua` (or a modified version of it), containing parts covered by the terms of Project
+Zomboid's licence, the licensors of this mod grant you additional permission to convey the resulting work.

@@ -1,0 +1,181 @@
+# Decisions
+
+Why Reishi Balm (Vanilla Fixes), formerly Fungal Vanilla Fixes and Aim Toggle Fix, is the way it is: the reason, what
+was rejected, and who decided. What the mod does is in the README. Decisions that apply to every Fungusfriend mod
+(licensing, layout, testing) are in
+[pz-tools `DECISIONS.md`](https://github.com/Fungusfriend/pz-tools/blob/main/DECISIONS.md).
+
+One entry per decision. Add new entries at the end. When a decision changes, add a new entry and mark the old one
+superseded rather than editing it. "By" is "Fungusfriend" for Fungusfriend's own instructions and "Claude, accepted by
+Fungusfriend" when Claude Code proposed it and Fungusfriend agreed. Entries up to 2026-12-08 were backfilled from a
+review of the work sessions.
+
+A superseded entry gets a strikethrough on its heading and, as its first line, a **Status:** line saying when and by
+what it was superseded, with a link. Don't otherwise change the heading: GitHub builds the anchor from the heading
+text, so an emoji or added word would break links to the entry.
+
+---
+
+### Only the Aim key toggles aiming
+
+- **Date:** 2026-12-08
+- **Decision:** Only the keyboard Aim key toggles aiming. Right-click no longer does.
+- **Reason:** The options menu says specifically the key toggles aiming, not that aiming is toggled in general. Also,
+  toggling aiming with a held right-click is cumbersome and odd.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### ~~Local only, not deployed~~
+
+- **Status:** ❌ Superseded 2026-12-10 by [On GitHub, after review](#on-github-after-review).
+- **Date:** 2026-12-08
+- **Decision:** The repo stays local, with no GitHub remote, and the mod isn't deployed. It may go into a future
+  vanilla-fixes mod.
+- **Reason:** Too small for a mod of its own.
+- **Rejected:** Publishing it as its own mod.
+- **By:** Fungusfriend
+
+### ~~Retire if vanilla fixes the bug~~
+
+- **Status:** ❌ Superseded 2026-12-09 by
+  [Retire each fix when vanilla fixes its bug](#retire-each-fix-when-vanilla-fixes-its-bug).
+- **Date:** 2026-12-08
+- **Decision:** Retire the fix if vanilla fixes the bug.
+- **Reason:** It would no longer be needed.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### ~~Aim Toggle Fix becomes Fungal Vanilla Fixes~~
+
+- **Status:** ❌ Superseded 2026-12-10 by [Renamed Reishi Balm (Vanilla Fixes)](#renamed-reishi-balm-vanilla-fixes)
+  and [Mod ID ReishiBalm, repo reishi-balm](#mod-id-reishibalm-repo-reishi-balm).
+- **Date:** 2026-12-08
+- **Decision:** The repo is renamed `fungal-vanilla-fixes` (mod "Fungal Vanilla Fixes", ID `FungalVanillaFixes`), a
+  bundle of vanilla bug fixes. The aim toggle fix is the first fix in it.
+- **Reason:** The aim toggle fix alone was too small for a mod of its own, so I started adding minor fixes into a patch
+  mod, and it needed a new name.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Seasoning menu: one entry per seasoning, nearest to decaying
+
+- **Date:** 2026-12-08
+- **Decision:** In the stew / soup / salad submenu, duplicate seasoning entries collapse to one, and that entry uses
+  the duplicate nearest to decaying to its next stage.
+- **Reason:** With many seasonings in reach, vanilla lists each item, duplicates included, so the list gets very long.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Fix the revolver / shotgun reload error with ALICE belt and suspenders
+
+- **Date:** 2026-12-09
+- **Decision:** Add a fix for the error when reloading a revolver or shotgun while wearing an ALICE belt and
+  suspenders without a bandolier (forum topic 102797, 42.22.0; also seen on the multiplayer server).
+- **Reason:** The bug makes it impossible to reload certain weapons while wearing the item.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Reload fix: a corrected copy of vanilla's function
+
+- **Date:** 2026-12-09
+- **Decision:** The reload fix replaces `ISReloadWeaponAction.setReloadSpeed` with a copy of vanilla's function that
+  adds only the missing "bandolier worn?" checks. The copy is The Indie Stone's code, so it sits in its own not-GPL
+  file (`ReloadSpeedVanilla.lua`) with each change marked `FIX`.
+- **Reason:** Vanilla's function errors partway through, before it sets the speed, so nothing outside it can recover
+  the correct speed.
+- **Rejected:** A wrapper around vanilla's function (can't recover the speed).
+- **By:** Claude, accepted by Fungusfriend
+
+### Reload fix: only while vanilla still has the bug
+
+- **Date:** 2026-12-09
+- **Decision:** At load, `ReloadSpeed.lua` runs vanilla's function on a stand-in character in the failing state and
+  swaps in the copy only if that fails on the bandolier. If a game update fixes or changes the function, vanilla's
+  stays in place and `console.txt` says why.
+- **Reason:** A game update that fixes or changes the function shouldn't be overwritten by an old copy.
+- **Rejected:** None recorded.
+- **By:** Claude, accepted by Fungusfriend
+
+### Reload fix runs on the server too
+
+- **Date:** 2026-12-09
+- **Decision:** The reload fix is in `media\lua\shared`, so it runs on the server as well as on players' games.
+- **Reason:** In multiplayer the server runs the same reload setup and errors the same way.
+- **Rejected:** None recorded.
+- **By:** Claude, accepted by Fungusfriend
+
+### Seasoning menu: a duplicate is an entry that looks the same
+
+- **Date:** 2026-12-09
+- **Decision:** Entries count as duplicates only when they look the same: same item type, label, availability
+  (greyed out or not) and tooltip. The game's labels include the freshness stage, so fresh, stale, rotten and frozen
+  copies of a seasoning keep separate entries.
+- **Reason:** Merging them would hide which stage the player is adding.
+- **Rejected:** Merging every copy of a seasoning into one entry, whatever its stage.
+- **By:** Claude, accepted by Fungusfriend
+
+### Seasoning menu: least left breaks ties
+
+- **Date:** 2026-12-09
+- **Decision:** When duplicates are equally close to their next stage (they don't go off, or are already rotten), the
+  entry keeps the one with the least left. If they're equal in that too, vanilla's first one is kept.
+- **Reason:** Open containers get used up first.
+- **Rejected:** None recorded.
+- **By:** Claude, accepted by Fungusfriend
+
+### Seasoning menu: "nearest to decaying" goes by age
+
+- **Date:** 2026-12-09
+- **Decision:** Closeness to the next stage is measured in item age against the item's fresh and rotten thresholds.
+  It doesn't account for a fridge or freezer slowing one copy's decay.
+- **Reason:** This is optimal. Accounting for the fridge or freezer effect would be confusing.
+- **Rejected:** None recorded.
+- **By:** Claude, accepted by Fungusfriend
+
+### Retire each fix when vanilla fixes its bug
+
+- **Date:** 2026-12-09
+- **Decision:** Each fix in the bundle is removed once vanilla fixes the bug it works around, not kept. This widens
+  "Retire if vanilla fixes the bug", which covered only the aim toggle fix.
+- **Reason:** The fix would no longer be needed.
+- **Rejected:** None recorded.
+- **By:** Claude, accepted by Fungusfriend
+
+### Renamed Reishi Balm (Vanilla Fixes)
+
+- **Date:** 2026-12-10
+- **Decision:** The mod is renamed "Reishi Balm (Vanilla Fixes)". It's still a bundle of vanilla bug fixes.
+- **Reason:** It's a whimsical name that implies healing and has a fungus theme, and "(Vanilla Fixes)" removes any
+  question about what the mod does.
+- **Rejected:** Fungal Vanilla Fixes. The names Claude suggested on 2026-12-08 (Fungal Papercut Fixes, Fungal
+  Patchwork, Spore Patches, Mycelium Mends, Hyphae Hotfixes, Vanilla Loose Ends, Knox County Tune-Up): none was quite
+  satisfying.
+- **By:** Fungusfriend
+
+### Mod ID ReishiBalm, repo reishi-balm
+
+- **Date:** 2026-12-10
+- **Decision:** The mod ID and the Lua namespace are `ReishiBalm` (`ReishiBalm.AimToggle` and so on, files in
+  `media\lua\<client|shared>\ReishiBalm\`). The repo and its folder are `reishi-balm`.
+- **Reason:** The mod ID needs to be unique and recognizable. The repo name matches it, for consistency.
+- **Rejected:** `vanilla-fixes` as the repo and folder name (chosen first, then changed to match the mod ID).
+- **By:** Claude (mod ID and Lua namespace), accepted by Fungusfriend; Fungusfriend (repo name)
+
+### ~~On GitHub, after review~~
+
+- **Status:** ❌ Superseded 2026-12-10 by [Public on GitHub](#public-on-github).
+- **Date:** 2026-12-10
+- **Decision:** The repo goes on GitHub as `Fungusfriend/reishi-balm`, but only once Fungusfriend has reviewed it and
+  confirmed the upload. Visibility (public or private) isn't decided yet. The mod still isn't deployed.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Public on GitHub
+
+- **Date:** 2026-12-10
+- **Decision:** The repo is public at `Fungusfriend/reishi-balm`, after Fungusfriend reviewed it and a check found
+  nothing that shouldn't be public. The mod still isn't deployed or uploaded to the Workshop.
+- **Reason:** Not recorded.
+- **Rejected:** A private repo.
+- **By:** Fungusfriend
