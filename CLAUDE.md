@@ -24,6 +24,8 @@
 ### Seasoning menu (`client\SeasoningMenu.lua`)
 - Depends on `ISInventoryPaneContextMenu.doEvorecipeMenu` / `addItemInEvoRecipe` (the option is the last one added,
   with the item as `param2`) and `ISContextMenu`'s `options` / `numOptions` / `optionPool` fields.
+- Duplicates keep a copy without known poison first (`isBetterRecord`), then `isBetter` (nearest to the next stage,
+  then least left).
 - Stage thresholds follow `Food.isFresh` / `isRotten` / `getName` (offAge, offAgeMax, 1000000000 = no decay).
 - Never replays `addItemInEvoRecipe`: other mods' wrappers must run once per item. Only options it recorded are
   removed or moved; seasonings last (`spicesLast`) and alphabetical order (`alphabetical`) reorder recorded options

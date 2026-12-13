@@ -12,8 +12,9 @@
 --
 -- The fix: every option is added as vanilla adds it (so other mods' wrappers of addItemInEvoRecipe still run), and
 -- each one addItemInEvoRecipe adds is recorded. When doEvorecipeMenu returns, options that look the same (same item
--- type, label, availability and tooltip) are collapsed to one: the one whose item is nearest to its next freshness
--- stage (fresh -> stale -> rotten). On a tie (no decay, or rotten), the one with the least left; then the first.
+-- type, label, availability and tooltip) are collapsed to one: a copy the player doesn't know is poisoned over one
+-- they do; then the one whose item is nearest to its next freshness stage (fresh -> stale -> rotten). On a tie (no
+-- decay, or rotten), the one with the least left; then the first.
 -- The kept option still holds its own item; the others are removed.
 --
 -- The tweaks: vanilla lists entries in the order the items are found, so seasonings and food are mixed. After the
@@ -148,8 +149,15 @@ function SeasoningMenu.groupKey(option, evoItem)
         .. "\n" .. tip
 end
 
--- Pure: collapse the recorded options of one menu. records = { {option=, item=}, ... } in the order added.
--- Returns a set (option -> true) of the options to remove.
+-- True if record a should be kept over record b (duplicates): a copy without known poison first (the label is the
+-- same, so the player couldn't pick the clean one), then isBetter.
+function SeasoningMenu.isBetterRecord(a, b)
+    if (a.poison == true) ~= (b.poison == true) then return b.poison == true end
+    return SeasoningMenu.isBetter(a.item, b.item)
+end
+
+-- Pure: collapse the recorded options of one menu. records = { {option=, item=, poison=}, ... } in the order added
+-- (poison = the player knows the item is poisonous). Returns a set (option -> true) of the options to remove.
 function SeasoningMenu.pickDuplicates(records)
     local best = {}      -- key -> record kept so far
     local order = {}     -- keys, first seen first
@@ -160,7 +168,7 @@ function SeasoningMenu.pickDuplicates(records)
             groups[key] = {}
             table.insert(order, key)
             best[key] = r
-        elseif SeasoningMenu.isBetter(r.item, best[key].item) then
+        elseif SeasoningMenu.isBetterRecord(r, best[key]) then
             best[key] = r
         end
         table.insert(groups[key], r)
@@ -267,10 +275,10 @@ ISInventoryPaneContextMenu.addItemInEvoRecipe = function(subMenuRecipe, baseItem
                 recording.byMenu[subMenuRecipe] = list
                 table.insert(recording.menus, subMenuRecipe)
             end
+            local poison = SeasoningMenu.isKnownPoison(player, evoItem)
             table.insert(list, { option = opt, item = evoItem, spice = SeasoningMenu.isSpice(evoItem),
-                name = evoItem:getDisplayName(), amount = SeasoningMenu.amountLeft(evoItem),
-                state = SeasoningMenu.stateRank(evoItem)
-                    + (SeasoningMenu.isKnownPoison(player, evoItem) and SeasoningMenu.KNOWN_POISON or 0) })
+                name = evoItem:getDisplayName(), amount = SeasoningMenu.amountLeft(evoItem), poison = poison,
+                state = SeasoningMenu.stateRank(evoItem) + (poison and SeasoningMenu.KNOWN_POISON or 0) })
         end
     end
     return result

@@ -220,3 +220,14 @@ text, so an emoji or added word would break links to the entry.
   cooked, thawed / frozen; amount left, least first; visible poison after the rest); Claude (poison before every
   other state, only known poison counting, default on, sorting by item name, burnt last, freshness before cooking
   before frozen, the Lua flag), not yet reviewed by Fungusfriend
+
+### Seasoning menu fix keeps a clean copy over known poison
+
+- **Date:** 2026-12-13
+- **Decision:** When the seasoning menu fix collapses entries that look the same, it keeps a copy the player doesn't
+  know is poisoned over one they do (per `IsoGameCharacter:isKnownPoison`), before comparing freshness and amount
+  left. Poison the player can't see isn't taken into account.
+- **Reason:** The entries look the same, so the player couldn't choose the clean copy; without this the fix could
+  leave only the poisoned one.
+- **Rejected:** None recorded.
+- **By:** Claude (proposed), accepted by Fungusfriend

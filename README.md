@@ -96,10 +96,13 @@ on) skip that check. Ten salt shakers in reach give ten identical "Salt (Spice)"
 type, same label, same availability and tooltip) to one. Labels include the freshness stage, so "Basil (Fresh)" and
 "Basil (Stale)" stay separate entries, as do frozen and thawed items.
 
-The entry kept is the one whose item is closest to its next stage: a fresh item closest to going stale, a stale item
-closest to going rotten. Items that don't go off (salt, dried herbs) or are already rotten have no next stage; among
-those, the one with the least left is kept, so open containers get finished first. If they're equal in that too,
-vanilla's first is kept.
+The entry kept is one whose item the player doesn't know is poisoned, if there is one: the entries look the same, so
+the player couldn't pick the clean copy themselves. Known poison is decided as the game decides it for that player
+(`IsoGameCharacter:isKnownPoison`; see [Alphabetical order](#alphabetical-order)); poison the player can't see isn't
+taken into account. Among those, it's the one whose item is closest to its next stage: a fresh item closest to going
+stale, a stale item closest to going rotten. Items that don't go off (salt, dried herbs) or are already rotten have no
+next stage; among those, the one with the least left is kept, so open containers get finished first. If they're equal
+in that too, vanilla's first is kept.
 
 Time to the next stage is measured in item age, so it doesn't account for a fridge slowing the decay of one copy.
 

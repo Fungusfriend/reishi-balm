@@ -322,6 +322,23 @@ check("unknown poison ignored", m.options[2].param2 == beef[1] and m.options[3].
 knowsPoison = true
 SandboxVars = nil
 
+-- Duplicates fix: a clean copy is kept over one the player knows is poisoned, even if the poisoned one is closer to
+-- going off or has less left. Poison the player can't see doesn't count. All known-poisoned: the usual rules.
+local salty = { food("Salt", { uses = 0.1, poison = true }), food("Salt", { uses = 0.9 }), food("Salt", { uses = 0.5 }) }
+m = build({ recipe("Stew", salty) })[1]
+check("dedupe: clean over known poison", m.numOptions == 3 and m.options[2].param2 == salty[3])
+local basilP = { food("Basil", { age = 3, offAge = 4, offAgeMax = 8, poison = true }),
+    food("Basil", { age = 1, offAge = 4, offAgeMax = 8 }) }
+m = build({ recipe("Stew", basilP) })[1]
+check("dedupe: clean over nearer to stale", m.numOptions == 3 and m.options[2].param2 == basilP[2])
+knowsPoison = false
+m = build({ recipe("Stew", salty) })[1]
+check("dedupe: unknown poison ignored", m.options[2].param2 == salty[1])
+knowsPoison = true
+local allP = { food("Salt", { uses = 0.6, poison = true }), food("Salt", { uses = 0.2, poison = true }) }
+m = build({ recipe("Stew", allP) })[1]
+check("dedupe: all poisoned, least left", m.numOptions == 3 and m.options[2].param2 == allP[2])
+
 -- isKnownPoison and amountLeft on their own.
 check("poison: known", SeasoningMenu.isKnownPoison(0, food("Salt", { poison = true })) == true)
 check("poison: clean", SeasoningMenu.isKnownPoison(0, food("Salt")) == false)
