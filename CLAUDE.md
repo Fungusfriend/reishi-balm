@@ -24,6 +24,9 @@
 ### Seasoning menu (`client\SeasoningMenu.lua`)
 - Depends on `ISInventoryPaneContextMenu.doEvorecipeMenu` / `addItemInEvoRecipe` (the option is the last one added,
   with the item as `param2`) and `ISContextMenu`'s `options` / `numOptions` / `optionPool` fields.
+- Poison warning (`markPoison`): adds vanilla's `Tooltip_food_Poisonous` with `<BHC>` to the tooltip of options the
+  player knows are poisonous, while recording, before duplicates are compared, so marked copies get their own entry.
+  Uses `ISInventoryPaneContextMenu.addToolTip` when vanilla set no tooltip.
 - Duplicates keep a copy without known poison first (`isBetterRecord`), then `isBetter` (nearest to the next stage,
   then least left).
 - Stage thresholds follow `Food.isFresh` / `isRotten` / `getName` (offAge, offAgeMax, 1000000000 = no decay).

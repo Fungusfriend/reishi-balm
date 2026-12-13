@@ -21,6 +21,8 @@ Gameplay tweaks:
   ingredients.
 - [Alphabetical order](#alphabetical-order): in the same menu, ingredients are listed alphabetically, within each
   group when seasonings are listed last.
+- [Poison warning](#poison-warning): in the same menu, an ingredient the character knows is poisonous says so in its
+  tooltip.
 
 ## Options
 
@@ -36,6 +38,7 @@ the game (or server) after changing one.
 | Fix: list each seasoning once | `SeasoningDuplicates` | [Seasoning menu](#seasoning-menu) |
 | Tweak: list seasonings after other ingredients | `SeasoningsLast` | [Seasonings last](#seasonings-last) |
 | Tweak: list ingredients alphabetically | `IngredientsAlphabetical` | [Alphabetical order](#alphabetical-order) |
+| Tweak: mark known poison in the recipe menu | `PoisonWarning` | [Poison warning](#poison-warning) |
 | Fix: revolver and shotgun reload error | `ReloadSpeed` | [Reload speed](#reload-speed) |
 
 Another mod can also turn them off in Lua, whatever the sandbox options say:
@@ -45,6 +48,7 @@ ReishiBalm.AimToggle.enabled = false
 ReishiBalm.SeasoningMenu.enabled = false        -- seasoning menu fix and both tweaks in that menu
 ReishiBalm.SeasoningMenu.spicesLast = false     -- seasonings last only
 ReishiBalm.SeasoningMenu.alphabetical = false   -- alphabetical order only
+ReishiBalm.SeasoningMenu.markPoison = false     -- poison warning only
 ReishiBalm.ReloadSpeed.enabled = false
 ```
 
@@ -96,8 +100,10 @@ on) skip that check. Ten salt shakers in reach give ten identical "Salt (Spice)"
 type, same label, same availability and tooltip) to one. Labels include the freshness stage, so "Basil (Fresh)" and
 "Basil (Stale)" stay separate entries, as do frozen and thawed items.
 
-The entry kept is one whose item the player doesn't know is poisoned, if there is one: the entries look the same, so
-the player couldn't pick the clean copy themselves. Known poison is decided as the game decides it for that player
+With the [poison warning](#poison-warning) on, a copy the player knows is poisoned has a different tooltip, so it's
+never a duplicate of a clean copy: it keeps its own entry. With the warning off, the entry kept is one whose item the
+player doesn't know is poisoned, if there is one: the entries look the same, so the player couldn't pick the clean
+copy themselves. Known poison is decided as the game decides it for that player
 (`IsoGameCharacter:isKnownPoison`; see [Alphabetical order](#alphabetical-order)); poison the player can't see isn't
 taken into account. Among those, it's the one whose item is closest to its next stage: a fresh item closest to going
 stale, a stale item closest to going rotten. Items that don't go off (salt, dried herbs) or are already rotten have no
@@ -153,6 +159,27 @@ the translated label. Entries that are still equal keep vanilla's order.
 
 Names are compared character by character, not by the rules of the player's language, so accented letters sort
 after the plain alphabet. It works with or without the seasoning menu fix and seasonings last.
+
+## Poison warning
+
+A gameplay tweak, not a bug fix, in `SeasoningMenu.lua` too.
+
+Vanilla's evolved recipe submenu never says an ingredient is poisoned: the entry's label is the food's name, which has
+no poison label, and its tooltip only covers frozen food and food that needs cooking. With this tweak, an entry whose
+item the player knows is poisonous gets the game's own "Poisonous" text in its tooltip, in the game's bad-highlight
+color (`<BHC>`, the color vanilla uses for warnings), after vanilla's lines. Known poison is decided as the game decides it for
+that player (`IsoGameCharacter:isKnownPoison`; see [Alphabetical order](#alphabetical-order)): poison the player can't
+detect is never marked.
+
+The mark makes a poisoned seasoning look different from a clean copy, so the seasoning menu fix doesn't merge them:
+both are listed, and the player can pick either. Non-seasoning ingredients are marked too, but vanilla already lists
+those once per type and amount before the mod sees them, keeping whichever copy it finds first, poisoned or not.
+
+What can be poisoned in vanilla (build 26486631): foraged berries and mushrooms (a chance per find), food from an
+opened dented can, some insects (only used as fishing chum), and maggots from rotting corpses. Bleach and other
+poisons added to a stew or salad poison the dish, not its ingredients. No seasoning starts poisoned or can be poisoned
+directly, so in vanilla the mark matters for ingredients like canned food and mushrooms; for seasonings it only
+matters with mods or the debug item editor.
 
 ## Reload speed
 

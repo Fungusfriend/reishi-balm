@@ -231,3 +231,17 @@ text, so an emoji or added word would break links to the entry.
   leave only the poisoned one.
 - **Rejected:** None recorded.
 - **By:** Claude (proposed), accepted by Fungusfriend
+
+### Poison warning in the evolved recipe menu
+
+- **Date:** 2026-12-13
+- **Decision:** A gameplay tweak adds the game's "Poisonous" text, in the bad-highlight color, to the tooltip of an
+  evolved recipe menu entry whose item the player knows is poisonous (per `IsoGameCharacter:isKnownPoison`). The mark
+  makes the entry differ from clean copies, so the seasoning menu fix keeps it as its own entry instead of merging it.
+  Sandbox option `PoisonWarning` ("Tweak: mark known poison in the recipe menu"), default on; Lua flag
+  `ReishiBalm.SeasoningMenu.markPoison`. With it off, the fix still keeps a clean copy over known poison.
+- **Reason:** Vanilla's menu never shows poison, so the player couldn't tell a poisoned entry from a clean one, or
+  pick a poisoned copy on purpose while a clean one existed.
+- **Rejected:** A label suffix (other mods may read labels; a tooltip line is enough). Reimplementing vanilla's
+  deduplication of non-seasonings to prefer clean copies (a larger change, and further from vanilla).
+- **By:** Claude (proposed: the tooltip mark, its own entry, the sandbox option), accepted by Fungusfriend

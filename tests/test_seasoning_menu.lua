@@ -75,12 +75,16 @@ ISInventoryPaneContextMenu = {}
 ISInventoryPaneContextMenu.addItemInEvoRecipe = function(sub, baseItem, evoItem, extraInfo, evorecipe2, player)
     if foreignAdd then sub:addOption("Other mod", nil, nil, nil, "not the item"); return end
     local opt = sub:addOption(evoItem:getName() .. " " .. extraInfo, evorecipe2, "onAdd", baseItem, evoItem, player)
-    opt.toolTip = { description = "" }
+    -- As vanilla: a tooltip only for an unavailable option.
     if evoItem.frozen and not evorecipe2.allowFrozen then
         opt.notAvailable = true
-        opt.toolTip.description = "frozen"
+        opt.toolTip = { description = "frozen" }
     end
 end
+-- Vanilla's tooltip pool and the game's "Poisonous" text.
+local tooltipsMade = 0
+ISInventoryPaneContextMenu.addToolTip = function() tooltipsMade = tooltipsMade + 1; return { description = "" } end
+getText = function(key) assert(key == "Tooltip_food_Poisonous"); return "Poisonous" end
 local failNext = false
 foreignAdd = false
 ISInventoryPaneContextMenu.doEvorecipeMenu = function(context, items, player, recipes, baseItem)
@@ -322,8 +326,47 @@ check("unknown poison ignored", m.options[2].param2 == beef[1] and m.options[3].
 knowsPoison = true
 SandboxVars = nil
 
--- Duplicates fix: a clean copy is kept over one the player knows is poisoned, even if the poisoned one is closer to
--- going off or has less left. Poison the player can't see doesn't count. All known-poisoned: the usual rules.
+-- Poison warning (on by default): a copy the player knows is poisoned says so in its tooltip and gets its own entry.
+local WARNING = " <BHC> Poisonous"
+local function tip(o) return o.toolTip and o.toolTip.description or "" end
+local saltyW = { food("Salt", { uses = 0.1, poison = true }), food("Salt", { uses = 0.9 }), food("Salt", { uses = 0.5 }),
+    food("Salt", { uses = 0.05, poison = true }) }
+local made = tooltipsMade
+m = build({ recipe("Stew", saltyW) })[1]
+check("warning: own entry", m.numOptions == 4)
+check("warning: clean first, least left", m.options[2].param2 == saltyW[3] and tip(m.options[2]) == "")
+check("warning: marked copy, least left", m.options[3].param2 == saltyW[4] and tip(m.options[3]) == WARNING)
+check("warning: tooltip from vanilla's pool", tooltipsMade == made + 2)
+-- After vanilla's own tooltip text (frozen and not allowed).
+m = build({ recipe("Stew", { food("Butter", { frozen = true, poison = true }) }) })[1]
+check("warning: after vanilla's text", tip(m.options[2]) == "frozen <BR> " .. WARNING and m.options[2].notAvailable)
+-- Poison the player can't see: no mark, one entry.
+knowsPoison = false
+m = build({ recipe("Stew", saltyW) })[1]
+check("warning: hidden poison unmarked", m.numOptions == 3 and tip(m.options[2]) == "")
+knowsPoison = true
+-- Non-seasonings are marked too (vanilla already lists them once per type and amount).
+m = build({ recipe("Stew", { meat({ age = 1, poison = true }) }) })[1]
+check("warning: ingredient marked", tip(m.options[2]) == WARNING)
+-- The warning alone: marks, nothing else changes.
+SandboxVars = { ReishiBalm = { SeasoningDuplicates = false, SeasoningsLast = false, IngredientsAlphabetical = false } }
+m = build({ recipe("Stew", { food("Salt", { poison = true }), carrot, food("Salt") }) })[1]
+check("warning alone", names(m) == "Add random Vegetable | Salt (Spice) | Carrot (1) | Salt (Spice)"
+    and tip(m.options[2]) == WARNING and tip(m.options[4]) == "")
+-- Off: no mark.
+SandboxVars = { ReishiBalm = { PoisonWarning = false } }
+m = build({ recipe("Stew", { meat({ age = 1, poison = true }) }) })[1]
+check("warning off", tip(m.options[2]) == "")
+SeasoningMenu.markPoison = false
+SandboxVars = nil
+m = build({ recipe("Stew", { meat({ age = 1, poison = true }) }) })[1]
+check("warning: Lua flag off", tip(m.options[2]) == "")
+SeasoningMenu.markPoison = true
+
+-- With the warning off, the duplicates fix keeps a clean copy over one the player knows is poisoned, even if the
+-- poisoned one is closer to going off or has less left. Poison the player can't see doesn't count. All
+-- known-poisoned: the usual rules.
+SandboxVars = { ReishiBalm = { PoisonWarning = false } }
 local salty = { food("Salt", { uses = 0.1, poison = true }), food("Salt", { uses = 0.9 }), food("Salt", { uses = 0.5 }) }
 m = build({ recipe("Stew", salty) })[1]
 check("dedupe: clean over known poison", m.numOptions == 3 and m.options[2].param2 == salty[3])
@@ -338,6 +381,7 @@ knowsPoison = true
 local allP = { food("Salt", { uses = 0.6, poison = true }), food("Salt", { uses = 0.2, poison = true }) }
 m = build({ recipe("Stew", allP) })[1]
 check("dedupe: all poisoned, least left", m.numOptions == 3 and m.options[2].param2 == allP[2])
+SandboxVars = nil
 
 -- isKnownPoison and amountLeft on their own.
 check("poison: known", SeasoningMenu.isKnownPoison(0, food("Salt", { poison = true })) == true)

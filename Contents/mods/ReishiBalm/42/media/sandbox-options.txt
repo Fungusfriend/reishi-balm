@@ -32,6 +32,14 @@ option ReishiBalm.IngredientsAlphabetical
     translation = ReishiBalm_IngredientsAlphabetical,
 }
 
+option ReishiBalm.PoisonWarning
+{
+    type = boolean,
+    default = true,
+    page = ReishiBalm,
+    translation = ReishiBalm_PoisonWarning,
+}
+
 option ReishiBalm.ReloadSpeed
 {
     type = boolean,

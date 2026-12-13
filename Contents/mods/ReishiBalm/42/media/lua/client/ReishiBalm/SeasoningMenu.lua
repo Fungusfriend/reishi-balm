@@ -2,8 +2,8 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 -- Reishi Balm (Vanilla Fixes), seasoning menu: one entry per seasoning in the stew / soup / salad submenus (a bug
--- fix), listed after the other ingredients (a gameplay tweak), in alphabetical order (another tweak). Each has its
--- own sandbox option, and each works without the others.
+-- fix), listed after the other ingredients (a gameplay tweak), in alphabetical order (another tweak), with poison the
+-- player knows about marked (another tweak). Each has its own sandbox option, and each works without the others.
 --
 -- The bug (build 42, ISInventoryPaneContextMenu.doEvorecipeMenu): the submenu for adding ingredients to an evolved
 -- recipe lists one entry per item. Non-spice food is deduplicated (by type and amount used), but spices
@@ -24,6 +24,10 @@
 -- Alphabetical without seasonings last sorts all the recorded options as one group. Options it didn't record (the
 -- "Add random ..." entries, other mods' options) keep their places; the recorded ones are shuffled only among their
 -- own slots.
+--
+-- Poison warning: an option whose item the player knows is poisonous (IsoGameCharacter.isKnownPoison) gets vanilla's
+-- "Poisonous" text, in the bad-highlight color, in its tooltip. It's added as the option is recorded, before the
+-- fix compares tooltips, so a marked copy is never collapsed with clean ones.
 
 require "ISUI/ISInventoryPaneContextMenu"
 require "ReishiBalm/Options"
@@ -44,6 +48,10 @@ end
 if SeasoningMenu.alphabetical == nil then
     SeasoningMenu.alphabetical = true
 end
+-- Set to false from another mod to leave known poison unmarked.
+if SeasoningMenu.markPoison == nil then
+    SeasoningMenu.markPoison = true
+end
 
 -- Collapse duplicates: the fix. Sandbox option ReishiBalm.SeasoningDuplicates.
 function SeasoningMenu.dedupeOn()
@@ -60,6 +68,11 @@ end
 -- Sandbox option ReishiBalm.IngredientsAlphabetical. Works with or without the fix and seasonings last.
 function SeasoningMenu.alphabeticalOn()
     return SeasoningMenu.enabled and SeasoningMenu.alphabetical and ReishiBalm.optionOn("IngredientsAlphabetical")
+end
+
+-- Known poison marked in the tooltip: a gameplay tweak, not a bug fix. Sandbox option ReishiBalm.PoisonWarning.
+function SeasoningMenu.markPoisonOn()
+    return SeasoningMenu.enabled and SeasoningMenu.markPoison and ReishiBalm.optionOn("PoisonWarning")
 end
 
 -- "Never" for timeToNextStage: above any real age (math.huge may not exist in Kahlua).
@@ -120,6 +133,22 @@ function SeasoningMenu.isKnownPoison(playerNum, item)
     return ok and known == true
 end
 
+-- Adds vanilla's "Poisonous" text to a context menu option's tooltip, in the bad-highlight color (follows the
+-- colorblind setting), after anything vanilla already put there (frozen, needs cooking).
+function SeasoningMenu.addPoisonWarning(option)
+    local tip = option.toolTip
+    if not tip then
+        tip = ISInventoryPaneContextMenu.addToolTip()
+        option.toolTip = tip
+    end
+    local line = " <BHC> " .. getText("Tooltip_food_Poisonous")
+    if tip.description ~= nil and tip.description ~= "" then
+        tip.description = tip.description .. " <BR> " .. line
+    else
+        tip.description = line
+    end
+end
+
 -- Amount left, for sorting copies in the same state: Food's hunger left, a drainable's fraction of uses left.
 function SeasoningMenu.amountLeft(item)
     local ok, amount = pcall(item.getCurrentUsesFloat, item)
@@ -150,7 +179,8 @@ function SeasoningMenu.groupKey(option, evoItem)
 end
 
 -- True if record a should be kept over record b (duplicates): a copy without known poison first (the label is the
--- same, so the player couldn't pick the clean one), then isBetter.
+-- same, so the player couldn't pick the clean one), then isBetter. Only matters with the poison warning off: with
+-- it on, a marked copy's tooltip differs, so it's never a duplicate of a clean one.
 function SeasoningMenu.isBetterRecord(a, b)
     if (a.poison == true) ~= (b.poison == true) then return b.poison == true end
     return SeasoningMenu.isBetter(a.item, b.item)
@@ -276,6 +306,7 @@ ISInventoryPaneContextMenu.addItemInEvoRecipe = function(subMenuRecipe, baseItem
                 table.insert(recording.menus, subMenuRecipe)
             end
             local poison = SeasoningMenu.isKnownPoison(player, evoItem)
+            if poison and recording.markPoison then SeasoningMenu.addPoisonWarning(opt) end
             table.insert(list, { option = opt, item = evoItem, spice = SeasoningMenu.isSpice(evoItem),
                 name = evoItem:getDisplayName(), amount = SeasoningMenu.amountLeft(evoItem), poison = poison,
                 state = SeasoningMenu.stateRank(evoItem) + (poison and SeasoningMenu.KNOWN_POISON or 0) })
@@ -286,11 +317,11 @@ end
 
 ISInventoryPaneContextMenu.doEvorecipeMenu = function(...)
     local dedupe, spicesLast = SeasoningMenu.dedupeOn(), SeasoningMenu.spicesLastOn()
-    local alphabetical = SeasoningMenu.alphabeticalOn()
-    if not (dedupe or spicesLast or alphabetical) or recording then
+    local alphabetical, markPoison = SeasoningMenu.alphabeticalOn(), SeasoningMenu.markPoisonOn()
+    if not (dedupe or spicesLast or alphabetical or markPoison) or recording then
         return vanillaMenu(...)
     end
-    recording = { byMenu = {}, menus = {} }
+    recording = { byMenu = {}, menus = {}, markPoison = markPoison }
     local ok, err = pcall(vanillaMenu, ...)
     local rec = recording
     recording = nil
