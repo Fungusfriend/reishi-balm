@@ -159,6 +159,11 @@ ReloadSpeed.enabled = false
 check("disabled: vanilla runs", speedWith(fixed, aliceRevolver, false) == nil)
 ReloadSpeed.enabled = true
 check("re-enabled", speedWith(fixed, aliceRevolver, false) ~= nil)
+SandboxVars = { ReishiBalm = { ReloadSpeed = false } }
+check("sandbox off: vanilla runs", speedWith(fixed, aliceRevolver, false) == nil)
+SandboxVars = { ReishiBalm = { ReloadSpeed = true } }
+check("sandbox on: fixed", speedWith(fixed, aliceRevolver, false) ~= nil)
+SandboxVars = nil
 
 -- probe on its own
 check("probe: fixed function", ReloadSpeed.probe(ReloadSpeed.fixedSetReloadSpeed) == "fixed")

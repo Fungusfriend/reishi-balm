@@ -1,10 +1,15 @@
 # Reishi Balm (Vanilla Fixes)
 
 ## Scope
-- A bundle of small fixes for vanilla bugs. Repo `reishi-balm`, mod ID and Lua namespace `ReishiBalm`. One file per
-  fix in `Contents\mods\ReishiBalm\42\media\lua\<client|shared>\ReishiBalm\`, each under `ReishiBalm.<Fix>` with its
-  own `enabled` flag, its own README section and its own `TESTING.md` cases. No sandbox or mod options. Client-only
-  fixes go in `client`; a fix for code the server also runs goes in `shared`.
+- A bundle of small fixes for vanilla bugs, plus small gameplay tweaks (changes to vanilla behavior that isn't a
+  bug). Docs and the Workshop page call each one a bug fix or a gameplay tweak. Repo `reishi-balm`, mod ID and Lua
+  namespace `ReishiBalm`. One file per fix in `Contents\mods\ReishiBalm\42\media\lua\<client|shared>\ReishiBalm\`,
+  each under `ReishiBalm.<Fix>` with its own `enabled` flag, its own README section and its own `TESTING.md` cases. A
+  tweak tied to a fix can share its file (seasonings last in `SeasoningMenu.lua`). Client-only fixes go in `client`;
+  a fix for code the server also runs goes in `shared`.
+- Each fix and tweak has a boolean sandbox option, default on (`media\sandbox-options.txt`, English text in
+  `Translate\EN\Sandbox.json`, names prefixed `Fix:` or `Tweak:`), read through `ReishiBalm.optionOn(<name>)` on every
+  call, never cached at load. `tests\test_options.lua` checks the three agree. No mod options (Options > Mods).
 - Each fix's cause and approach: `README.md` and the file's header. After a game update, diff the vanilla code each
   fix depends on (listed below); if vanilla fixed a bug, remove that fix, don't keep it.
 - Prefer wrapping or post-processing vanilla over copying it. When a fix can only be a corrected copy of vanilla code,
