@@ -21,7 +21,8 @@
   with the item as `param2`) and `ISContextMenu`'s `options` / `numOptions` / `optionPool` fields.
 - Stage thresholds follow `Food.isFresh` / `isRotten` / `getName` (offAge, offAgeMax, 1000000000 = no decay).
 - Never replays `addItemInEvoRecipe`: other mods' wrappers must run once per item. Only options it recorded are
-  removed.
+  removed or moved; seasonings-last reorders recorded options only among their own slots (`spicesLast` flag).
+  Seasoning test: same as vanilla's "(Spice)" label (`Food:isSpice`, else the script item's `isSpice`).
 
 ### Reload speed (`shared\ReloadSpeed.lua`, `shared\ReloadSpeedVanilla.lua`)
 - `ReloadSpeedVanilla.lua` is vanilla's `ISReloadWeaponAction.setReloadSpeed` (42.22.2) with two nil checks: The

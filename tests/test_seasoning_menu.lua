@@ -30,7 +30,8 @@ Item.__index = Item
 local function food(t, opts)
     opts = opts or {}
     return setmetatable({ food = true, type = t, age = opts.age or 0, offAge = opts.offAge or 1000000000,
-        offAgeMax = opts.offAgeMax or 1000000000, uses = opts.uses or 1, frozen = opts.frozen or false }, Item)
+        offAgeMax = opts.offAgeMax or 1000000000, uses = opts.uses or 1, frozen = opts.frozen or false,
+        spice = opts.spice ~= false }, Item)
 end
 function Item:getFullType() return "Base." .. self.type end
 function Item:isFresh() return self.age < self.offAge end
@@ -40,6 +41,7 @@ function Item:getOffAge() return self.offAge end
 function Item:getOffAgeMax() return self.offAgeMax end
 function Item:getCurrentUsesFloat() return self.uses end
 function Item:isFrozen() return self.frozen end
+function Item:isSpice() return self.spice end
 function Item:getName()
     local tags = {}
     if self.offAge < 1000000000 and self:isFresh() then table.insert(tags, "Fresh")
@@ -51,7 +53,8 @@ function Item:getName()
 end
 
 -- Vanilla's menu, reduced to what matters here: a submenu per recipe, "add random" options first, then one
--- addItemInEvoRecipe per item (spices aren't deduplicated).
+-- addItemInEvoRecipe per item (spices aren't deduplicated). A string in the item list stands for another mod's
+-- option added between items.
 local function recipe(name, items, allowFrozen) return { name = name, items = items, allowFrozen = allowFrozen } end
 local menus
 ISInventoryPaneContextMenu = {}
@@ -74,7 +77,11 @@ ISInventoryPaneContextMenu.doEvorecipeMenu = function(context, items, player, re
         table.insert(menus, sub)
         sub:addOption("Add random Vegetable", r, "onAdd")
         for _, it in ipairs(r.items) do
-            ISInventoryPaneContextMenu.addItemInEvoRecipe(sub, baseItem, it, "(Spice)", r, player)
+            if type(it) == "string" then
+                sub:addOption(it, nil, nil, nil, "not an item")
+            else
+                ISInventoryPaneContextMenu.addItemInEvoRecipe(sub, baseItem, it, it.spice and "(Spice)" or "(1)", r, player)
+            end
         end
     end
 end
@@ -176,6 +183,52 @@ SeasoningMenu.enabled = false
 m = build({ recipe("Stew", { food("Salt"), food("Salt") }) })[1]
 check("disabled: duplicates stay", m.numOptions == 4)
 SeasoningMenu.enabled = true
+
+-- Seasonings after the other ingredients, each group in vanilla's order, "Add random ..." still first.
+local carrot, potato = food("Carrot", { spice = false }), food("Potato", { spice = false })
+local mix = { food("Salt"), carrot, food("Pepper"), potato, food("Salt") }
+m = build({ recipe("Stew", mix) })[1]
+check("spices last", names(m) == "Add random Vegetable | Carrot (1) | Potato (1) | Salt (Spice) | Pepper (Spice)")
+check("spices last: items kept", m.options[2].param2 == carrot and m.options[3].param2 == potato)
+check("spices last: ids and count", idsOk(m) and m.numOptions == 6)
+check("spices last: only the duplicate pooled", #m.optionPool == 1)
+
+-- No duplicates, only the order to fix.
+m = build({ recipe("Stew", { food("Salt"), carrot }) })[1]
+check("reordered without duplicates", names(m) == "Add random Vegetable | Carrot (1) | Salt (Spice)" and idsOk(m))
+
+-- Already in order, or food only: untouched.
+m = build({ recipe("Stew", { carrot, potato, food("Salt") }) })[1]
+check("already in order", names(m) == "Add random Vegetable | Carrot (1) | Potato (1) | Salt (Spice)")
+m = build({ recipe("Stew", { potato, carrot }) })[1]
+check("food only: vanilla order", names(m) == "Add random Vegetable | Potato (1) | Carrot (1)")
+
+-- Another mod's options keep their slots; recorded options move only among their own.
+m = build({ recipe("Stew", { food("Salt"), "Other A", carrot, "Other B", potato }) })[1]
+check("foreign slots kept",
+    names(m) == "Add random Vegetable | Carrot (1) | Other A | Potato (1) | Other B | Salt (Spice)" and idsOk(m))
+
+-- spicesLast off: duplicates collapsed, vanilla's order kept.
+SeasoningMenu.spicesLast = false
+m = build({ recipe("Stew", mix) })[1]
+check("spicesLast off", names(m) == "Add random Vegetable | Salt (Spice) | Carrot (1) | Pepper (Spice) | Potato (1)")
+SeasoningMenu.spicesLast = true
+
+-- arrange: a recorded option missing from the menu (removed by another mod) is left out, nothing else is lost.
+local oSalt, oCarrot, oGone = { name = "Salt" }, { name = "Carrot" }, { name = "Gone" }
+local list = SeasoningMenu.arrange({ oSalt, oCarrot }, {
+    { option = oSalt, spice = true }, { option = oGone, spice = false }, { option = oCarrot, spice = false } }, {}, true)
+check("arrange: missing option skipped", #list == 2 and list[1] == oCarrot and list[2] == oSalt)
+
+-- isSpice: Food asks the item; other items ask their script item.
+check("isSpice: food spice", SeasoningMenu.isSpice(food("Salt")) == true)
+check("isSpice: food", SeasoningMenu.isSpice(carrot) == false)
+local function scripted(spice)
+    return { food = false, getScriptItem = function() return { isSpice = function() return spice end } end }
+end
+check("isSpice: script spice", SeasoningMenu.isSpice(scripted(true)) == true)
+check("isSpice: script not spice", SeasoningMenu.isSpice(scripted(false)) == false)
+check("isSpice: no script item", SeasoningMenu.isSpice({ food = false, getScriptItem = function() return nil end }) == false)
 
 -- timeToNextStage
 check("no decay: never", SeasoningMenu.timeToNextStage(food("Salt")) == SeasoningMenu.NEVER)

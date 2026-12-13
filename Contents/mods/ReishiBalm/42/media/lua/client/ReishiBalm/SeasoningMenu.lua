@@ -1,18 +1,21 @@
 -- Copyright (C) 2026 Fungusfriend
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
--- Reishi Balm (Vanilla Fixes), seasoning menu: one entry per seasoning in the stew / soup / salad submenus.
+-- Reishi Balm (Vanilla Fixes), seasoning menu: one entry per seasoning in the stew / soup / salad submenus, listed
+-- after the other ingredients.
 --
 -- The bug (build 42, ISInventoryPaneContextMenu.doEvorecipeMenu): the submenu for adding ingredients to an evolved
 -- recipe lists one entry per item. Non-spice food is deduplicated (by type and amount used), but spices
 -- (Food:isSpice, or a script item with Spice = true) skip that check, so ten salt shakers give ten identical
--- "Salt (Spice)" entries.
+-- "Salt (Spice)" entries. Entries come in the order the items are found, so seasonings and food are mixed.
 --
 -- The fix: every option is added as vanilla adds it (so other mods' wrappers of addItemInEvoRecipe still run), and
 -- each one addItemInEvoRecipe adds is recorded. When doEvorecipeMenu returns, options that look the same (same item
 -- type, label, availability and tooltip) are collapsed to one: the one whose item is nearest to its next freshness
 -- stage (fresh -> stale -> rotten). On a tie (no decay, or rotten), the one with the least left; then the first.
--- The kept option stays where it was, still holding its own item; the others are removed.
+-- The kept option still holds its own item; the others are removed. Then the recorded options are reordered:
+-- non-spice ingredients first, then spices, each in vanilla's order. Options it didn't record (the "Add random ..."
+-- entries, other mods' options) keep their places; the recorded ones are shuffled only among their own slots.
 
 require "ISUI/ISInventoryPaneContextMenu"
 
@@ -23,6 +26,10 @@ local SeasoningMenu = ReishiBalm.SeasoningMenu
 -- Set to false from another mod to turn the fix off.
 if SeasoningMenu.enabled == nil then
     SeasoningMenu.enabled = true
+end
+-- Set to false from another mod to keep vanilla's order (duplicates are still collapsed).
+if SeasoningMenu.spicesLast == nil then
+    SeasoningMenu.spicesLast = true
 end
 
 -- "Never" for timeToNextStage: above any real age (math.huge may not exist in Kahlua).
@@ -49,6 +56,13 @@ function SeasoningMenu.timeToNextStage(item)
     end
     if limit >= NO_DECAY then return NEVER end
     return limit - item:getAge()
+end
+
+-- Same test as doEvorecipeMenu uses for the "(Spice)" label: Food:isSpice, else the script item's Spice flag.
+function SeasoningMenu.isSpice(item)
+    if instanceof(item, "Food") then return item:isSpice() == true end
+    local script = item:getScriptItem()
+    return script ~= nil and script:isSpice() == true
 end
 
 -- True if item a should be kept over item b (both the same type, in the same stage).
@@ -92,23 +106,52 @@ function SeasoningMenu.pickDuplicates(records)
     return remove
 end
 
--- Removes options from a context menu, keeping the rest in order (as ISContextMenu:removeOptionByName does).
-local function removeOptions(menu, remove)
-    local kept = {}
-    for i = 1, menu.numOptions - 1 do
-        local opt = menu.options[i]
-        if opt and remove[opt] then
-            table.insert(menu.optionPool, opt)
-        elseif opt then
-            table.insert(kept, opt)
+-- Pure: the new option list for one menu. options = the menu's options in order; records as for pickDuplicates, each
+-- with spice = true/false; remove = pickDuplicates' result. Options in remove are dropped. With spicesLast, the
+-- slots held by recorded options are refilled with the kept recorded options, non-spices first, then spices (each
+-- in their recorded order); every other option stays in its slot. A recorded option no longer in options (removed by
+-- another mod) is left out.
+function SeasoningMenu.arrange(options, records, remove, spicesLast)
+    local present = {}
+    for _, opt in ipairs(options) do present[opt] = true end
+    local recorded = {}
+    local food, spices = {}, {}
+    for _, r in ipairs(records) do
+        if present[r.option] then
+            recorded[r.option] = true
+            if not remove[r.option] then table.insert(r.spice and spices or food, r.option) end
         end
     end
-    for i = 1, menu.numOptions - 1 do menu.options[i] = nil end
-    for i, opt in ipairs(kept) do
+    local queue = food
+    for _, opt in ipairs(spices) do table.insert(queue, opt) end
+    local result = {}
+    local nextQueued = 1
+    for _, opt in ipairs(options) do
+        if not remove[opt] then
+            if spicesLast and recorded[opt] then
+                table.insert(result, queue[nextQueued])
+                nextQueued = nextQueued + 1
+            else
+                table.insert(result, opt)
+            end
+        end
+    end
+    return result
+end
+
+-- Replaces a context menu's options with list (a reordering of them, minus the ones in remove, which go back to the
+-- menu's option pool as ISContextMenu:removeOptionByName does).
+local function setOptions(menu, list, remove)
+    for i = 1, menu.numOptions - 1 do
+        local opt = menu.options[i]
+        if opt and remove[opt] then table.insert(menu.optionPool, opt) end
+        menu.options[i] = nil
+    end
+    for i, opt in ipairs(list) do
         opt.id = i
         menu.options[i] = opt
     end
-    menu.numOptions = #kept + 1
+    menu.numOptions = #list + 1
     menu:calcHeight()
     menu:setWidth(menu:calcWidth())
 end
@@ -132,7 +175,7 @@ ISInventoryPaneContextMenu.addItemInEvoRecipe = function(subMenuRecipe, baseItem
                 recording.byMenu[subMenuRecipe] = list
                 table.insert(recording.menus, subMenuRecipe)
             end
-            table.insert(list, { option = opt, item = evoItem })
+            table.insert(list, { option = opt, item = evoItem, spice = SeasoningMenu.isSpice(evoItem) })
         end
     end
     return result
@@ -148,18 +191,36 @@ ISInventoryPaneContextMenu.doEvorecipeMenu = function(...)
     recording = nil
     if not ok then error(err) end
 
-    local removed = 0
+    local removed, moved = 0, 0
     for _, menu in ipairs(rec.menus) do
-        local remove = SeasoningMenu.pickDuplicates(rec.byMenu[menu])
+        local records = rec.byMenu[menu]
+        local remove = SeasoningMenu.pickDuplicates(records)
         local n = 0
         for _ in pairs(remove) do n = n + 1 end
-        if n > 0 then
-            removeOptions(menu, remove)
+        local options = {}
+        for i = 1, menu.numOptions - 1 do
+            if menu.options[i] then table.insert(options, menu.options[i]) end
+        end
+        local list = SeasoningMenu.arrange(options, records, remove, SeasoningMenu.spicesLast)
+        local reordered = false
+        local k = 1
+        for _, opt in ipairs(options) do
+            if not remove[opt] then
+                if list[k] ~= opt then reordered = true end
+                k = k + 1
+            end
+        end
+        if n > 0 or reordered then
+            setOptions(menu, list, remove)
             removed = removed + n
+            if reordered then moved = moved + 1 end
         end
     end
     if removed > 0 then
         SeasoningMenu.log("collapsed %d duplicate option(s)", removed)
+    end
+    if moved > 0 then
+        SeasoningMenu.log("listed seasonings last in %d submenu(s)", moved)
     end
 end
 
