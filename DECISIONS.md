@@ -167,7 +167,8 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-10
 - **Decision:** The repo goes on GitHub as `Fungusfriend/reishi-balm`, but only once Fungusfriend has reviewed it and
   confirmed the upload. Visibility (public or private) isn't decided yet. The mod still isn't deployed.
-- **Reason:** Not recorded.
+- **Reason:** Repo was previously local only because it was too minor to be a real mod. Now that it has a collection of
+  useful fixes, it deserves to be a repo.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
@@ -176,7 +177,7 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-10
 - **Decision:** The repo is public at `Fungusfriend/reishi-balm`, after Fungusfriend reviewed it and a check found
   nothing that shouldn't be public. The mod still isn't deployed or uploaded to the Workshop.
-- **Reason:** Not recorded.
+- **Reason:** This was always the goal. A public repo is best for PZ mods.
 - **Rejected:** A private repo.
 - **By:** Fungusfriend
 
@@ -187,7 +188,8 @@ text, so an emoji or added word would break links to the entry.
   seasonings, each group in vanilla's order. "Add random ..." entries and other mods' entries keep their places.
   Another mod can turn the reordering off with `ReishiBalm.SeasoningMenu.spicesLast = false`. Vanilla's mixed order
   isn't a bug, so this goes beyond the mod's bug-fix scope.
-- **Reason:** Not recorded.
+- **Reason:** When cooking, the food ingredients are the most important, and when the list suddenly grows after
+  seasonings enter it, it can be hard to find the former.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (the feature); Claude (keeping other entries in place, the `spicesLast` flag)
 
@@ -199,10 +201,11 @@ text, so an emoji or added word would break links to the entry.
   descriptions (README, Workshop page, `mod.info`) say it holds small gameplay tweaks as well as bug fixes, and the
   README lists them separately. Seasonings last is a tweak; the other three are bug fixes. The Lua `enabled` flags
   stay, for other mods.
-- **Reason:** Not recorded.
+- **Reason:** In case a fix is incompatible with other mods or server admins don't like my solution, they can turn each
+  one off independently.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (sandbox options, naming tweaks apart); Claude (option names, which items are tweaks, keeping
-  the Lua flags), not yet reviewed by Fungusfriend
+  the Lua flags)
 
 ### Alphabetical order for the evolved recipe menu
 
@@ -214,7 +217,8 @@ text, so an emoji or added word would break links to the entry.
   copies of the same item by state (fresh, stale, rotten; uncooked before cooked; thawed before frozen), then by
   amount left, least first. Copies the player knows are poisoned go after all others; poison the player can't see
   (per `IsoGameCharacter:isKnownPoison`) doesn't change the order. Remaining ties keep vanilla's order.
-- **Reason:** Not recorded.
+- **Reason:** Makes the sorting consistent and specific items easy to find in the list. Most desirable versions of each
+  item are sorted toward the top.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (the tweak, applied after the grouping; the state order fresh / stale / rotten, uncooked /
   cooked, thawed / frozen; amount left, least first; visible poison after the rest); Claude (poison before every
