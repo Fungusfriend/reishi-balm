@@ -17,14 +17,20 @@
 
 require "TimedActions/ISReloadWeaponAction"
 require "ReishiBalm/ReloadSpeedVanilla"
+require "ReishiBalm/Options"
 
 ReishiBalm = ReishiBalm or {}
 ReishiBalm.ReloadSpeed = ReishiBalm.ReloadSpeed or {}
 local ReloadSpeed = ReishiBalm.ReloadSpeed
 
--- Set to false from another mod to turn the fix off (checked on every call).
+-- Set to false from another mod to turn the fix off (checked on every call). The sandbox option
+-- ReishiBalm.ReloadSpeed turns it off too.
 if ReloadSpeed.enabled == nil then
     ReloadSpeed.enabled = true
+end
+
+function ReloadSpeed.isOn()
+    return ReloadSpeed.enabled and ReishiBalm.optionOn("ReloadSpeed")
 end
 
 function ReloadSpeed.info(fmt, ...)
@@ -75,7 +81,7 @@ ReloadSpeed.state = state
 if state == "buggy" then
     local fixed = ReloadSpeed.fixedSetReloadSpeed
     ISReloadWeaponAction.setReloadSpeed = function(character, rack)
-        if ReloadSpeed.enabled then
+        if ReloadSpeed.isOn() then
             return fixed(character, rack)
         end
         return vanilla(character, rack)

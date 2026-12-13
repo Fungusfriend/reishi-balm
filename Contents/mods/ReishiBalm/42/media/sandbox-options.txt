@@ -1,0 +1,33 @@
+VERSION = 1,
+
+option ReishiBalm.AimToggle
+{
+    type = boolean,
+    default = true,
+    page = ReishiBalm,
+    translation = ReishiBalm_AimToggle,
+}
+
+option ReishiBalm.SeasoningDuplicates
+{
+    type = boolean,
+    default = true,
+    page = ReishiBalm,
+    translation = ReishiBalm_SeasoningDuplicates,
+}
+
+option ReishiBalm.SeasoningsLast
+{
+    type = boolean,
+    default = true,
+    page = ReishiBalm,
+    translation = ReishiBalm_SeasoningsLast,
+}
+
+option ReishiBalm.ReloadSpeed
+{
+    type = boolean,
+    default = true,
+    page = ReishiBalm,
+    translation = ReishiBalm_ReloadSpeed,
+}

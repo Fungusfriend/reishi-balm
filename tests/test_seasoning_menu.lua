@@ -214,6 +214,28 @@ m = build({ recipe("Stew", mix) })[1]
 check("spicesLast off", names(m) == "Add random Vegetable | Salt (Spice) | Carrot (1) | Pepper (Spice) | Potato (1)")
 SeasoningMenu.spicesLast = true
 
+-- Sandbox options. Duplicates off: every seasoning entry stays, still listed last.
+SandboxVars = { ReishiBalm = { SeasoningDuplicates = false } }
+m = build({ recipe("Stew", mix) })[1]
+check("sandbox: duplicates off, still sorted", names(m)
+    == "Add random Vegetable | Carrot (1) | Potato (1) | Salt (Spice) | Pepper (Spice) | Salt (Spice)" and idsOk(m))
+-- Seasonings last off: collapsed, vanilla's order.
+SandboxVars = { ReishiBalm = { SeasoningsLast = false } }
+m = build({ recipe("Stew", mix) })[1]
+check("sandbox: last off", names(m) == "Add random Vegetable | Salt (Spice) | Carrot (1) | Pepper (Spice) | Potato (1)")
+-- Both off: vanilla's menu, untouched.
+SandboxVars = { ReishiBalm = { SeasoningDuplicates = false, SeasoningsLast = false } }
+m = build({ recipe("Stew", mix) })[1]
+check("sandbox: both off", names(m)
+    == "Add random Vegetable | Salt (Spice) | Carrot (1) | Pepper (Spice) | Potato (1) | Salt (Spice)")
+-- enabled = false turns off both, whatever the sandbox says.
+SandboxVars = { ReishiBalm = { SeasoningDuplicates = true, SeasoningsLast = true } }
+SeasoningMenu.enabled = false
+m = build({ recipe("Stew", mix) })[1]
+check("enabled flag beats sandbox", m.numOptions == 7 and m.options[2].name == "Salt (Spice)")
+SeasoningMenu.enabled = true
+SandboxVars = nil
+
 -- arrange: a recorded option missing from the menu (removed by another mod) is left out, nothing else is lost.
 local oSalt, oCarrot, oGone = { name = "Salt" }, { name = "Carrot" }, { name = "Gone" }
 local list = SeasoningMenu.arrange({ oSalt, oCarrot }, {
@@ -228,7 +250,8 @@ local function scripted(spice)
 end
 check("isSpice: script spice", SeasoningMenu.isSpice(scripted(true)) == true)
 check("isSpice: script not spice", SeasoningMenu.isSpice(scripted(false)) == false)
-check("isSpice: no script item", SeasoningMenu.isSpice({ food = false, getScriptItem = function() return nil end }) == false)
+check("isSpice: no script item",
+    SeasoningMenu.isSpice({ food = false, getScriptItem = function() return nil end }) == false)
 
 -- timeToNextStage
 check("no decay: never", SeasoningMenu.timeToNextStage(food("Salt")) == SeasoningMenu.NEVER)

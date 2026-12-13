@@ -120,5 +120,16 @@ hold(aimAlt, 800)
 check("disabled: vanilla behaviour", player.forceAim == true)
 AimToggle.enabled = true
 
+-- Sandbox option off: vanilla behaviour; back on: fixed again.
+SandboxVars = { ReishiBalm = { AimToggle = false } }
+player.forceAim = false; frame(2)
+hold(aimAlt, 800)
+check("sandbox off: vanilla behaviour", player.forceAim == true)
+SandboxVars = { ReishiBalm = { AimToggle = true } }
+player.forceAim = false; frame(2)
+hold(aimAlt, 800)
+check("sandbox on: fixed", player.forceAim == false)
+SandboxVars = nil
+
 print(string.format("%d/%d passed", count - fails, count))
 os.exit(fails == 0 and 0 or 1)

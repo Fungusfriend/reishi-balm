@@ -15,13 +15,19 @@
 -- started the press: primary first, then alt) and, when force-aim flips right after a press that a mouse
 -- button started, puts it back. Holding right-click still aims while held; a keyboard Aim key still toggles.
 
+require "ReishiBalm/Options"
+
 ReishiBalm = ReishiBalm or {}
 ReishiBalm.AimToggle = ReishiBalm.AimToggle or {}
 local AimToggle = ReishiBalm.AimToggle
 
--- Set to false from another mod to turn the fix off.
+-- Set to false from another mod to turn the fix off. The sandbox option ReishiBalm.AimToggle turns it off too.
 if AimToggle.enabled == nil then
     AimToggle.enabled = true
+end
+
+function AimToggle.isOn()
+    return AimToggle.enabled and ReishiBalm.optionOn("AimToggle")
 end
 
 -- Vanilla toggles in the frame the key goes up. OnTick may run just before or after that in the frame, so
@@ -95,7 +101,11 @@ end
 
 local function onTick()
     tick = tick + 1
-    if not AimToggle.enabled or apiMissing then return end
+    if apiMissing then return end
+    if not AimToggle.isOn() then
+        if trackedPlayer then reset() end
+        return
+    end
 
     local core = getCore()
     if not core:isToggleToAim() then

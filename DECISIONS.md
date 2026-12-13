@@ -190,3 +190,16 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** Not recorded.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (the feature); Claude (keeping other entries in place, the `spicesLast` flag)
+
+### Sandbox options for each fix and tweak; bug fixes and gameplay tweaks named apart
+
+- **Date:** 2026-12-13
+- **Decision:** Each fix and tweak gets a boolean sandbox option, default on: `AimToggle`, `SeasoningDuplicates`,
+  `SeasoningsLast` and `ReloadSpeed` on a "Reishi Balm" page, named `Fix: ...` or `Tweak: ...`. The mod's
+  descriptions (README, Workshop page, `mod.info`) say it holds small gameplay tweaks as well as bug fixes, and the
+  README lists them separately. Seasonings last is a tweak; the other three are bug fixes. The Lua `enabled` flags
+  stay, for other mods.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend (sandbox options, naming tweaks apart); Claude (option names, which items are tweaks, keeping
+  the Lua flags), not yet reviewed by Fungusfriend

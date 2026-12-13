@@ -3,22 +3,44 @@
 > [!CAUTION]
 > Work in progress: this mod has not been fully tested yet. Expect bugs.
 
-Project Zomboid (Build 42) mod: small fixes for vanilla bugs.
+Project Zomboid (Build 42) mod: small fixes for vanilla bugs, plus a few small gameplay tweaks. A bug fix changes
+only the buggy behavior; a tweak changes something that isn't a bug, because it plays better.
+
+Bug fixes:
 
 - [Aim toggle](#aim-toggle): with **Options > Controls > "Toggle Left Control key to Aim"** on, right-click no longer
   toggles aiming.
 - [Seasoning menu](#seasoning-menu): when adding to a stew, soup, salad or other evolved recipe, each seasoning is
-  listed once instead of once per item, the one picked is the one closest to going off, and seasonings are listed
-  after the other ingredients.
+  listed once instead of once per item, and the one picked is the one closest to going off.
 - [Reload speed](#reload-speed): no error when reloading a revolver or shotgun while wearing an ALICE belt, chest rig
   or shoulder holster without an ammo strap.
 
-Each fix can be turned off from another mod:
+Gameplay tweaks:
+
+- [Seasonings last](#seasonings-last): in the same evolved recipe menu, seasonings are listed after the other
+  ingredients.
+
+## Options
+
+Each fix and tweak has a sandbox option on the **Reishi Balm** page, all on by default
+(`media/sandbox-options.txt`, English text in `media/lua/shared/Translate/EN/Sandbox.json`). In multiplayer the
+server's sandbox settings apply to everyone; in single player they're set per save. Each fix reads its option every
+time it acts, not once at startup. Changing sandbox options during a game is unreliable in vanilla, though, so restart
+the game (or server) after changing one.
+
+| Option | `SandboxVars.ReishiBalm.` | Turns off |
+|---|---|---|
+| Fix: right-click aiming with Toggle to Aim | `AimToggle` | [Aim toggle](#aim-toggle) |
+| Fix: list each seasoning once | `SeasoningDuplicates` | [Seasoning menu](#seasoning-menu) |
+| Tweak: list seasonings after other ingredients | `SeasoningsLast` | [Seasonings last](#seasonings-last) |
+| Fix: revolver and shotgun reload error | `ReloadSpeed` | [Reload speed](#reload-speed) |
+
+Another mod can also turn them off in Lua, whatever the sandbox options say:
 
 ```lua
 ReishiBalm.AimToggle.enabled = false
-ReishiBalm.SeasoningMenu.enabled = false
-ReishiBalm.SeasoningMenu.spicesLast = false   -- keep vanilla's order, still list each seasoning once
+ReishiBalm.SeasoningMenu.enabled = false      -- seasoning menu fix and seasonings last
+ReishiBalm.SeasoningMenu.spicesLast = false   -- seasonings last only
 ReishiBalm.ReloadSpeed.enabled = false
 ```
 
@@ -62,8 +84,7 @@ and the mouse button doesn't.
 Right-clicking a pot of stew, soup, a salad bowl or another evolved recipe (or an ingredient for one) gives a submenu
 with one entry per usable item. `ISInventoryPaneContextMenu.doEvorecipeMenu` deduplicates non-seasoning food by type
 and amount used, but seasonings (items with `Spice = true`: salt, pepper, herbs, butter, mayonnaise, vinegar and so
-on) skip that check. Ten salt shakers in reach give ten identical "Salt (Spice)" entries. Entries come in the order
-the items are found, so seasonings and other ingredients are mixed.
+on) skip that check. Ten salt shakers in reach give ten identical "Salt (Spice)" entries.
 
 ### The fix
 
@@ -78,14 +99,22 @@ vanilla's first is kept.
 
 Time to the next stage is measured in item age, so it doesn't account for a fridge slowing the decay of one copy.
 
-Then the ingredient entries are reordered: other ingredients first, then seasonings, each in vanilla's order. An
-item counts as a seasoning by the same test vanilla uses for the "(Spice)" label. The "Add random ..." entries stay at
-the top, and entries other mods add keep their places.
-
 It doesn't deduplicate non-seasoning food, which vanilla already does (keeping the first it finds).
 
 `addItemInEvoRecipe` runs once per item as in vanilla, so mods that wrap it still see every item; only entries it
-added for duplicates are removed afterwards, and only entries it added are moved.
+added for duplicates are removed afterwards.
+
+## Seasonings last
+
+A gameplay tweak, not a bug fix, in the same file as the seasoning menu fix (`SeasoningMenu.lua`).
+
+Vanilla lists the evolved recipe submenu's entries in the order it finds the items, so seasonings and other
+ingredients are mixed. This tweak reorders the entries after the menu is built (and after the seasoning menu fix, if
+that's on): other ingredients first, then seasonings, each in vanilla's order. An item counts as a seasoning by the
+same test vanilla uses for the "(Spice)" label. The "Add random ..." entries stay at the top, and entries other mods
+add keep their places: only entries `addItemInEvoRecipe` added are moved, and only among their own places.
+
+It works with or without the seasoning menu fix.
 
 ## Reload speed
 

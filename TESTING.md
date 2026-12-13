@@ -78,6 +78,22 @@ for.
 | R7 | **Rack and unload.** ALICE belt, no bandolier, revolver in hand: unload it (context menu) and rack it. No errors. | |
 | R8 | **Multiplayer.** On a dedicated server with the mod in its mod list: R2 and R3, and the rounds end up in the gun (check the ammo count after reloading and after relogging). No errors in the client's `console.txt` or the server's `server-console.txt`. | |
 
+## Sandbox options
+
+- Each case changes one option and restarts: "Apply Changes" in the debug menu doesn't reliably apply sandbox changes
+  (pz-tools' PZ-NOTES.md, gotchas). Single player: set them when creating the game, or edit the save's sandbox
+  settings and reload. Multiplayer: the `ReishiBalm` block of `servertest_SandboxVars.lua`, server restarted.
+
+| # | Case | Last run |
+|---|---|---|
+| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with four options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Fix: revolver and shotgun reload error". Each shows its tooltip on hover. | |
+| O2 | **Aim toggle off.** Untick the aim toggle option: right-click held for 1 s and released leaves the character aiming (vanilla, as in A1). | |
+| O3 | **Seasoning fix off.** Untick "list each seasoning once": one "Salt (Spice)" entry per shaker, but all seasoning entries still come after the vegetables. | |
+| O4 | **Seasonings last off.** Untick the tweak only: one entry per seasoning, mixed with the vegetables in the same order as with the mod off. | |
+| O5 | **Reload fix off.** Untick the reload option: R1's errors come back with the mod on. | |
+| O6 | **Existing save.** A save made without the mod: add the mod, load it. All four fixes act (A2, S2, S11, R2), and the save's sandbox settings show the page with all four ticked. | |
+| O7 | **Multiplayer.** `SeasoningsLast = false` in the server's `servertest_SandboxVars.lua`: a client sees each seasoning once, mixed with the vegetables. Set it back to `true`: seasonings last again. | |
+
 ## All
 
 | # | Case | Last run |
