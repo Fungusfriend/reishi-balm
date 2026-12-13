@@ -27,9 +27,10 @@
 - Stage thresholds follow `Food.isFresh` / `isRotten` / `getName` (offAge, offAgeMax, 1000000000 = no decay).
 - Never replays `addItemInEvoRecipe`: other mods' wrappers must run once per item. Only options it recorded are
   removed or moved; seasonings last (`spicesLast`) and alphabetical order (`alphabetical`) reorder recorded options
-  only among their own slots. Alphabetical sorts by `getDisplayName` (no state labels), lowercased, then `stateRank`
-  (follows the labels `Food.getName` adds: Burnt, Fresh / Stale / Rotten, Cooked / Uncooked, Frozen), then recorded
-  order.
+  only among their own slots. Alphabetical sorts by `getDisplayName` (no state labels), lowercased; then by state:
+  poison the player knows about (`IsoGameCharacter:isKnownPoison`, never hidden poison) last, then `stateRank`
+  (follows the labels `Food.getName` adds: Burnt, Fresh / Stale / Rotten, Cooked / Uncooked, Frozen); then
+  `getCurrentUsesFloat`, least first; then recorded order.
   Seasoning test: same as vanilla's "(Spice)" label (`Food:isSpice`, else the script item's `isSpice`).
 
 ### Reload speed (`shared\ReloadSpeed.lua`, `shared\ReloadSpeedVanilla.lua`)

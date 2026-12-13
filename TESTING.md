@@ -61,6 +61,8 @@ for.
 | S12 | **Seasonings last, adding works.** In S11's menu, pick a vegetable, then a seasoning: each adds the item named in its entry. | |
 | S13 | **Alphabetical details.** Basil at age 7 (stale) and age 1 (fresh), with "Basil (Stale)" found first in the mod-off menu: with the mod on, "Basil (Fresh)" comes before "Basil (Stale)". Names that start with a lowercase letter (if any) sort among the others, not after them. | |
 | S14 | **Same item by state.** Raw chicken (or another cookable meat), in reach: one fresh, one fresh and frozen, one cooked, one stale (debug Age past its DaysFresh), one burnt. With a stew pot: the chicken entries read Fresh Uncooked, Fresh Uncooked Frozen (greyed out), Fresh Cooked, Stale Uncooked, Burnt, in that order, whatever order they're in with the mod off. | |
+| S15 | **Least left first.** Set "list each seasoning once" off. Three salt shakers: use some of two, one more than the other (add them to stews). The Salt entries are ordered least left to most left; adding from the first entry uses the emptiest shaker. | |
+| S16 | **Known poison last.** Sandbox Enable Poisoning on. Two fresh raw chicken; poison one with bleach yourself (you added it, so your character knows). The clean one is listed first. Give a second character (or a new one, Cooking 0) the poisoned chicken without them adding the poison: if its tooltip doesn't say poisonous for them, its place doesn't change (it follows vanilla's order, then amount). | |
 
 ## Reload speed
 

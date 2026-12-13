@@ -18,7 +18,8 @@
 --
 -- The tweaks: vanilla lists entries in the order the items are found, so seasonings and food are mixed. After the
 -- fix, the recorded options are reordered: non-spice ingredients first, then spices (seasonings last), and within
--- each group alphabetically by item name, the same item by state (alphabetical), otherwise in vanilla's order.
+-- each group alphabetically by item name, the same item by state, then by amount left (alphabetical), otherwise in
+-- vanilla's order.
 -- Alphabetical without seasonings last sorts all the recorded options as one group. Options it didn't record (the
 -- "Add random ..." entries, other mods' options) keep their places; the recorded ones are shuffled only among their
 -- own slots.
@@ -104,6 +105,27 @@ function SeasoningMenu.stateRank(item)
     return burnt * 1000 + fresh * 100 + cooked * 10 + frozen
 end
 
+-- Rank added to stateRank for poison the player can see: after every copy without it. Only what the game shows the
+-- player counts (IsoGameCharacter.isKnownPoison: item tags, cooking skill against the item's detection level, the
+-- Herbalist recipe for berries and mushrooms, or having added the poison), so the order never gives away hidden
+-- poison.
+SeasoningMenu.KNOWN_POISON = 10000
+
+-- True if the given player (number) knows the item is poisonous. False if that can't be asked.
+function SeasoningMenu.isKnownPoison(playerNum, item)
+    local player = playerNum ~= nil and getSpecificPlayer(playerNum) or nil
+    if not player then return false end
+    local ok, known = pcall(player.isKnownPoison, player, item)
+    return ok and known == true
+end
+
+-- Amount left, for sorting copies in the same state: Food's hunger left, a drainable's fraction of uses left.
+function SeasoningMenu.amountLeft(item)
+    local ok, amount = pcall(item.getCurrentUsesFloat, item)
+    if ok and type(amount) == "number" then return amount end
+    return 0
+end
+
 -- Same test as doEvorecipeMenu uses for the "(Spice)" label: Food:isSpice, else the script item's Spice flag.
 function SeasoningMenu.isSpice(item)
     if instanceof(item, "Food") then return item:isSpice() == true end
@@ -152,22 +174,25 @@ function SeasoningMenu.pickDuplicates(records)
     return remove
 end
 
--- Sorts entries {option=, key=, state=, index=} by key, then state, then index (table.sort isn't stable).
+-- Sorts entries {option=, key=, state=, amount=, index=} by key, then state, then amount (least first), then index
+-- (table.sort isn't stable).
 local function sortEntries(entries)
     table.sort(entries, function(a, b)
         if a.key ~= b.key then return a.key < b.key end
         if a.state ~= b.state then return a.state < b.state end
+        if a.amount ~= b.amount then return a.amount < b.amount end
         return a.index < b.index
     end)
 end
 
 -- Pure: the new option list for one menu. options = the menu's options in order; records as for pickDuplicates, each
--- with spice = true/false, name = the item's name without state labels (getDisplayName) and state = stateRank;
--- remove = pickDuplicates' result. Options in remove are dropped. With spicesLast or alphabetical, the slots held by
--- recorded options are refilled with the kept recorded options: with spicesLast, non-spices first, then spices; with
--- alphabetical, each group sorted by item name (ignoring case), then by state, then in recorded order; else in
--- recorded order. Every other option stays in its
--- slot. A recorded option no longer in options (removed by another mod) is left out.
+-- with spice = true/false, name = the item's name without state labels (getDisplayName), state = stateRank (plus
+-- KNOWN_POISON if the player knows it's poisonous) and amount = amountLeft; remove = pickDuplicates' result. Options
+-- in remove are dropped. With spicesLast or alphabetical, the slots held by recorded options are refilled with the
+-- kept recorded options: with spicesLast, non-spices first, then spices; with alphabetical, each group sorted by item
+-- name (ignoring case), then by state, then by amount left (least first), then in recorded order; else in recorded
+-- order. Every other option stays in its slot. A recorded option no longer in options (removed by another mod) is
+-- left out.
 function SeasoningMenu.arrange(options, records, remove, spicesLast, alphabetical)
     local present = {}
     for _, opt in ipairs(options) do present[opt] = true end
@@ -178,7 +203,7 @@ function SeasoningMenu.arrange(options, records, remove, spicesLast, alphabetica
             recorded[r.option] = true
             if not remove[r.option] then
                 local entry = { option = r.option, key = string.lower(tostring(r.name or r.option.name)),
-                    state = r.state or 0, index = i }
+                    state = r.state or 0, amount = r.amount or 0, index = i }
                 table.insert((spicesLast and r.spice) and spices or food, entry)
             end
         end
@@ -243,7 +268,9 @@ ISInventoryPaneContextMenu.addItemInEvoRecipe = function(subMenuRecipe, baseItem
                 table.insert(recording.menus, subMenuRecipe)
             end
             table.insert(list, { option = opt, item = evoItem, spice = SeasoningMenu.isSpice(evoItem),
-                name = evoItem:getDisplayName(), state = SeasoningMenu.stateRank(evoItem) })
+                name = evoItem:getDisplayName(), amount = SeasoningMenu.amountLeft(evoItem),
+                state = SeasoningMenu.stateRank(evoItem)
+                    + (SeasoningMenu.isKnownPoison(player, evoItem) and SeasoningMenu.KNOWN_POISON or 0) })
         end
     end
     return result

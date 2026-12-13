@@ -132,16 +132,21 @@ list.
 
 Copies of the same item are sorted by state, in this order of importance:
 
-1. Not burnt before Burnt. The game's "Burnt" label replaces the freshness label, so burnt copies come last.
-2. Fresh before Stale before Rotten. Items that don't go off count as fresh, as do fertilized eggs, which the game
+1. Poison the player knows about last. The game decides per character whether a player can tell an item is
+   poisonous (`IsoGameCharacter:isKnownPoison`): some items always show it or never do, berries and mushrooms need the
+   Herbalist recipe, other food needs a Cooking level at or above the item's poison detection level, and whoever
+   added the poison knows. It isn't a sandbox option. Poison the player can't see doesn't change the order, so the
+   menu never gives it away.
+2. Not burnt before Burnt. The game's "Burnt" label replaces the freshness label, so burnt copies come last.
+3. Fresh before Stale before Rotten. Items that don't go off count as fresh, as do fertilized eggs, which the game
    labels Fresh.
-3. Uncooked before Cooked (or Grilled, or Toasted).
-4. Thawed before Frozen.
+4. Uncooked before Cooked (or Grilled, or Toasted).
+5. Thawed before Frozen.
+6. Least left first, so nearly used-up items get finished: hunger left for food, uses left for drainables.
 
 So "Chicken (Fresh, Uncooked)" comes before "Chicken (Fresh, Cooked)", then "Chicken (Stale, Uncooked)". The state
-comes from the item (`isBurnt`, `isFresh`, `isRotten`, `isCooked`, `isFrozen`), not from the translated label.
-Entries that are still equal (the same food with different amounts, or duplicates when the seasoning menu fix is off)
-keep vanilla's order and end up next to each other.
+comes from the item (`isBurnt`, `isFresh`, `isRotten`, `isCooked`, `isFrozen`, `getCurrentUsesFloat`), not from
+the translated label. Entries that are still equal keep vanilla's order.
 
 Names are compared character by character, not by the rules of the player's language, so accented letters sort
 after the plain alphabet. It works with or without the seasoning menu fix and seasonings last.

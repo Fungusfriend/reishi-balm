@@ -32,8 +32,14 @@ local function food(t, opts)
     return setmetatable({ food = true, type = t, age = opts.age or 0, offAge = opts.offAge or 1000000000,
         offAgeMax = opts.offAgeMax or 1000000000, uses = opts.uses or 1, frozen = opts.frozen or false,
         spice = opts.spice ~= false, cookable = opts.cookable or false, cooked = opts.cooked or false,
-        burnt = opts.burnt or false }, Item)
+        burnt = opts.burnt or false, poison = opts.poison or false }, Item)
 end
+
+-- The player: knows an item is poisonous only if it is and knowsPoison is set (IsoGameCharacter.isKnownPoison).
+local knowsPoison = true
+local thePlayer = { isKnownPoison = function(_, item) return knowsPoison and item.poison == true end }
+local playerExists = true
+getSpecificPlayer = function(n) assert(n == 0); return playerExists and thePlayer or nil end
 function Item:getFullType() return "Base." .. self.type end
 function Item:isFresh() return self.age < self.offAge end
 function Item:isRotten() return self.age >= self.offAgeMax end
@@ -288,6 +294,49 @@ check("by state", names(m) == "Add random Vegetable | Apple (1) | Chicken (Fresh
     .. " | Chicken (Fresh, Uncooked, Frozen) (1) | Chicken (Fresh, Cooked) (1) | Chicken (Stale, Uncooked) (1)"
     .. " | Chicken (Stale, Cooked, Frozen) (1) | Chicken (Rotten, Cooked) (1) | Chicken (Burnt) (1)")
 check("by state: items kept", m.options[3].param2 == chickens[7] and m.options[9].param2 == chickens[2])
+
+-- Then by amount left, least first (duplicates fix off, so every copy stays).
+SandboxVars = { ReishiBalm = { SeasoningDuplicates = false } }
+local salts3 = { food("Salt", { uses = 0.8 }), food("Salt", { uses = 0.2 }), food("Salt", { uses = 0.5 }) }
+m = build({ recipe("Stew", salts3) })[1]
+check("amount: least first", m.options[2].param2 == salts3[2] and m.options[3].param2 == salts3[3]
+    and m.options[4].param2 == salts3[1])
+-- State comes before amount: a nearly empty stale jar after a full fresh one.
+local mayo2 = { food("Mayo", { age = 11, offAge = 10, offAgeMax = 13, uses = 0.1 }),
+    food("Mayo", { age = 1, offAge = 10, offAgeMax = 13, uses = 1 }) }
+m = build({ recipe("Stew", mayo2) })[1]
+check("amount after state", m.options[2].param2 == mayo2[2] and m.options[3].param2 == mayo2[1])
+
+-- Known poison: after every copy without it, even a rotten or burnt one; then by state and amount as usual.
+local function meat(o) o.offAge = 2; o.offAgeMax = 4; o.spice = false; return food("Beef", o) end
+local beef = { meat({ age = 1, uses = 0.1, poison = true }), meat({ age = 5 }), meat({ age = 1, burnt = true }),
+    meat({ age = 1, uses = 0.9 }), meat({ age = 3, poison = true }) }
+m = build({ recipe("Stew", beef) })[1]
+check("known poison last", m.options[2].param2 == beef[4] and m.options[3].param2 == beef[2]
+    and m.options[4].param2 == beef[3] and m.options[5].param2 == beef[1] and m.options[6].param2 == beef[5])
+-- Poison the player doesn't know about doesn't count: the order gives nothing away.
+knowsPoison = false
+m = build({ recipe("Stew", beef) })[1]
+check("unknown poison ignored", m.options[2].param2 == beef[1] and m.options[3].param2 == beef[4]
+    and m.options[4].param2 == beef[5] and m.options[5].param2 == beef[2] and m.options[6].param2 == beef[3])
+knowsPoison = true
+SandboxVars = nil
+
+-- isKnownPoison and amountLeft on their own.
+check("poison: known", SeasoningMenu.isKnownPoison(0, food("Salt", { poison = true })) == true)
+check("poison: clean", SeasoningMenu.isKnownPoison(0, food("Salt")) == false)
+check("poison: no player number", SeasoningMenu.isKnownPoison(nil, food("Salt", { poison = true })) == false)
+playerExists = false
+check("poison: no player", SeasoningMenu.isKnownPoison(0, food("Salt", { poison = true })) == false)
+playerExists = true
+local realKnown = thePlayer.isKnownPoison
+thePlayer.isKnownPoison = function() error("no such method") end
+check("poison: method fails", SeasoningMenu.isKnownPoison(0, food("Salt", { poison = true })) == false)
+thePlayer.isKnownPoison = nil
+check("poison: method missing", SeasoningMenu.isKnownPoison(0, food("Salt", { poison = true })) == false)
+thePlayer.isKnownPoison = realKnown
+check("amountLeft", SeasoningMenu.amountLeft(food("Salt", { uses = 0.25 })) == 0.25)
+check("amountLeft: no method", SeasoningMenu.amountLeft({}) == 0)
 
 -- stateRank on its own.
 local rank = SeasoningMenu.stateRank

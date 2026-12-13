@@ -211,10 +211,12 @@ text, so an emoji or added word would break links to the entry.
   food / seasoning grouping: with seasonings last on, each group on its own; with it off, as one list. Sandbox option
   `IngredientsAlphabetical` ("Tweak: list ingredients alphabetically"), default on; Lua flag
   `ReishiBalm.SeasoningMenu.alphabetical`. It sorts by the item's display name without state labels, ignoring case;
-  copies of the same item by state (fresh, stale, rotten; uncooked before cooked; thawed before frozen); remaining
-  ties keep vanilla's order.
+  copies of the same item by state (fresh, stale, rotten; uncooked before cooked; thawed before frozen), then by
+  amount left, least first. Copies the player knows are poisoned go after all others; poison the player can't see
+  (per `IsoGameCharacter:isKnownPoison`) doesn't change the order. Remaining ties keep vanilla's order.
 - **Reason:** Not recorded.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (the tweak, applied after the grouping; the state order fresh / stale / rotten, uncooked /
-  cooked, thawed / frozen); Claude (default on, sorting by item name, burnt last, freshness before cooking before
-  frozen, the Lua flag), not yet reviewed by Fungusfriend
+  cooked, thawed / frozen; amount left, least first; visible poison after the rest); Claude (poison before every
+  other state, only known poison counting, default on, sorting by item name, burnt last, freshness before cooking
+  before frozen, the Lua flag), not yet reviewed by Fungusfriend
