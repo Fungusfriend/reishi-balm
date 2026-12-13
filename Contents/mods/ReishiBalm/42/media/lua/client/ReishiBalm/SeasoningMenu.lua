@@ -2,7 +2,8 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 -- Reishi Balm (Vanilla Fixes), seasoning menu: one entry per seasoning in the stew / soup / salad submenus (a bug
--- fix), listed after the other ingredients (a gameplay tweak). Each has its own sandbox option.
+-- fix), listed after the other ingredients (a gameplay tweak), in alphabetical order (another tweak), with poison the
+-- player knows about marked (another tweak). Each has its own sandbox option, and each works without the others.
 --
 -- The bug (build 42, ISInventoryPaneContextMenu.doEvorecipeMenu): the submenu for adding ingredients to an evolved
 -- recipe lists one entry per item. Non-spice food is deduplicated (by type and amount used), but spices
@@ -11,29 +12,51 @@
 --
 -- The fix: every option is added as vanilla adds it (so other mods' wrappers of addItemInEvoRecipe still run), and
 -- each one addItemInEvoRecipe adds is recorded. When doEvorecipeMenu returns, options that look the same (same item
--- type, label, availability and tooltip) are collapsed to one: the one whose item is nearest to its next freshness
--- stage (fresh -> stale -> rotten). On a tie (no decay, or rotten), the one with the least left; then the first.
+-- type, label, availability and tooltip) are collapsed to one: a copy the player doesn't know is poisoned over one
+-- they do; then the one whose item is nearest to its next freshness stage (fresh -> stale -> rotten). On a tie (no
+-- decay, or rotten), the one with the least left; then the first.
 -- The kept option still holds its own item; the others are removed.
 --
--- The tweak: vanilla lists entries in the order the items are found, so seasonings and food are mixed. After the
--- fix, the recorded options are reordered: non-spice ingredients first, then spices, each in vanilla's order.
--- Options it didn't record (the "Add random ..." entries, other mods' options) keep their places; the recorded ones
--- are shuffled only among their own slots.
+-- The tweaks: vanilla lists entries in the order the items are found, so seasonings and food are mixed. After the
+-- fix, the recorded options are reordered: non-spice ingredients first, then spices (seasonings last), and within
+-- each group alphabetically by item name, the same item by state, then by amount left (alphabetical), otherwise in
+-- vanilla's order.
+-- Alphabetical without seasonings last sorts all the recorded options as one group. Options it didn't record (the
+-- "Add random ..." entries, other mods' options) keep their places; the recorded ones are shuffled only among their
+-- own slots.
+--
+-- Poison warning: an option whose item the player knows is poisonous (IsoGameCharacter.isKnownPoison) gets vanilla's
+-- "Poisonous" text, in the bad-highlight color, in its tooltip. It's added as the option is recorded, before the
+-- fix compares tooltips, so a marked copy is never collapsed with clean ones. Vanilla lists non-spice food once per
+-- type and amount, keeping the first copy it finds, so a poisoned and a clean copy of the same food would share one
+-- entry. With the warning on, after vanilla's loop the mod goes through the same item list vanilla used (captured
+-- from getEvoItemCategories, so the containers aren't searched again) and adds, through addItemInEvoRecipe, one copy
+-- for each type, amount and known-poison combination vanilla skipped. The "(amount)" text comes from
+-- SeasoningMenuVanilla.lua, a copy of vanilla's.
 
 require "ISUI/ISInventoryPaneContextMenu"
 require "ReishiBalm/Options"
+require "ReishiBalm/SeasoningMenuVanilla"
 
 ReishiBalm = ReishiBalm or {}
 ReishiBalm.SeasoningMenu = ReishiBalm.SeasoningMenu or {}
 local SeasoningMenu = ReishiBalm.SeasoningMenu
 
--- Set to false from another mod to turn off both the fix and the seasonings-last tweak.
+-- Set to false from another mod to turn off the fix and both tweaks.
 if SeasoningMenu.enabled == nil then
     SeasoningMenu.enabled = true
 end
 -- Set to false from another mod to keep vanilla's order (duplicates are still collapsed).
 if SeasoningMenu.spicesLast == nil then
     SeasoningMenu.spicesLast = true
+end
+-- Set to false from another mod to keep vanilla's order within each group.
+if SeasoningMenu.alphabetical == nil then
+    SeasoningMenu.alphabetical = true
+end
+-- Set to false from another mod to leave known poison unmarked.
+if SeasoningMenu.markPoison == nil then
+    SeasoningMenu.markPoison = true
 end
 
 -- Collapse duplicates: the fix. Sandbox option ReishiBalm.SeasoningDuplicates.
@@ -45,6 +68,17 @@ end
 -- Works with or without the fix.
 function SeasoningMenu.spicesLastOn()
     return SeasoningMenu.enabled and SeasoningMenu.spicesLast and ReishiBalm.optionOn("SeasoningsLast")
+end
+
+-- Ingredients in alphabetical order (within each group, with seasonings last): a gameplay tweak, not a bug fix.
+-- Sandbox option ReishiBalm.IngredientsAlphabetical. Works with or without the fix and seasonings last.
+function SeasoningMenu.alphabeticalOn()
+    return SeasoningMenu.enabled and SeasoningMenu.alphabetical and ReishiBalm.optionOn("IngredientsAlphabetical")
+end
+
+-- Known poison marked in the tooltip: a gameplay tweak, not a bug fix. Sandbox option ReishiBalm.PoisonWarning.
+function SeasoningMenu.markPoisonOn()
+    return SeasoningMenu.enabled and SeasoningMenu.markPoison and ReishiBalm.optionOn("PoisonWarning")
 end
 
 -- "Never" for timeToNextStage: above any real age (math.huge may not exist in Kahlua).
@@ -73,6 +107,61 @@ function SeasoningMenu.timeToNextStage(item)
     return limit - item:getAge()
 end
 
+-- Sort rank of a food's state, for the same item: lower first. Follows the labels Food.getName adds: not burnt
+-- before Burnt; then Fresh (or no decay, or fertilized) before Stale before Rotten; then Uncooked (or not cookable)
+-- before Cooked / Grilled / Toasted; then thawed before Frozen. Burnt hides the freshness label, so burnt copies
+-- come after all the others. Non-food items: 0.
+function SeasoningMenu.stateRank(item)
+    if not instanceof(item, "Food") then return 0 end
+    local burnt = item:isBurnt() and 1 or 0
+    local fresh = 1
+    if item:isRotten() then
+        fresh = 2
+    elseif item:isFresh() then
+        fresh = 0
+    end
+    local cooked = (item:isCooked() and burnt == 0) and 1 or 0
+    local frozen = item:isFrozen() and 1 or 0
+    return burnt * 1000 + fresh * 100 + cooked * 10 + frozen
+end
+
+-- Rank added to stateRank for poison the player can see: after every copy without it. Only what the game shows the
+-- player counts (IsoGameCharacter.isKnownPoison: item tags, cooking skill against the item's detection level, the
+-- Herbalist recipe for berries and mushrooms, or having added the poison), so the order never gives away hidden
+-- poison.
+SeasoningMenu.KNOWN_POISON = 10000
+
+-- True if the given player (number) knows the item is poisonous. False if that can't be asked.
+function SeasoningMenu.isKnownPoison(playerNum, item)
+    local player = playerNum ~= nil and getSpecificPlayer(playerNum) or nil
+    if not player then return false end
+    local ok, known = pcall(player.isKnownPoison, player, item)
+    return ok and known == true
+end
+
+-- Adds vanilla's "Poisonous" text to a context menu option's tooltip, in the bad-highlight color (follows the
+-- colorblind setting), after anything vanilla already put there (frozen, needs cooking).
+function SeasoningMenu.addPoisonWarning(option)
+    local tip = option.toolTip
+    if not tip then
+        tip = ISInventoryPaneContextMenu.addToolTip()
+        option.toolTip = tip
+    end
+    local line = " <BHC> " .. getText("Tooltip_food_Poisonous")
+    if tip.description ~= nil and tip.description ~= "" then
+        tip.description = tip.description .. " <BR> " .. line
+    else
+        tip.description = line
+    end
+end
+
+-- Amount left, for sorting copies in the same state: Food's hunger left, a drainable's fraction of uses left.
+function SeasoningMenu.amountLeft(item)
+    local ok, amount = pcall(item.getCurrentUsesFloat, item)
+    if ok and type(amount) == "number" then return amount end
+    return 0
+end
+
 -- Same test as doEvorecipeMenu uses for the "(Spice)" label: Food:isSpice, else the script item's Spice flag.
 function SeasoningMenu.isSpice(item)
     if instanceof(item, "Food") then return item:isSpice() == true end
@@ -95,8 +184,16 @@ function SeasoningMenu.groupKey(option, evoItem)
         .. "\n" .. tip
 end
 
--- Pure: collapse the recorded options of one menu. records = { {option=, item=}, ... } in the order added.
--- Returns a set (option -> true) of the options to remove.
+-- True if record a should be kept over record b (duplicates): a copy without known poison first (the label is the
+-- same, so the player couldn't pick the clean one), then isBetter. Only matters with the poison warning off: with
+-- it on, a marked copy's tooltip differs, so it's never a duplicate of a clean one.
+function SeasoningMenu.isBetterRecord(a, b)
+    if (a.poison == true) ~= (b.poison == true) then return b.poison == true end
+    return SeasoningMenu.isBetter(a.item, b.item)
+end
+
+-- Pure: collapse the recorded options of one menu. records = { {option=, item=, poison=}, ... } in the order added
+-- (poison = the player knows the item is poisonous). Returns a set (option -> true) of the options to remove.
 function SeasoningMenu.pickDuplicates(records)
     local best = {}      -- key -> record kept so far
     local order = {}     -- keys, first seen first
@@ -107,7 +204,7 @@ function SeasoningMenu.pickDuplicates(records)
             groups[key] = {}
             table.insert(order, key)
             best[key] = r
-        elseif SeasoningMenu.isBetter(r.item, best[key].item) then
+        elseif SeasoningMenu.isBetterRecord(r, best[key]) then
             best[key] = r
         end
         table.insert(groups[key], r)
@@ -121,29 +218,53 @@ function SeasoningMenu.pickDuplicates(records)
     return remove
 end
 
+-- Sorts entries {option=, key=, state=, amount=, index=} by key, then state, then amount (least first), then index
+-- (table.sort isn't stable).
+local function sortEntries(entries)
+    table.sort(entries, function(a, b)
+        if a.key ~= b.key then return a.key < b.key end
+        if a.state ~= b.state then return a.state < b.state end
+        if a.amount ~= b.amount then return a.amount < b.amount end
+        return a.index < b.index
+    end)
+end
+
 -- Pure: the new option list for one menu. options = the menu's options in order; records as for pickDuplicates, each
--- with spice = true/false; remove = pickDuplicates' result. Options in remove are dropped. With spicesLast, the
--- slots held by recorded options are refilled with the kept recorded options, non-spices first, then spices (each
--- in their recorded order); every other option stays in its slot. A recorded option no longer in options (removed by
--- another mod) is left out.
-function SeasoningMenu.arrange(options, records, remove, spicesLast)
+-- with spice = true/false, name = the item's name without state labels (getDisplayName), state = stateRank (plus
+-- KNOWN_POISON if the player knows it's poisonous) and amount = amountLeft; remove = pickDuplicates' result. Options
+-- in remove are dropped. With spicesLast or alphabetical, the slots held by recorded options are refilled with the
+-- kept recorded options: with spicesLast, non-spices first, then spices; with alphabetical, each group sorted by item
+-- name (ignoring case), then by state, then by amount left (least first), then in recorded order; else in recorded
+-- order. Every other option stays in its slot. A recorded option no longer in options (removed by another mod) is
+-- left out.
+function SeasoningMenu.arrange(options, records, remove, spicesLast, alphabetical)
     local present = {}
     for _, opt in ipairs(options) do present[opt] = true end
     local recorded = {}
     local food, spices = {}, {}
-    for _, r in ipairs(records) do
+    for i, r in ipairs(records) do
         if present[r.option] then
             recorded[r.option] = true
-            if not remove[r.option] then table.insert(r.spice and spices or food, r.option) end
+            if not remove[r.option] then
+                local entry = { option = r.option, key = string.lower(tostring(r.name or r.option.name)),
+                    state = r.state or 0, amount = r.amount or 0, index = i }
+                table.insert((spicesLast and r.spice) and spices or food, entry)
+            end
         end
     end
-    local queue = food
-    for _, opt in ipairs(spices) do table.insert(queue, opt) end
+    if alphabetical then
+        sortEntries(food)
+        sortEntries(spices)
+    end
+    local queue = {}
+    for _, e in ipairs(food) do table.insert(queue, e.option) end
+    for _, e in ipairs(spices) do table.insert(queue, e.option) end
+    local reorder = spicesLast or alphabetical
     local result = {}
     local nextQueued = 1
     for _, opt in ipairs(options) do
         if not remove[opt] then
-            if spicesLast and recorded[opt] then
+            if reorder and recorded[opt] then
                 table.insert(result, queue[nextQueued])
                 nextQueued = nextQueued + 1
             else
@@ -171,11 +292,98 @@ local function setOptions(menu, list, remove)
     menu:setWidth(menu:calcWidth())
 end
 
--- While doEvorecipeMenu runs: menu -> list of {option, item}, and the menus in the order first seen.
+-- True for food vanilla deduplicates by type and amount: Food that isn't a spice.
+local function isPlainFood(item)
+    return instanceof(item, "Food") and not item:isSpice()
+end
+
+-- Pure: the items vanilla skipped that should get an entry after all. items: vanilla's list for one recipe (a Java
+-- list: size() / get(i)); recorded: item -> true for items that have an entry; keyOf(item): the item's type, amount
+-- and known poison as one string, or nil to leave it alone. Returns the first unrecorded item of each key that no
+-- recorded item has, in vanilla's order. Spices and the base item are never added (vanilla lists every spice).
+function SeasoningMenu.skippedVersions(items, recorded, baseItem, keyOf)
+    local present, keys = {}, {}
+    for i = 0, items:size() - 1 do
+        local it = items:get(i)
+        if it ~= baseItem and isPlainFood(it) then
+            keys[i] = keyOf(it)
+            if recorded[it] and keys[i] then present[keys[i]] = true end
+        end
+    end
+    local add = {}
+    for i = 0, items:size() - 1 do
+        local it, k = items:get(i), keys[i]
+        if k and not recorded[it] and not present[k] then
+            present[k] = true
+            table.insert(add, it)
+        end
+    end
+    return add
+end
+
+-- Debug mode only: how long the menu took, vanilla's part and the mod's, and what fetching every recipe's item list
+-- again would cost (the mod doesn't: it uses the lists vanilla fetched). The extra fetch runs only here, after the
+-- menu is built, so it doesn't change the menu. Times are whole milliseconds.
+function SeasoningMenu.logTimes(rec, t0, t1, context, items, player, evorecipe, baseItem, containerList)
+    local t2 = getTimestampMs()
+    local count = 0
+    for _, list in pairs(rec.itemsByRecipe) do count = count + list:size() end
+    local refetch = "n/a"
+    local character = getSpecificPlayer(player)
+    if character and containerList then
+        local ok = pcall(function()
+            for _, evorecipe2 in ipairs(rec.recipes) do
+                evorecipe2:getItemsCanBeUse(character, baseItem, containerList)
+            end
+        end)
+        if ok then refetch = tostring(getTimestampMs() - t2) .. " ms" end
+    end
+    SeasoningMenu.log("menu built in %d ms: vanilla %d ms, mod %d ms (%d recipe(s), %d item(s)); "
+        .. "a re-fetch would take %s", t2 - t0, t1 - t0, t2 - t1, #rec.recipes, count, refetch)
+end
+
+-- While doEvorecipeMenu runs: menu -> list of {option, item}, the menus in the order first seen, and per recipe its
+-- submenu, its item list and the items that got an entry in it (vanilla deduplicates each recipe on its own).
 local recording = nil
 
 local vanillaAdd = ISInventoryPaneContextMenu.addItemInEvoRecipe
 local vanillaMenu = ISInventoryPaneContextMenu.doEvorecipeMenu
+local vanillaCategories = ISInventoryPaneContextMenu.getEvoItemCategories
+
+-- Vanilla calls this once per recipe with the list it just fetched: keep that list, so the mod needn't fetch it again.
+ISInventoryPaneContextMenu.getEvoItemCategories = function(items, evorecipe, ...)
+    if recording and items and evorecipe and not recording.itemsByRecipe[evorecipe] then
+        recording.itemsByRecipe[evorecipe] = items
+        table.insert(recording.recipes, evorecipe)
+    end
+    return vanillaCategories(items, evorecipe, ...)
+end
+
+-- After vanilla's loop: add the copies vanilla's deduplication skipped that differ in known poison (see the header).
+local function addSkippedVersions(rec, player, baseItem)
+    local character = getSpecificPlayer(player)
+    if not character or not baseItem then return 0 end
+    local cookingLvl = character:getPerkLevel(Perks.Cooking)
+    local added = 0
+    for _, evorecipe2 in ipairs(rec.recipes) do
+        local menu, items = rec.menuByRecipe[evorecipe2], rec.itemsByRecipe[evorecipe2]
+        local recorded = rec.recordedByRecipe[evorecipe2]
+        if menu and items and recorded then
+            local function keyOf(it)
+                local _, use = ReishiBalm.SeasoningMenuVanilla.foodExtraInfo(it, evorecipe2, baseItem, cookingLvl)
+                if use == nil then return nil end   -- vanilla never deduplicates these
+                return it:getType() .. "\n" .. tostring(use) .. "\n" .. tostring(SeasoningMenu.isKnownPoison(player, it))
+            end
+            for _, it in ipairs(SeasoningMenu.skippedVersions(items, recorded, baseItem, keyOf)) do
+                local extraInfo = ReishiBalm.SeasoningMenuVanilla.foodExtraInfo(it, evorecipe2, baseItem, cookingLvl)
+                -- The global, so other mods' wrappers see this item too (vanilla never passed it to them).
+                ISInventoryPaneContextMenu.addItemInEvoRecipe(menu, baseItem, it, extraInfo, evorecipe2, player)
+                added = added + 1
+            end
+        end
+    end
+    return added
+end
 
 ISInventoryPaneContextMenu.addItemInEvoRecipe = function(subMenuRecipe, baseItem, evoItem, extraInfo, evorecipe2, player, ...)
     local result = vanillaAdd(subMenuRecipe, baseItem, evoItem, extraInfo, evorecipe2, player, ...)
@@ -184,13 +392,24 @@ ISInventoryPaneContextMenu.addItemInEvoRecipe = function(subMenuRecipe, baseItem
         -- vanilla or another mod's menu can't make us remove the wrong option.
         local opt = subMenuRecipe.options[subMenuRecipe.numOptions - 1]
         if opt and opt.param2 == evoItem then
+            if evorecipe2 then
+                if not recording.menuByRecipe[evorecipe2] then
+                    recording.menuByRecipe[evorecipe2] = subMenuRecipe
+                    recording.recordedByRecipe[evorecipe2] = {}
+                end
+                recording.recordedByRecipe[evorecipe2][evoItem] = true
+            end
             local list = recording.byMenu[subMenuRecipe]
             if not list then
                 list = {}
                 recording.byMenu[subMenuRecipe] = list
                 table.insert(recording.menus, subMenuRecipe)
             end
-            table.insert(list, { option = opt, item = evoItem, spice = SeasoningMenu.isSpice(evoItem) })
+            local poison = SeasoningMenu.isKnownPoison(player, evoItem)
+            if poison and recording.markPoison then SeasoningMenu.addPoisonWarning(opt) end
+            table.insert(list, { option = opt, item = evoItem, spice = SeasoningMenu.isSpice(evoItem),
+                name = evoItem:getDisplayName(), amount = SeasoningMenu.amountLeft(evoItem), poison = poison,
+                state = SeasoningMenu.stateRank(evoItem) + (poison and SeasoningMenu.KNOWN_POISON or 0) })
         end
     end
     return result
@@ -198,11 +417,26 @@ end
 
 ISInventoryPaneContextMenu.doEvorecipeMenu = function(...)
     local dedupe, spicesLast = SeasoningMenu.dedupeOn(), SeasoningMenu.spicesLastOn()
-    if not (dedupe or spicesLast) or recording then
+    local alphabetical, markPoison = SeasoningMenu.alphabeticalOn(), SeasoningMenu.markPoisonOn()
+    if not (dedupe or spicesLast or alphabetical or markPoison) or recording then
         return vanillaMenu(...)
     end
-    recording = { byMenu = {}, menus = {} }
+    local timed = isDebugEnabled()
+    local t0 = timed and getTimestampMs() or 0
+    recording = { byMenu = {}, menus = {}, markPoison = markPoison, itemsByRecipe = {}, recipes = {},
+        menuByRecipe = {}, recordedByRecipe = {} }
     local ok, err = pcall(vanillaMenu, ...)
+    local t1 = timed and getTimestampMs() or 0
+    local added = 0
+    if ok and markPoison then
+        local player, baseItem = select(3, ...), select(5, ...)
+        local okAdd, result = pcall(addSkippedVersions, recording, player, baseItem)
+        if okAdd then
+            added = result
+        else
+            SeasoningMenu.log("couldn't add poisoned / clean copies: %s", tostring(result))
+        end
+    end
     local rec = recording
     recording = nil
     if not ok then error(err) end
@@ -217,7 +451,7 @@ ISInventoryPaneContextMenu.doEvorecipeMenu = function(...)
         for i = 1, menu.numOptions - 1 do
             if menu.options[i] then table.insert(options, menu.options[i]) end
         end
-        local list = SeasoningMenu.arrange(options, records, remove, spicesLast)
+        local list = SeasoningMenu.arrange(options, records, remove, spicesLast, alphabetical)
         local reordered = false
         local k = 1
         for _, opt in ipairs(options) do
@@ -236,8 +470,12 @@ ISInventoryPaneContextMenu.doEvorecipeMenu = function(...)
         SeasoningMenu.log("collapsed %d duplicate option(s)", removed)
     end
     if moved > 0 then
-        SeasoningMenu.log("listed seasonings last in %d submenu(s)", moved)
+        SeasoningMenu.log("reordered %d submenu(s)", moved)
     end
+    if added > 0 then
+        SeasoningMenu.log("added %d copy(ies) vanilla skipped that differ in known poison", added)
+    end
+    if timed then SeasoningMenu.logTimes(rec, t0, t1, ...) end
 end
 
 return SeasoningMenu

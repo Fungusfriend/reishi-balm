@@ -47,7 +47,7 @@ for name, body in optionText:gmatch("option%s+ReishiBalm%.(%w+)%s*(%b{})") do
     check(name .. ": page", body:find("page%s*=%s*ReishiBalm%s*,") ~= nil)
     check(name .. ": translation key", body:find("translation%s*=%s*ReishiBalm_" .. name .. "%s*,") ~= nil)
 end
-check("four options", #options == 4)
+check("six options", #options == 6)
 
 local json = read(root .. "/shared/Translate/EN/Sandbox.json")
 check("page name", json:find('"Sandbox_ReishiBalm"%s*:') ~= nil)

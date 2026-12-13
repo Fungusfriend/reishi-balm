@@ -5,8 +5,8 @@
   bug). Docs and the Workshop page call each one a bug fix or a gameplay tweak. Repo `reishi-balm`, mod ID and Lua
   namespace `ReishiBalm`. One file per fix in `Contents\mods\ReishiBalm\42\media\lua\<client|shared>\ReishiBalm\`,
   each under `ReishiBalm.<Fix>` with its own `enabled` flag, its own README section and its own `TESTING.md` cases. A
-  tweak tied to a fix can share its file (seasonings last in `SeasoningMenu.lua`). Client-only fixes go in `client`;
-  a fix for code the server also runs goes in `shared`.
+  tweak tied to a fix can share its file (seasonings last and alphabetical order in `SeasoningMenu.lua`). Client-only
+  fixes go in `client`; a fix for code the server also runs goes in `shared`.
 - Each fix and tweak has a boolean sandbox option, default on (`media\sandbox-options.txt`, English text in
   `Translate\EN\Sandbox.json`, names prefixed `Fix:` or `Tweak:`), read through `ReishiBalm.optionOn(<name>)` on every
   call, never cached at load. `tests\test_options.lua` checks the three agree. No mod options (Options > Mods).
@@ -21,12 +21,28 @@
 - `IsoPlayer:isForceAim` / `setForceAim` are default methods on `CharacterInputComponentEntity`. If Lua can't reach
   them the fix logs once and turns itself off.
 
-### Seasoning menu (`client\SeasoningMenu.lua`)
-- Depends on `ISInventoryPaneContextMenu.doEvorecipeMenu` / `addItemInEvoRecipe` (the option is the last one added,
-  with the item as `param2`) and `ISContextMenu`'s `options` / `numOptions` / `optionPool` fields.
+### Seasoning menu (`client\SeasoningMenu.lua`, `client\SeasoningMenuVanilla.lua`)
+- Depends on `ISInventoryPaneContextMenu.doEvorecipeMenu` / `addItemInEvoRecipe` / `getEvoItemCategories` /
+  `getRealEvolvedItemUse` (the option is the last one added, with the item as `param2`) and `ISContextMenu`'s
+  `options` / `numOptions` / `optionPool` fields.
+- Poison warning (`markPoison`): adds vanilla's `Tooltip_food_Poisonous` with `<BHC>` to the tooltip of options the
+  player knows are poisonous, while recording, before duplicates are compared, so marked copies get their own entry.
+  Uses `ISInventoryPaneContextMenu.addToolTip` when vanilla set no tooltip.
+- Skipped copies (poison warning on): vanilla's loop lists non-spice food once per type and `getRealEvolvedItemUse`
+  amount, per recipe. The mod keeps each recipe's item list from `getEvoItemCategories` (vanilla passes it the list
+  from `getItemsCanBeUse`; never fetch it again outside the debug timing), then calls the global
+  `addItemInEvoRecipe` once for each type, amount and known poison vanilla skipped (`skippedVersions`, pure).
+  `SeasoningMenuVanilla.lua` is vanilla's "(amount)" / Chum text (42.22.2): The Indie Stone's code, not GPL; after a
+  game update, diff it against `doEvorecipeMenu`. Errors there are caught and logged; the menu still builds.
+- Duplicates keep a copy without known poison first (`isBetterRecord`), then `isBetter` (nearest to the next stage,
+  then least left).
 - Stage thresholds follow `Food.isFresh` / `isRotten` / `getName` (offAge, offAgeMax, 1000000000 = no decay).
 - Never replays `addItemInEvoRecipe`: other mods' wrappers must run once per item. Only options it recorded are
-  removed or moved; seasonings-last reorders recorded options only among their own slots (`spicesLast` flag).
+  removed or moved; seasonings last (`spicesLast`) and alphabetical order (`alphabetical`) reorder recorded options
+  only among their own slots. Alphabetical sorts by `getDisplayName` (no state labels), lowercased; then by state:
+  poison the player knows about (`IsoGameCharacter:isKnownPoison`, never hidden poison) last, then `stateRank`
+  (follows the labels `Food.getName` adds: Burnt, Fresh / Stale / Rotten, Cooked / Uncooked, Frozen); then
+  `getCurrentUsesFloat`, least first; then recorded order.
   Seasoning test: same as vanilla's "(Spice)" label (`Food:isSpice`, else the script item's `isSpice`).
 
 ### Reload speed (`shared\ReloadSpeed.lua`, `shared\ReloadSpeedVanilla.lua`)

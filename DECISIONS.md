@@ -203,3 +203,61 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (sandbox options, naming tweaks apart); Claude (option names, which items are tweaks, keeping
   the Lua flags), not yet reviewed by Fungusfriend
+
+### Alphabetical order for the evolved recipe menu
+
+- **Date:** 2026-12-13
+- **Decision:** A gameplay tweak sorts the evolved recipe submenu's ingredient entries alphabetically, after the
+  food / seasoning grouping: with seasonings last on, each group on its own; with it off, as one list. Sandbox option
+  `IngredientsAlphabetical` ("Tweak: list ingredients alphabetically"), default on; Lua flag
+  `ReishiBalm.SeasoningMenu.alphabetical`. It sorts by the item's display name without state labels, ignoring case;
+  copies of the same item by state (fresh, stale, rotten; uncooked before cooked; thawed before frozen), then by
+  amount left, least first. Copies the player knows are poisoned go after all others; poison the player can't see
+  (per `IsoGameCharacter:isKnownPoison`) doesn't change the order. Remaining ties keep vanilla's order.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend (the tweak, applied after the grouping; the state order fresh / stale / rotten, uncooked /
+  cooked, thawed / frozen; amount left, least first; visible poison after the rest); Claude (poison before every
+  other state, only known poison counting, default on, sorting by item name, burnt last, freshness before cooking
+  before frozen, the Lua flag), not yet reviewed by Fungusfriend
+
+### Seasoning menu fix keeps a clean copy over known poison
+
+- **Date:** 2026-12-13
+- **Decision:** When the seasoning menu fix collapses entries that look the same, it keeps a copy the player doesn't
+  know is poisoned over one they do (per `IsoGameCharacter:isKnownPoison`), before comparing freshness and amount
+  left. Poison the player can't see isn't taken into account.
+- **Reason:** The entries look the same, so the player couldn't choose the clean copy; without this the fix could
+  leave only the poisoned one.
+- **Rejected:** None recorded.
+- **By:** Claude (proposed), accepted by Fungusfriend
+
+### Poison warning in the evolved recipe menu
+
+- **Date:** 2026-12-13
+- **Decision:** A gameplay tweak adds the game's "Poisonous" text, in the bad-highlight color, to the tooltip of an
+  evolved recipe menu entry whose item the player knows is poisonous (per `IsoGameCharacter:isKnownPoison`). The mark
+  makes the entry differ from clean copies, so the seasoning menu fix keeps it as its own entry instead of merging it.
+  Sandbox option `PoisonWarning` ("Tweak: mark known poison in the recipe menu"), default on; Lua flag
+  `ReishiBalm.SeasoningMenu.markPoison`. With it off, the fix still keeps a clean copy over known poison.
+- **Reason:** Vanilla's menu never shows poison, so the player couldn't tell a poisoned entry from a clean one, or
+  pick a poisoned copy on purpose while a clean one existed.
+- **Rejected:** A label suffix (other mods may read labels; a tooltip line is enough).
+- **By:** Claude (proposed: the tooltip mark, its own entry, the sandbox option), accepted by Fungusfriend
+
+### Copies vanilla skipped are added back when they differ in known poison
+
+- **Date:** 2026-12-13
+- **Decision:** With the poison warning on, after vanilla builds the evolved recipe menu, the mod adds one entry for
+  each type, amount and known poison that vanilla's per-type deduplication of non-seasonings skipped, through the
+  global `addItemInEvoRecipe`. It uses the item list vanilla fetched (kept from `getEvoItemCategories`) instead of
+  fetching it again, and a copy of vanilla's amount text code in its own not-GPL file, `SeasoningMenuVanilla.lua`.
+  Debug mode logs the build times and what a re-fetch would cost.
+- **Reason:** Vanilla keeps whichever copy it finds first, so a poisoned copy could hide a clean one, or the other way
+  around, and the player couldn't choose. Adding the skipped copies after vanilla's loop works the same in any item
+  order and passes nothing unusual to other mods.
+- **Rejected:** Making vanilla's own check let known poison through by returning the amount as a string from a
+  wrapped `getRealEvolvedItemUse`: vanilla remembers one amount per type, so the next clean copy would slip through
+  too, leaving extra identical entries when "List each seasoning once" is off, and another mod wrapping that function
+  would get a string where it expects a number.
+- **By:** Claude (proposed both options, recommended this one), chosen by Fungusfriend
