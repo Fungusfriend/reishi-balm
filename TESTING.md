@@ -42,11 +42,12 @@ for.
 
 - A pot of water (for stew or soup) and a bowl (for salad), plus a few vegetables, in the main inventory.
 - Seasonings, spawned with the debug item list: 5 Salt, 3 Pepper, 4 Basil, 2 Butter.
-- Poisoned items: vanilla doesn't poison seasonings (bleach poisons the dish, not an ingredient), so set Poison Power
-  above 0 in the debug item editor. The character knows an item is poisoned only if its inventory tooltip says
-  "Poisonous": that depends on Cooking against the item's poison detection level (or the Herbalist recipe for berries
-  and mushrooms). Raise Cooking with the debug skills panel until it does; for "can't tell", use a character whose
-  tooltip doesn't show it.
+- Poisoned items: use items the game can poison: mushrooms (foraged, or spawned with the debug item list) or food from
+  an opened dented can, such as Canned Corn. To poison one, set Poison Power above 0 in the debug item editor. The
+  character knows an item is poisoned only if its inventory tooltip says "Poisonous": mushrooms need the Herbalist
+  recipe (the Herbalist trait gives it), canned food a Cooking level at or above the item's poison detection level
+  (raise it with the debug skills panel). For "can't tell", use a character whose tooltip doesn't show it. Vanilla
+  can't poison seasonings; cases marked "mods only" cover mods that can, with Poison Power set on a seasoning.
 - To age items, use the debug item editor (right-click the item > Edit Item) and set Age. Basil is fresh below age 6,
   stale from 6 and rotten from 10 (DaysFresh 6, DaysTotallyRotten 10 in build 42 scripts).
 
@@ -67,10 +68,10 @@ for.
 | S13 | **Alphabetical details.** Basil at age 7 (stale) and age 1 (fresh), with "Basil (Stale)" found first in the mod-off menu: with the mod on, "Basil (Fresh)" comes before "Basil (Stale)". Names that start with a lowercase letter (if any) sort among the others, not after them. | |
 | S14 | **Same item by state.** Raw chicken (or another cookable meat), in reach: one fresh, one fresh and frozen, one cooked, one stale (debug Age past its DaysFresh), one burnt. With a stew pot: the chicken entries read Fresh Uncooked, Fresh Uncooked Frozen (greyed out), Fresh Cooked, Stale Uncooked, Burnt, in that order, whatever order they're in with the mod off. | |
 | S15 | **Least left first.** Set "list each seasoning once" off. Three salt shakers: use some of two, one more than the other (add them to stews). The Salt entries are ordered least left to most left; adding from the first entry uses the emptiest shaker. | |
-| S16 | **Known poison last.** "List each seasoning once" off. Three raw chicken (or Beef), all fresh; poison two (see setup), one of them so the character knows. With alphabetical on: the clean one first, then the unknown-poison one in its usual place, then the known-poison one last, marked "Poisonous". | |
-| S17 | **Clean copy kept, warning off.** "List each seasoning once" on, "mark known poison" off. Two salt shakers; poison the one with less left so the character knows. One Salt entry, no mark; adding from it uses the clean shaker. With a character who can't tell, it uses the one with less left, poisoned or not. | |
-| S18 | **Poison warning.** Defaults. Two salt shakers, one poisoned so the character knows: two Salt entries, the clean one first; the other's tooltip says "Poisonous" in the game's warning color (red by default). A frozen poisoned Butter, frozen not allowed: tooltip shows vanilla's frozen line, then "Poisonous". A poisoned item the character can't tell is poisoned: no mark, and it's merged with clean copies as usual. | |
-| S19 | **Skipped copies.** Defaults. Two Mushrooms (or two cans of opened dented-can food of the same type) with the same amount, one poisoned so the character knows; also try the poisoned one first in the inventory, then the clean one first. Either way: two entries, the clean one first, the other marked "Poisonous"; each adds its own item. Vanilla (or this tweak off) shows one. A second poisoned copy adds no third entry. | |
+| S16 | **Known poison last.** Herbalist character. Two mushrooms of the same kind; eat half of one, then poison that one, so vanilla lists both (different amounts). Stew menu: the whole clean mushroom first, then the half poisoned one, marked "Poisonous". With a character without Herbalist: no mark, and the two keep vanilla's order. | |
+| S17 | **Clean copy kept, warning off (mods only).** "List each seasoning once" on, "mark known poison" off. Two of the same seasoning; poison the one with less left, with Cooking high enough that its tooltip says "Poisonous". One entry, no mark; adding from it uses the clean one. With Cooking too low to tell, it uses the one with less left. | |
+| S18 | **Poison warning.** Defaults, Herbalist character. Two mushrooms of the same kind and amount, one poisoned: two entries, the clean one first; the other's tooltip says "Poisonous" in the game's warning color (red by default). Freeze a poisoned mushroom: its entry is unavailable, and the tooltip shows vanilla's frozen line, then "Poisonous". A character without Herbalist: one Mushroom entry, no mark, as in vanilla. Mods only: a poisoned seasoning gets its own marked entry instead of being merged. | |
+| S19 | **Skipped copies.** Defaults. Two mushrooms of the same kind and amount (or two opened cans of Canned Corn), one poisoned so the character knows; also try the poisoned one first in the inventory, then the clean one first. Either way: two entries, the clean one first, the other marked "Poisonous"; each adds its own item. Vanilla (or this tweak off) shows one. A second poisoned copy adds no third entry. | |
 | S20 | **Build time.** Debug mode. Stand by a full fridge or crate (100+ ingredients) and open a soup pot's menu. The console has `[ReishiBalm] SeasoningMenu: menu built in N ms: vanilla N ms, mod N ms (...); a re-fetch would take N ms`. Note the numbers in Results; the menu should open without a noticeable pause. | |
 
 ## Reload speed
@@ -104,7 +105,7 @@ for.
 | O3 | **Seasoning fix off.** Untick "list each seasoning once": one "Salt (Spice)" entry per shaker, next to each other, and all seasoning entries still come after the vegetables. | |
 | O4 | **Seasonings last off.** Untick that tweak only: one entry per seasoning, in one alphabetical list with the vegetables. | |
 | O8 | **Alphabetical off.** Untick that tweak only: vegetables first, then seasonings, each group in the same order as with the mod off. Then untick seasonings last too: the same order as with the mod off, but each seasoning listed once. | |
-| O9 | **Poison warning off.** Untick "mark known poison" only: S18's poisoned salt has no mark and is merged with the clean one (S17's behavior). | |
+| O9 | **Poison warning off.** Untick "mark known poison" only: S18's mushrooms show one entry with no mark, as in vanilla. | |
 | O5 | **Reload fix off.** Untick the reload option: R1's errors come back with the mod on. | |
 | O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, R2), and the save's sandbox settings show the page with all six ticked. | |
 | O7 | **Multiplayer.** `SeasoningsLast = false` in the server's `servertest_SandboxVars.lua`: a client sees each seasoning once, mixed with the vegetables. Set it back to `true`: seasonings last again. | |

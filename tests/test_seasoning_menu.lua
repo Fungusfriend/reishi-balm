@@ -347,21 +347,22 @@ m = build({ recipe("Stew", mayo2) })[1]
 check("amount after state", m.options[2].param2 == mayo2[2] and m.options[3].param2 == mayo2[1])
 
 -- Known poison: after every copy without it, even a rotten or burnt one; then by state and amount as usual.
-local function meat(o) o.offAge = 2; o.offAgeMax = 4; o.spice = false; return food("Beef", o) end
-local beef = { meat({ age = 1, uses = 0.1, poison = true }), meat({ age = 5 }), meat({ age = 1, burnt = true }),
-    meat({ age = 1, uses = 0.9 }), meat({ age = 3, poison = true }) }
-m = build({ recipe("Stew", beef) })[1]
-check("known poison last", m.options[2].param2 == beef[4] and m.options[3].param2 == beef[2]
-    and m.options[4].param2 == beef[3] and m.options[5].param2 == beef[1] and m.options[6].param2 == beef[5])
+local function shroom(o) o.offAge = 2; o.offAgeMax = 4; o.spice = false; return food("Mushroom", o) end
+local shrooms = { shroom({ age = 1, uses = 0.1, poison = true }), shroom({ age = 5 }), shroom({ age = 1, burnt = true }),
+    shroom({ age = 1, uses = 0.9 }), shroom({ age = 3, poison = true }) }
+m = build({ recipe("Stew", shrooms) })[1]
+check("known poison last", m.options[2].param2 == shrooms[4] and m.options[3].param2 == shrooms[2]
+    and m.options[4].param2 == shrooms[3] and m.options[5].param2 == shrooms[1] and m.options[6].param2 == shrooms[5])
 -- Poison the player doesn't know about doesn't count: the order gives nothing away.
 knowsPoison = false
-m = build({ recipe("Stew", beef) })[1]
-check("unknown poison ignored", m.options[2].param2 == beef[1] and m.options[3].param2 == beef[4]
-    and m.options[4].param2 == beef[5] and m.options[5].param2 == beef[2] and m.options[6].param2 == beef[3])
+m = build({ recipe("Stew", shrooms) })[1]
+check("unknown poison ignored", m.options[2].param2 == shrooms[1] and m.options[3].param2 == shrooms[4]
+    and m.options[4].param2 == shrooms[5] and m.options[5].param2 == shrooms[2] and m.options[6].param2 == shrooms[3])
 knowsPoison = true
 SandboxVars = nil
 
 -- Poison warning (on by default): a copy the player knows is poisoned says so in its tooltip and gets its own entry.
+-- Vanilla can't poison seasonings: the poisoned Salt cases below cover mods that can.
 local WARNING = " <BHC> Poisonous"
 local function tip(o) return o.toolTip and o.toolTip.description or "" end
 local saltyW = { food("Salt", { uses = 0.1, poison = true }), food("Salt", { uses = 0.9 }), food("Salt", { uses = 0.5 }),
@@ -381,7 +382,7 @@ m = build({ recipe("Stew", saltyW) })[1]
 check("warning: hidden poison unmarked", m.numOptions == 3 and tip(m.options[2]) == "")
 knowsPoison = true
 -- Non-seasonings are marked too (vanilla already lists them once per type and amount).
-m = build({ recipe("Stew", { meat({ age = 1, poison = true }) }) })[1]
+m = build({ recipe("Stew", { shroom({ age = 1, poison = true }) }) })[1]
 check("warning: ingredient marked", tip(m.options[2]) == WARNING)
 -- The warning alone: marks, nothing else changes.
 SandboxVars = { ReishiBalm = { SeasoningDuplicates = false, SeasoningsLast = false, IngredientsAlphabetical = false } }
@@ -390,23 +391,23 @@ check("warning alone", names(m) == "Add random Vegetable | Salt (Spice) | Carrot
     and tip(m.options[2]) == WARNING and tip(m.options[4]) == "")
 -- Off: no mark.
 SandboxVars = { ReishiBalm = { PoisonWarning = false } }
-m = build({ recipe("Stew", { meat({ age = 1, poison = true }) }) })[1]
+m = build({ recipe("Stew", { shroom({ age = 1, poison = true }) }) })[1]
 check("warning off", tip(m.options[2]) == "")
 SeasoningMenu.markPoison = false
 SandboxVars = nil
-m = build({ recipe("Stew", { meat({ age = 1, poison = true }) }) })[1]
+m = build({ recipe("Stew", { shroom({ age = 1, poison = true }) }) })[1]
 check("warning: Lua flag off", tip(m.options[2]) == "")
 SeasoningMenu.markPoison = true
 
 -- Vanilla lists non-spice food once per type and amount, keeping the first copy. With the warning on, the mod adds
 -- the copy vanilla skipped when it differs in known poison: the poisoned one, or the clean one if vanilla kept a
 -- poisoned copy. Either way: one clean entry, one marked entry.
-local function veg(o) o.spice = false; return food("Carrot", o) end
+local function veg(o) o.spice = false; return food("Mushroom", o) end
 local cleanFirst = { veg({ use = 2 }), veg({ use = 2, poison = true }) }
 m = build({ recipe("Stew", cleanFirst, nil, true) })[1]
 check("skipped: poisoned added", m.numOptions == 4 and m.options[2].param2 == cleanFirst[1]
     and m.options[3].param2 == cleanFirst[2] and tip(m.options[3]) == WARNING)
-check("skipped: vanilla's amount text", names(m) == "Add random Vegetable | Carrot (2) | Carrot (2)")
+check("skipped: vanilla's amount text", names(m) == "Add random Vegetable | Mushroom (2) | Mushroom (2)")
 local poisonFirst = { veg({ use = 2, poison = true }), veg({ use = 2 }) }
 m = build({ recipe("Stew", poisonFirst, nil, true) })[1]
 check("skipped: clean added, listed first", m.numOptions == 4 and m.options[2].param2 == poisonFirst[2]
@@ -430,7 +431,7 @@ SandboxVars = nil
 -- Chum: vanilla shows no amount; the added copy doesn't either.
 local chum = food("Chum", { spice = false })
 ISInventoryPaneContextMenu.doEvorecipeMenu({}, {}, 0, { recipe("Bait", cleanFirst, nil, true) }, chum)
-check("skipped: chum text", names(menus[1]) == "Add random Vegetable | Carrot  | Carrot ")
+check("skipped: chum text", names(menus[1]) == "Add random Vegetable | Mushroom  | Mushroom ")
 -- The base item itself is never added.
 local pot = veg({ use = 2, poison = true })
 ISInventoryPaneContextMenu.doEvorecipeMenu({}, {}, 0, { recipe("Stew", { veg({ use = 2 }), pot }, nil, true) }, pot)

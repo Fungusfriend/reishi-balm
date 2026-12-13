@@ -172,12 +172,14 @@ decides it for that player (`IsoGameCharacter:isKnownPoison`; see [Alphabetical 
 the player can't detect is never marked.
 
 The mark makes a poisoned seasoning look different from a clean copy, so the seasoning menu fix doesn't merge them:
-both are listed, and the player can pick either.
+both are listed, and the player can pick either. Vanilla can't poison a seasoning (see below), so this only comes up
+with mods that can.
 
 Other ingredients are marked too. Vanilla lists those once per type and amount, keeping the first copy it finds,
-poisoned or not, so a poisoned carrot could hide a clean one (or the other way around). With the tweak on, once vanilla
+poisoned or not, so a poisoned mushroom could hide a clean one (or the other way around). With the tweak on, once vanilla
 has built the menu, the mod goes through the same item list vanilla used and adds one entry for each type, amount and
-known poison that vanilla skipped: a clean carrot and a poisoned carrot of the same amount get one entry each. It adds
+known poison that vanilla skipped: a clean mushroom and a poisoned mushroom of the same kind and amount get one entry
+each. It adds
 them through vanilla's `addItemInEvoRecipe`, so other mods that wrap it see them like any other entry, and works out
 the "(amount)" text with a copy of vanilla's code (`SeasoningMenuVanilla.lua`, see [License](#license)). It doesn't
 search containers again: it keeps the list vanilla fetched (vanilla passes it to `getEvoItemCategories`). In debug
