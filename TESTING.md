@@ -55,8 +55,10 @@ for.
 | S6 | **Frozen.** One Butter in a freezer until frozen, one thawed, both in reach: two entries; the frozen one greyed out with vanilla's tooltip. | |
 | S7 | **Containers.** Spread the salt across the main inventory, a bag and a nearby counter: still one entry; selecting it walks to / takes from the right container. | |
 | S8 | **Salad and soup.** Cases S2 and S4 in the bowl's Salad menu and the pot's Soup menu. | |
-| S9 | **Ingredients unchanged.** Non-seasoning food (several carrots) and the "Add random ..." entries look as they do with the mod off. | |
-| S10 | **Multiplayer.** On a server that has the mod in its mod list, S2 and S3 behave the same, and the ingredient is added. | |
+| S9 | **Ingredients unchanged.** Non-seasoning food (several carrots) and the "Add random ..." entries show the same entries as with the mod off. | |
+| S10 | **Multiplayer.** On a server that has the mod in its mod list, S2, S3 and S11 behave the same, and the ingredient is added. | |
+| S11 | **Seasonings last.** Vegetables and seasonings in reach. Mod off: the menu mixes them. Mod on: the "Add random ..." entries first, then every vegetable entry, then every seasoning entry, each group in the same order as with the mod off. `SeasoningMenu: listed seasonings last in N submenu(s)` logged. | |
+| S12 | **Seasonings last, adding works.** In S11's menu, pick a vegetable, then a seasoning: each adds the item named in its entry. | |
 
 ## Reload speed
 

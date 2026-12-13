@@ -8,7 +8,8 @@ Project Zomboid (Build 42) mod: small fixes for vanilla bugs.
 - [Aim toggle](#aim-toggle): with **Options > Controls > "Toggle Left Control key to Aim"** on, right-click no longer
   toggles aiming.
 - [Seasoning menu](#seasoning-menu): when adding to a stew, soup, salad or other evolved recipe, each seasoning is
-  listed once instead of once per item, and the one picked is the one closest to going off.
+  listed once instead of once per item, the one picked is the one closest to going off, and seasonings are listed
+  after the other ingredients.
 - [Reload speed](#reload-speed): no error when reloading a revolver or shotgun while wearing an ALICE belt, chest rig
   or shoulder holster without an ammo strap.
 
@@ -17,6 +18,7 @@ Each fix can be turned off from another mod:
 ```lua
 ReishiBalm.AimToggle.enabled = false
 ReishiBalm.SeasoningMenu.enabled = false
+ReishiBalm.SeasoningMenu.spicesLast = false   -- keep vanilla's order, still list each seasoning once
 ReishiBalm.ReloadSpeed.enabled = false
 ```
 
@@ -60,7 +62,8 @@ and the mouse button doesn't.
 Right-clicking a pot of stew, soup, a salad bowl or another evolved recipe (or an ingredient for one) gives a submenu
 with one entry per usable item. `ISInventoryPaneContextMenu.doEvorecipeMenu` deduplicates non-seasoning food by type
 and amount used, but seasonings (items with `Spice = true`: salt, pepper, herbs, butter, mayonnaise, vinegar and so
-on) skip that check. Ten salt shakers in reach give ten identical "Salt (Spice)" entries.
+on) skip that check. Ten salt shakers in reach give ten identical "Salt (Spice)" entries. Entries come in the order
+the items are found, so seasonings and other ingredients are mixed.
 
 ### The fix
 
@@ -71,15 +74,18 @@ type, same label, same availability and tooltip) to one. Labels include the fres
 The entry kept is the one whose item is closest to its next stage: a fresh item closest to going stale, a stale item
 closest to going rotten. Items that don't go off (salt, dried herbs) or are already rotten have no next stage; among
 those, the one with the least left is kept, so open containers get finished first. If they're equal in that too,
-vanilla's first is kept. The entry keeps its place in the list.
+vanilla's first is kept.
 
 Time to the next stage is measured in item age, so it doesn't account for a fridge slowing the decay of one copy.
 
-It doesn't change non-seasoning food, which vanilla already deduplicates (keeping the first it finds), or the "Add
-random ..." entries.
+Then the ingredient entries are reordered: other ingredients first, then seasonings, each in vanilla's order. An
+item counts as a seasoning by the same test vanilla uses for the "(Spice)" label. The "Add random ..." entries stay at
+the top, and entries other mods add keep their places.
+
+It doesn't deduplicate non-seasoning food, which vanilla already does (keeping the first it finds).
 
 `addItemInEvoRecipe` runs once per item as in vanilla, so mods that wrap it still see every item; only entries it
-added for duplicates are removed afterwards.
+added for duplicates are removed afterwards, and only entries it added are moved.
 
 ## Reload speed
 

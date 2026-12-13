@@ -179,3 +179,14 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** Not recorded.
 - **Rejected:** A private repo.
 - **By:** Fungusfriend
+
+### Seasonings listed after the other ingredients
+
+- **Date:** 2026-12-13
+- **Decision:** The seasoning menu fix also reorders the evolved recipe submenu: non-seasoning ingredients first, then
+  seasonings, each group in vanilla's order. "Add random ..." entries and other mods' entries keep their places.
+  Another mod can turn the reordering off with `ReishiBalm.SeasoningMenu.spicesLast = false`. Vanilla's mixed order
+  isn't a bug, so this goes beyond the mod's bug-fix scope.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend (the feature); Claude (keeping other entries in place, the `spicesLast` flag)
