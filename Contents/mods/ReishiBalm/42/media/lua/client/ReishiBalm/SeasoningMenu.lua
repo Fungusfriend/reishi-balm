@@ -2,7 +2,8 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 -- Reishi Balm (Vanilla Fixes), seasoning menu: one entry per seasoning in the stew / soup / salad submenus (a bug
--- fix), listed after the other ingredients (a gameplay tweak). Each has its own sandbox option.
+-- fix), listed after the other ingredients (a gameplay tweak), in alphabetical order (another tweak). Each has its
+-- own sandbox option, and each works without the others.
 --
 -- The bug (build 42, ISInventoryPaneContextMenu.doEvorecipeMenu): the submenu for adding ingredients to an evolved
 -- recipe lists one entry per item. Non-spice food is deduplicated (by type and amount used), but spices
@@ -15,10 +16,11 @@
 -- stage (fresh -> stale -> rotten). On a tie (no decay, or rotten), the one with the least left; then the first.
 -- The kept option still holds its own item; the others are removed.
 --
--- The tweak: vanilla lists entries in the order the items are found, so seasonings and food are mixed. After the
--- fix, the recorded options are reordered: non-spice ingredients first, then spices, each in vanilla's order.
--- Options it didn't record (the "Add random ..." entries, other mods' options) keep their places; the recorded ones
--- are shuffled only among their own slots.
+-- The tweaks: vanilla lists entries in the order the items are found, so seasonings and food are mixed. After the
+-- fix, the recorded options are reordered: non-spice ingredients first, then spices (seasonings last), and within
+-- each group alphabetically by item name (alphabetical), otherwise in vanilla's order. Alphabetical without
+-- seasonings last sorts all the recorded options as one group. Options it didn't record (the "Add random ..."
+-- entries, other mods' options) keep their places; the recorded ones are shuffled only among their own slots.
 
 require "ISUI/ISInventoryPaneContextMenu"
 require "ReishiBalm/Options"
@@ -27,13 +29,17 @@ ReishiBalm = ReishiBalm or {}
 ReishiBalm.SeasoningMenu = ReishiBalm.SeasoningMenu or {}
 local SeasoningMenu = ReishiBalm.SeasoningMenu
 
--- Set to false from another mod to turn off both the fix and the seasonings-last tweak.
+-- Set to false from another mod to turn off the fix and both tweaks.
 if SeasoningMenu.enabled == nil then
     SeasoningMenu.enabled = true
 end
 -- Set to false from another mod to keep vanilla's order (duplicates are still collapsed).
 if SeasoningMenu.spicesLast == nil then
     SeasoningMenu.spicesLast = true
+end
+-- Set to false from another mod to keep vanilla's order within each group.
+if SeasoningMenu.alphabetical == nil then
+    SeasoningMenu.alphabetical = true
 end
 
 -- Collapse duplicates: the fix. Sandbox option ReishiBalm.SeasoningDuplicates.
@@ -45,6 +51,12 @@ end
 -- Works with or without the fix.
 function SeasoningMenu.spicesLastOn()
     return SeasoningMenu.enabled and SeasoningMenu.spicesLast and ReishiBalm.optionOn("SeasoningsLast")
+end
+
+-- Ingredients in alphabetical order (within each group, with seasonings last): a gameplay tweak, not a bug fix.
+-- Sandbox option ReishiBalm.IngredientsAlphabetical. Works with or without the fix and seasonings last.
+function SeasoningMenu.alphabeticalOn()
+    return SeasoningMenu.enabled and SeasoningMenu.alphabetical and ReishiBalm.optionOn("IngredientsAlphabetical")
 end
 
 -- "Never" for timeToNextStage: above any real age (math.huge may not exist in Kahlua).
@@ -121,29 +133,47 @@ function SeasoningMenu.pickDuplicates(records)
     return remove
 end
 
+-- Sorts entries {option=, key=, index=} by key, then by index (table.sort isn't stable).
+local function sortEntries(entries)
+    table.sort(entries, function(a, b)
+        if a.key ~= b.key then return a.key < b.key end
+        return a.index < b.index
+    end)
+end
+
 -- Pure: the new option list for one menu. options = the menu's options in order; records as for pickDuplicates, each
--- with spice = true/false; remove = pickDuplicates' result. Options in remove are dropped. With spicesLast, the
--- slots held by recorded options are refilled with the kept recorded options, non-spices first, then spices (each
--- in their recorded order); every other option stays in its slot. A recorded option no longer in options (removed by
--- another mod) is left out.
-function SeasoningMenu.arrange(options, records, remove, spicesLast)
+-- with spice = true/false and name = the item's display name; remove = pickDuplicates' result. Options in remove are
+-- dropped. With spicesLast or alphabetical, the slots held by recorded options are refilled with the kept recorded
+-- options: with spicesLast, non-spices first, then spices; with alphabetical, each group sorted by item name
+-- (ignoring case; equal names keep their recorded order), else in recorded order. Every other option stays in its
+-- slot. A recorded option no longer in options (removed by another mod) is left out.
+function SeasoningMenu.arrange(options, records, remove, spicesLast, alphabetical)
     local present = {}
     for _, opt in ipairs(options) do present[opt] = true end
     local recorded = {}
     local food, spices = {}, {}
-    for _, r in ipairs(records) do
+    for i, r in ipairs(records) do
         if present[r.option] then
             recorded[r.option] = true
-            if not remove[r.option] then table.insert(r.spice and spices or food, r.option) end
+            if not remove[r.option] then
+                local entry = { option = r.option, key = string.lower(tostring(r.name or r.option.name)), index = i }
+                table.insert((spicesLast and r.spice) and spices or food, entry)
+            end
         end
     end
-    local queue = food
-    for _, opt in ipairs(spices) do table.insert(queue, opt) end
+    if alphabetical then
+        sortEntries(food)
+        sortEntries(spices)
+    end
+    local queue = {}
+    for _, e in ipairs(food) do table.insert(queue, e.option) end
+    for _, e in ipairs(spices) do table.insert(queue, e.option) end
+    local reorder = spicesLast or alphabetical
     local result = {}
     local nextQueued = 1
     for _, opt in ipairs(options) do
         if not remove[opt] then
-            if spicesLast and recorded[opt] then
+            if reorder and recorded[opt] then
                 table.insert(result, queue[nextQueued])
                 nextQueued = nextQueued + 1
             else
@@ -190,7 +220,8 @@ ISInventoryPaneContextMenu.addItemInEvoRecipe = function(subMenuRecipe, baseItem
                 recording.byMenu[subMenuRecipe] = list
                 table.insert(recording.menus, subMenuRecipe)
             end
-            table.insert(list, { option = opt, item = evoItem, spice = SeasoningMenu.isSpice(evoItem) })
+            table.insert(list, { option = opt, item = evoItem, spice = SeasoningMenu.isSpice(evoItem),
+                name = evoItem:getName() })
         end
     end
     return result
@@ -198,7 +229,8 @@ end
 
 ISInventoryPaneContextMenu.doEvorecipeMenu = function(...)
     local dedupe, spicesLast = SeasoningMenu.dedupeOn(), SeasoningMenu.spicesLastOn()
-    if not (dedupe or spicesLast) or recording then
+    local alphabetical = SeasoningMenu.alphabeticalOn()
+    if not (dedupe or spicesLast or alphabetical) or recording then
         return vanillaMenu(...)
     end
     recording = { byMenu = {}, menus = {} }
@@ -217,7 +249,7 @@ ISInventoryPaneContextMenu.doEvorecipeMenu = function(...)
         for i = 1, menu.numOptions - 1 do
             if menu.options[i] then table.insert(options, menu.options[i]) end
         end
-        local list = SeasoningMenu.arrange(options, records, remove, spicesLast)
+        local list = SeasoningMenu.arrange(options, records, remove, spicesLast, alphabetical)
         local reordered = false
         local k = 1
         for _, opt in ipairs(options) do
@@ -236,7 +268,7 @@ ISInventoryPaneContextMenu.doEvorecipeMenu = function(...)
         SeasoningMenu.log("collapsed %d duplicate option(s)", removed)
     end
     if moved > 0 then
-        SeasoningMenu.log("listed seasonings last in %d submenu(s)", moved)
+        SeasoningMenu.log("reordered %d submenu(s)", moved)
     end
 end
 

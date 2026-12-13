@@ -5,8 +5,8 @@
   bug). Docs and the Workshop page call each one a bug fix or a gameplay tweak. Repo `reishi-balm`, mod ID and Lua
   namespace `ReishiBalm`. One file per fix in `Contents\mods\ReishiBalm\42\media\lua\<client|shared>\ReishiBalm\`,
   each under `ReishiBalm.<Fix>` with its own `enabled` flag, its own README section and its own `TESTING.md` cases. A
-  tweak tied to a fix can share its file (seasonings last in `SeasoningMenu.lua`). Client-only fixes go in `client`;
-  a fix for code the server also runs goes in `shared`.
+  tweak tied to a fix can share its file (seasonings last and alphabetical order in `SeasoningMenu.lua`). Client-only
+  fixes go in `client`; a fix for code the server also runs goes in `shared`.
 - Each fix and tweak has a boolean sandbox option, default on (`media\sandbox-options.txt`, English text in
   `Translate\EN\Sandbox.json`, names prefixed `Fix:` or `Tweak:`), read through `ReishiBalm.optionOn(<name>)` on every
   call, never cached at load. `tests\test_options.lua` checks the three agree. No mod options (Options > Mods).
@@ -26,7 +26,8 @@
   with the item as `param2`) and `ISContextMenu`'s `options` / `numOptions` / `optionPool` fields.
 - Stage thresholds follow `Food.isFresh` / `isRotten` / `getName` (offAge, offAgeMax, 1000000000 = no decay).
 - Never replays `addItemInEvoRecipe`: other mods' wrappers must run once per item. Only options it recorded are
-  removed or moved; seasonings-last reorders recorded options only among their own slots (`spicesLast` flag).
+  removed or moved; seasonings last (`spicesLast`) and alphabetical order (`alphabetical`, by `InventoryItem:getName`,
+  lowercased, ties in recorded order) reorder recorded options only among their own slots.
   Seasoning test: same as vanilla's "(Spice)" label (`Food:isSpice`, else the script item's `isSpice`).
 
 ### Reload speed (`shared\ReloadSpeed.lua`, `shared\ReloadSpeedVanilla.lua`)

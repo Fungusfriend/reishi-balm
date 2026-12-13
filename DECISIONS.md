@@ -203,3 +203,16 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (sandbox options, naming tweaks apart); Claude (option names, which items are tweaks, keeping
   the Lua flags), not yet reviewed by Fungusfriend
+
+### Alphabetical order for the evolved recipe menu
+
+- **Date:** 2026-12-13
+- **Decision:** A gameplay tweak sorts the evolved recipe submenu's ingredient entries alphabetically, after the
+  food / seasoning grouping: with seasonings last on, each group on its own; with it off, as one list. Sandbox option
+  `IngredientsAlphabetical` ("Tweak: list ingredients alphabetically"), default on; Lua flag
+  `ReishiBalm.SeasoningMenu.alphabetical`. It sorts by the item's display name, ignoring case; equal names keep
+  vanilla's order.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend (the tweak, applied after the grouping); Claude (default on, sorting by item name, the Lua
+  flag), not yet reviewed by Fungusfriend

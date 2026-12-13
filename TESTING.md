@@ -57,8 +57,9 @@ for.
 | S8 | **Salad and soup.** Cases S2 and S4 in the bowl's Salad menu and the pot's Soup menu. | |
 | S9 | **Ingredients unchanged.** Non-seasoning food (several carrots) and the "Add random ..." entries show the same entries as with the mod off. | |
 | S10 | **Multiplayer.** On a server that has the mod in its mod list, S2, S3 and S11 behave the same, and the ingredient is added. | |
-| S11 | **Seasonings last.** Vegetables and seasonings in reach. Mod off: the menu mixes them. Mod on: the "Add random ..." entries first, then every vegetable entry, then every seasoning entry, each group in the same order as with the mod off. `SeasoningMenu: listed seasonings last in N submenu(s)` logged. | |
+| S11 | **Seasonings last.** Vegetables and seasonings in reach. Mod off: the menu mixes them. Mod on: the "Add random ..." entries first, then every vegetable entry, then every seasoning entry, each group in alphabetical order. `SeasoningMenu: reordered N submenu(s)` logged. | |
 | S12 | **Seasonings last, adding works.** In S11's menu, pick a vegetable, then a seasoning: each adds the item named in its entry. | |
+| S13 | **Alphabetical details.** Basil at age 7 (stale) and age 1 (fresh), with "Basil (Stale)" found first in the mod-off menu: with the mod on, "Basil (Fresh)" comes before "Basil (Stale)". Names that start with a lowercase letter (if any) sort among the others, not after them. | |
 
 ## Reload speed
 
@@ -86,12 +87,13 @@ for.
 
 | # | Case | Last run |
 |---|---|---|
-| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with four options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Fix: revolver and shotgun reload error". Each shows its tooltip on hover. | |
+| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with five options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Fix: revolver and shotgun reload error". Each shows its tooltip on hover. | |
 | O2 | **Aim toggle off.** Untick the aim toggle option: right-click held for 1 s and released leaves the character aiming (vanilla, as in A1). | |
-| O3 | **Seasoning fix off.** Untick "list each seasoning once": one "Salt (Spice)" entry per shaker, but all seasoning entries still come after the vegetables. | |
-| O4 | **Seasonings last off.** Untick the tweak only: one entry per seasoning, mixed with the vegetables in the same order as with the mod off. | |
+| O3 | **Seasoning fix off.** Untick "list each seasoning once": one "Salt (Spice)" entry per shaker, next to each other, and all seasoning entries still come after the vegetables. | |
+| O4 | **Seasonings last off.** Untick that tweak only: one entry per seasoning, in one alphabetical list with the vegetables. | |
+| O8 | **Alphabetical off.** Untick that tweak only: vegetables first, then seasonings, each group in the same order as with the mod off. Then untick seasonings last too: the same order as with the mod off, but each seasoning listed once. | |
 | O5 | **Reload fix off.** Untick the reload option: R1's errors come back with the mod on. | |
-| O6 | **Existing save.** A save made without the mod: add the mod, load it. All four fixes act (A2, S2, S11, R2), and the save's sandbox settings show the page with all four ticked. | |
+| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, R2), and the save's sandbox settings show the page with all five ticked. | |
 | O7 | **Multiplayer.** `SeasoningsLast = false` in the server's `servertest_SandboxVars.lua`: a client sees each seasoning once, mixed with the vegetables. Set it back to `true`: seasonings last again. | |
 
 ## All

@@ -88,6 +88,8 @@ end
 
 require "ReishiBalm/SeasoningMenu"
 local SeasoningMenu = ReishiBalm.SeasoningMenu
+-- These cases check vanilla's order within each group; alphabetical order has its own section below.
+SeasoningMenu.alphabetical = false
 
 local fails, count = 0, 0
 local function check(name, cond)
@@ -235,6 +237,70 @@ m = build({ recipe("Stew", mix) })[1]
 check("enabled flag beats sandbox", m.numOptions == 7 and m.options[2].name == "Salt (Spice)")
 SeasoningMenu.enabled = true
 SandboxVars = nil
+
+-- Alphabetical order (on by default): within each group, by item name, ignoring case.
+SeasoningMenu.alphabetical = true
+local onion, apple = food("onion", { spice = false }), food("Apple", { spice = false })
+local abc = { food("Salt"), carrot, food("Pepper"), onion, apple, food("Basil"), food("Salt") }
+m = build({ recipe("Stew", abc) })[1]
+check("alphabetical in groups", names(m) == "Add random Vegetable | Apple (1) | Carrot (1) | onion (1)"
+    .. " | Basil (Spice) | Pepper (Spice) | Salt (Spice)" and idsOk(m))
+check("alphabetical: items kept", m.options[2].param2 == apple and m.options[4].param2 == onion)
+
+-- Sorted by the item's name, stage included: fresh before stale. Equal names keep vanilla's order (duplicates
+-- fix off, so both potatoes stay).
+local stages = { food("Basil", { age = 7, offAge = 4, offAgeMax = 8 }), food("Basil", { age = 1, offAge = 4,
+    offAgeMax = 8 }) }
+m = build({ recipe("Stew", stages) })[1]
+check("alphabetical: stages", names(m) == "Add random Vegetable | Basil (Fresh) (Spice) | Basil (Stale) (Spice)")
+local potato2 = food("Potato", { spice = false })
+SandboxVars = { ReishiBalm = { SeasoningDuplicates = false } }
+m = build({ recipe("Stew", { potato2, apple, potato }) })[1]
+SandboxVars = nil
+check("alphabetical: equal names stable", m.options[3].param2 == potato2 and m.options[4].param2 == potato)
+
+-- Without seasonings last: one alphabetical list.
+SeasoningMenu.spicesLast = false
+m = build({ recipe("Stew", abc) })[1]
+check("alphabetical, one group", names(m) == "Add random Vegetable | Apple (1) | Basil (Spice) | Carrot (1)"
+    .. " | onion (1) | Pepper (Spice) | Salt (Spice)")
+SeasoningMenu.spicesLast = true
+
+-- Without the duplicates fix: duplicates end up next to each other.
+SandboxVars = { ReishiBalm = { SeasoningDuplicates = false } }
+m = build({ recipe("Stew", abc) })[1]
+check("alphabetical groups duplicates", names(m) == "Add random Vegetable | Apple (1) | Carrot (1) | onion (1)"
+    .. " | Basil (Spice) | Pepper (Spice) | Salt (Spice) | Salt (Spice)")
+
+-- Other mods' options keep their slots.
+m = build({ recipe("Stew", { food("Salt"), "Other A", onion, carrot }) })[1]
+check("alphabetical: foreign slots kept", names(m) == "Add random Vegetable | Carrot (1) | Other A | onion (1)"
+    .. " | Salt (Spice)")
+
+-- Sandbox option off: vanilla's order within each group.
+SandboxVars = { ReishiBalm = { IngredientsAlphabetical = false } }
+m = build({ recipe("Stew", abc) })[1]
+check("sandbox: alphabetical off", names(m) == "Add random Vegetable | Carrot (1) | onion (1) | Apple (1)"
+    .. " | Salt (Spice) | Pepper (Spice) | Basil (Spice)")
+
+-- Alphabetical alone (fix and seasonings last off): sorted, duplicates kept, one group.
+SandboxVars = { ReishiBalm = { SeasoningDuplicates = false, SeasoningsLast = false } }
+m = build({ recipe("Stew", abc) })[1]
+check("sandbox: alphabetical alone", names(m) == "Add random Vegetable | Apple (1) | Basil (Spice) | Carrot (1)"
+    .. " | onion (1) | Pepper (Spice) | Salt (Spice) | Salt (Spice)")
+
+-- All three off: vanilla's menu.
+SandboxVars = { ReishiBalm = { SeasoningDuplicates = false, SeasoningsLast = false, IngredientsAlphabetical = false } }
+m = build({ recipe("Stew", abc) })[1]
+check("sandbox: all off", names(m) == "Add random Vegetable | Salt (Spice) | Carrot (1) | Pepper (Spice)"
+    .. " | onion (1) | Apple (1) | Basil (Spice) | Salt (Spice)")
+SandboxVars = nil
+
+-- The Lua flag turns it off whatever the sandbox says.
+SeasoningMenu.alphabetical = false
+m = build({ recipe("Stew", { onion, apple }) })[1]
+check("alphabetical flag off", names(m) == "Add random Vegetable | onion (1) | Apple (1)")
+SeasoningMenu.alphabetical = true
 
 -- arrange: a recorded option missing from the menu (removed by another mod) is left out, nothing else is lost.
 local oSalt, oCarrot, oGone = { name = "Salt" }, { name = "Carrot" }, { name = "Gone" }

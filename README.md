@@ -19,6 +19,8 @@ Gameplay tweaks:
 
 - [Seasonings last](#seasonings-last): in the same evolved recipe menu, seasonings are listed after the other
   ingredients.
+- [Alphabetical order](#alphabetical-order): in the same menu, ingredients are listed alphabetically, within each
+  group when seasonings are listed last.
 
 ## Options
 
@@ -33,14 +35,16 @@ the game (or server) after changing one.
 | Fix: right-click aiming with Toggle to Aim | `AimToggle` | [Aim toggle](#aim-toggle) |
 | Fix: list each seasoning once | `SeasoningDuplicates` | [Seasoning menu](#seasoning-menu) |
 | Tweak: list seasonings after other ingredients | `SeasoningsLast` | [Seasonings last](#seasonings-last) |
+| Tweak: list ingredients alphabetically | `IngredientsAlphabetical` | [Alphabetical order](#alphabetical-order) |
 | Fix: revolver and shotgun reload error | `ReloadSpeed` | [Reload speed](#reload-speed) |
 
 Another mod can also turn them off in Lua, whatever the sandbox options say:
 
 ```lua
 ReishiBalm.AimToggle.enabled = false
-ReishiBalm.SeasoningMenu.enabled = false      -- seasoning menu fix and seasonings last
-ReishiBalm.SeasoningMenu.spicesLast = false   -- seasonings last only
+ReishiBalm.SeasoningMenu.enabled = false        -- seasoning menu fix and both tweaks in that menu
+ReishiBalm.SeasoningMenu.spicesLast = false     -- seasonings last only
+ReishiBalm.SeasoningMenu.alphabetical = false   -- alphabetical order only
 ReishiBalm.ReloadSpeed.enabled = false
 ```
 
@@ -110,11 +114,25 @@ A gameplay tweak, not a bug fix, in the same file as the seasoning menu fix (`Se
 
 Vanilla lists the evolved recipe submenu's entries in the order it finds the items, so seasonings and other
 ingredients are mixed. This tweak reorders the entries after the menu is built (and after the seasoning menu fix, if
-that's on): other ingredients first, then seasonings, each in vanilla's order. An item counts as a seasoning by the
-same test vanilla uses for the "(Spice)" label. The "Add random ..." entries stay at the top, and entries other mods
-add keep their places: only entries `addItemInEvoRecipe` added are moved, and only among their own places.
+that's on): other ingredients first, then seasonings, each in vanilla's order unless
+[alphabetical order](#alphabetical-order) is on. An item counts as a seasoning by the same test vanilla uses for the
+"(Spice)" label. The "Add random ..." entries stay at the top, and entries other mods add keep their places: only
+entries `addItemInEvoRecipe` added are moved, and only among their own places.
 
 It works with or without the seasoning menu fix.
+
+## Alphabetical order
+
+A gameplay tweak, not a bug fix, in `SeasoningMenu.lua` too.
+
+The same entries [seasonings last](#seasonings-last) moves are sorted by the item's name as the game shows it, in the
+player's language, ignoring case. With seasonings last on, the other ingredients and the seasonings are each sorted
+on their own; with it off, all the entries are sorted as one list. Entries with the same name (the same food with
+different amounts, or duplicates when the seasoning menu fix is off) keep vanilla's order and end up next to each
+other. The name includes the freshness stage, so "Basil (Fresh)" comes before "Basil (Stale)".
+
+Names are compared character by character, not by the rules of the player's language, so accented letters sort
+after the plain alphabet. It works with or without the seasoning menu fix and seasonings last.
 
 ## Reload speed
 
