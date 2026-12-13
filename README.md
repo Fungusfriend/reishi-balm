@@ -126,10 +126,22 @@ It works with or without the seasoning menu fix.
 A gameplay tweak, not a bug fix, in `SeasoningMenu.lua` too.
 
 The same entries [seasonings last](#seasonings-last) moves are sorted by the item's name as the game shows it, in the
-player's language, ignoring case. With seasonings last on, the other ingredients and the seasonings are each sorted
-on their own; with it off, all the entries are sorted as one list. Entries with the same name (the same food with
-different amounts, or duplicates when the seasoning menu fix is off) keep vanilla's order and end up next to each
-other. The name includes the freshness stage, so "Basil (Fresh)" comes before "Basil (Stale)".
+player's language, ignoring case and without the state labels the game adds in brackets. With seasonings last on,
+the other ingredients and the seasonings are each sorted on their own; with it off, all the entries are sorted as one
+list.
+
+Copies of the same item are sorted by state, in this order of importance:
+
+1. Not burnt before Burnt. The game's "Burnt" label replaces the freshness label, so burnt copies come last.
+2. Fresh before Stale before Rotten. Items that don't go off count as fresh, as do fertilized eggs, which the game
+   labels Fresh.
+3. Uncooked before Cooked (or Grilled, or Toasted).
+4. Thawed before Frozen.
+
+So "Chicken (Fresh, Uncooked)" comes before "Chicken (Fresh, Cooked)", then "Chicken (Stale, Uncooked)". The state
+comes from the item (`isBurnt`, `isFresh`, `isRotten`, `isCooked`, `isFrozen`), not from the translated label.
+Entries that are still equal (the same food with different amounts, or duplicates when the seasoning menu fix is off)
+keep vanilla's order and end up next to each other.
 
 Names are compared character by character, not by the rules of the player's language, so accented letters sort
 after the plain alphabet. It works with or without the seasoning menu fix and seasonings last.

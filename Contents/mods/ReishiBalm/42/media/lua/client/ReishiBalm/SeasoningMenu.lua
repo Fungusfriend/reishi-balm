@@ -18,9 +18,10 @@
 --
 -- The tweaks: vanilla lists entries in the order the items are found, so seasonings and food are mixed. After the
 -- fix, the recorded options are reordered: non-spice ingredients first, then spices (seasonings last), and within
--- each group alphabetically by item name (alphabetical), otherwise in vanilla's order. Alphabetical without
--- seasonings last sorts all the recorded options as one group. Options it didn't record (the "Add random ..."
--- entries, other mods' options) keep their places; the recorded ones are shuffled only among their own slots.
+-- each group alphabetically by item name, the same item by state (alphabetical), otherwise in vanilla's order.
+-- Alphabetical without seasonings last sorts all the recorded options as one group. Options it didn't record (the
+-- "Add random ..." entries, other mods' options) keep their places; the recorded ones are shuffled only among their
+-- own slots.
 
 require "ISUI/ISInventoryPaneContextMenu"
 require "ReishiBalm/Options"
@@ -85,6 +86,24 @@ function SeasoningMenu.timeToNextStage(item)
     return limit - item:getAge()
 end
 
+-- Sort rank of a food's state, for the same item: lower first. Follows the labels Food.getName adds: not burnt
+-- before Burnt; then Fresh (or no decay, or fertilized) before Stale before Rotten; then Uncooked (or not cookable)
+-- before Cooked / Grilled / Toasted; then thawed before Frozen. Burnt hides the freshness label, so burnt copies
+-- come after all the others. Non-food items: 0.
+function SeasoningMenu.stateRank(item)
+    if not instanceof(item, "Food") then return 0 end
+    local burnt = item:isBurnt() and 1 or 0
+    local fresh = 1
+    if item:isRotten() then
+        fresh = 2
+    elseif item:isFresh() then
+        fresh = 0
+    end
+    local cooked = (item:isCooked() and burnt == 0) and 1 or 0
+    local frozen = item:isFrozen() and 1 or 0
+    return burnt * 1000 + fresh * 100 + cooked * 10 + frozen
+end
+
 -- Same test as doEvorecipeMenu uses for the "(Spice)" label: Food:isSpice, else the script item's Spice flag.
 function SeasoningMenu.isSpice(item)
     if instanceof(item, "Food") then return item:isSpice() == true end
@@ -133,19 +152,21 @@ function SeasoningMenu.pickDuplicates(records)
     return remove
 end
 
--- Sorts entries {option=, key=, index=} by key, then by index (table.sort isn't stable).
+-- Sorts entries {option=, key=, state=, index=} by key, then state, then index (table.sort isn't stable).
 local function sortEntries(entries)
     table.sort(entries, function(a, b)
         if a.key ~= b.key then return a.key < b.key end
+        if a.state ~= b.state then return a.state < b.state end
         return a.index < b.index
     end)
 end
 
 -- Pure: the new option list for one menu. options = the menu's options in order; records as for pickDuplicates, each
--- with spice = true/false and name = the item's display name; remove = pickDuplicates' result. Options in remove are
--- dropped. With spicesLast or alphabetical, the slots held by recorded options are refilled with the kept recorded
--- options: with spicesLast, non-spices first, then spices; with alphabetical, each group sorted by item name
--- (ignoring case; equal names keep their recorded order), else in recorded order. Every other option stays in its
+-- with spice = true/false, name = the item's name without state labels (getDisplayName) and state = stateRank;
+-- remove = pickDuplicates' result. Options in remove are dropped. With spicesLast or alphabetical, the slots held by
+-- recorded options are refilled with the kept recorded options: with spicesLast, non-spices first, then spices; with
+-- alphabetical, each group sorted by item name (ignoring case), then by state, then in recorded order; else in
+-- recorded order. Every other option stays in its
 -- slot. A recorded option no longer in options (removed by another mod) is left out.
 function SeasoningMenu.arrange(options, records, remove, spicesLast, alphabetical)
     local present = {}
@@ -156,7 +177,8 @@ function SeasoningMenu.arrange(options, records, remove, spicesLast, alphabetica
         if present[r.option] then
             recorded[r.option] = true
             if not remove[r.option] then
-                local entry = { option = r.option, key = string.lower(tostring(r.name or r.option.name)), index = i }
+                local entry = { option = r.option, key = string.lower(tostring(r.name or r.option.name)),
+                    state = r.state or 0, index = i }
                 table.insert((spicesLast and r.spice) and spices or food, entry)
             end
         end
@@ -221,7 +243,7 @@ ISInventoryPaneContextMenu.addItemInEvoRecipe = function(subMenuRecipe, baseItem
                 table.insert(recording.menus, subMenuRecipe)
             end
             table.insert(list, { option = opt, item = evoItem, spice = SeasoningMenu.isSpice(evoItem),
-                name = evoItem:getName() })
+                name = evoItem:getDisplayName(), state = SeasoningMenu.stateRank(evoItem) })
         end
     end
     return result

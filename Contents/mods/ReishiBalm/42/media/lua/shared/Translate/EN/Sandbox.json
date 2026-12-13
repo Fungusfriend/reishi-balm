@@ -7,7 +7,7 @@
     "Sandbox_ReishiBalm_SeasoningsLast": "Tweak: list seasonings after other ingredients",
     "Sandbox_ReishiBalm_SeasoningsLast_tooltip": "Gameplay tweak, not a bug fix. When adding to a stew, soup, salad or other dish, seasonings are listed after the other ingredients instead of mixed in with them. Off: seasonings mixed in, as in vanilla.",
     "Sandbox_ReishiBalm_IngredientsAlphabetical": "Tweak: list ingredients alphabetically",
-    "Sandbox_ReishiBalm_IngredientsAlphabetical_tooltip": "Gameplay tweak, not a bug fix. When adding to a stew, soup, salad or other dish, ingredients are listed in alphabetical order by name. With seasonings listed after other ingredients, each of the two groups is sorted on its own. The \"Add random\" entries stay at the top. Off: vanilla's order (within each group, if seasonings are listed last).",
+    "Sandbox_ReishiBalm_IngredientsAlphabetical_tooltip": "Gameplay tweak, not a bug fix. When adding to a stew, soup, salad or other dish, ingredients are listed in alphabetical order by name, and copies of the same item by state: fresh, stale, rotten; uncooked before cooked; thawed before frozen; burnt last. With seasonings listed after other ingredients, each of the two groups is sorted on its own. The \"Add random\" entries stay at the top. Off: vanilla's order (within each group, if seasonings are listed last).",
     "Sandbox_ReishiBalm_ReloadSpeed": "Fix: revolver and shotgun reload error",
     "Sandbox_ReishiBalm_ReloadSpeed_tooltip": "Bug fix. Reloading a revolver or shotgun while wearing an ALICE belt, chest rig or shoulder holster, without an ammo strap, no longer throws errors. Off: vanilla, with the errors."
 }

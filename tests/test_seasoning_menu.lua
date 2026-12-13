@@ -31,7 +31,8 @@ local function food(t, opts)
     opts = opts or {}
     return setmetatable({ food = true, type = t, age = opts.age or 0, offAge = opts.offAge or 1000000000,
         offAgeMax = opts.offAgeMax or 1000000000, uses = opts.uses or 1, frozen = opts.frozen or false,
-        spice = opts.spice ~= false }, Item)
+        spice = opts.spice ~= false, cookable = opts.cookable or false, cooked = opts.cooked or false,
+        burnt = opts.burnt or false }, Item)
 end
 function Item:getFullType() return "Base." .. self.type end
 function Item:isFresh() return self.age < self.offAge end
@@ -42,11 +43,18 @@ function Item:getOffAgeMax() return self.offAgeMax end
 function Item:getCurrentUsesFloat() return self.uses end
 function Item:isFrozen() return self.frozen end
 function Item:isSpice() return self.spice end
+function Item:isCooked() return self.cooked end
+function Item:isBurnt() return self.burnt end
+function Item:getDisplayName() return self.type end
+-- Labels in Food.getName's order: Burnt instead of the freshness label, then Cooked or Uncooked, then Frozen.
 function Item:getName()
     local tags = {}
-    if self.offAge < 1000000000 and self:isFresh() then table.insert(tags, "Fresh")
+    if self.burnt then table.insert(tags, "Burnt")
+    elseif self.offAge < 1000000000 and self:isFresh() then table.insert(tags, "Fresh")
     elseif self.offAgeMax < 1000000000 and self:isRotten() then table.insert(tags, "Rotten")
     elseif self.offAgeMax < 1000000000 then table.insert(tags, "Stale") end
+    if self.cooked and not self.burnt then table.insert(tags, "Cooked")
+    elseif self.cookable and not self.burnt then table.insert(tags, "Uncooked") end
     if self.frozen then table.insert(tags, "Frozen") end
     if #tags == 0 then return self.type end
     return self.type .. " (" .. table.concat(tags, ", ") .. ")"
@@ -258,6 +266,39 @@ SandboxVars = { ReishiBalm = { SeasoningDuplicates = false } }
 m = build({ recipe("Stew", { potato2, apple, potato }) })[1]
 SandboxVars = nil
 check("alphabetical: equal names stable", m.options[3].param2 == potato2 and m.options[4].param2 == potato)
+
+-- The same item by state: fresh, stale, rotten; uncooked before cooked; thawed before frozen; burnt last. Sorting by
+-- the full name would put "Cooked" before "Uncooked" and "Burnt" first.
+local function chicken(o)
+    o.spice = false; o.cookable = true; o.offAge = o.offAge or 2; o.offAgeMax = o.offAgeMax or 4
+    return food("Chicken", o)
+end
+local chickens = {
+    chicken({ age = 5, cooked = true }),                 -- Rotten, Cooked
+    chicken({ age = 1, burnt = true }),                  -- Burnt
+    chicken({ age = 1, frozen = true }),                 -- Fresh, Uncooked, Frozen
+    chicken({ age = 3 }),                                -- Stale, Uncooked
+    chicken({ age = 1, cooked = true }),                 -- Fresh, Cooked
+    food("Apple", { spice = false }),
+    chicken({ age = 1 }),                                -- Fresh, Uncooked
+    chicken({ age = 3, cooked = true, frozen = true }),  -- Stale, Cooked, Frozen
+}
+m = build({ recipe("Stew", chickens) })[1]
+check("by state", names(m) == "Add random Vegetable | Apple (1) | Chicken (Fresh, Uncooked) (1)"
+    .. " | Chicken (Fresh, Uncooked, Frozen) (1) | Chicken (Fresh, Cooked) (1) | Chicken (Stale, Uncooked) (1)"
+    .. " | Chicken (Stale, Cooked, Frozen) (1) | Chicken (Rotten, Cooked) (1) | Chicken (Burnt) (1)")
+check("by state: items kept", m.options[3].param2 == chickens[7] and m.options[9].param2 == chickens[2])
+
+-- stateRank on its own.
+local rank = SeasoningMenu.stateRank
+check("rank: fresh < stale < rotten", rank(chicken({ age = 1 })) < rank(chicken({ age = 3 }))
+    and rank(chicken({ age = 3 })) < rank(chicken({ age = 5 })))
+check("rank: uncooked < cooked", rank(chicken({ age = 1 })) < rank(chicken({ age = 1, cooked = true })))
+check("rank: thawed < frozen", rank(chicken({ age = 1 })) < rank(chicken({ age = 1, frozen = true })))
+check("rank: freshness before cooking", rank(chicken({ age = 1, cooked = true })) < rank(chicken({ age = 3 })))
+check("rank: burnt last", rank(chicken({ age = 5, cooked = true, frozen = true })) < rank(chicken({ burnt = true })))
+check("rank: no decay = fresh", rank(food("Salt")) == rank(chicken({ age = 1, cookable = false })))
+check("rank: non-food", rank({ food = false }) == 0)
 
 -- Without seasonings last: one alphabetical list.
 SeasoningMenu.spicesLast = false
