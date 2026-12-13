@@ -205,7 +205,7 @@ text, so an emoji or added word would break links to the entry.
   one off independently.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (sandbox options, naming tweaks apart); Claude (option names, which items are tweaks, keeping
-  the Lua flags), not yet reviewed by Fungusfriend
+  the Lua flags)
 
 ### Alphabetical order for the evolved recipe menu
 
