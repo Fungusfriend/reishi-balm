@@ -21,12 +21,19 @@
 - `IsoPlayer:isForceAim` / `setForceAim` are default methods on `CharacterInputComponentEntity`. If Lua can't reach
   them the fix logs once and turns itself off.
 
-### Seasoning menu (`client\SeasoningMenu.lua`)
-- Depends on `ISInventoryPaneContextMenu.doEvorecipeMenu` / `addItemInEvoRecipe` (the option is the last one added,
-  with the item as `param2`) and `ISContextMenu`'s `options` / `numOptions` / `optionPool` fields.
+### Seasoning menu (`client\SeasoningMenu.lua`, `client\SeasoningMenuVanilla.lua`)
+- Depends on `ISInventoryPaneContextMenu.doEvorecipeMenu` / `addItemInEvoRecipe` / `getEvoItemCategories` /
+  `getRealEvolvedItemUse` (the option is the last one added, with the item as `param2`) and `ISContextMenu`'s
+  `options` / `numOptions` / `optionPool` fields.
 - Poison warning (`markPoison`): adds vanilla's `Tooltip_food_Poisonous` with `<BHC>` to the tooltip of options the
   player knows are poisonous, while recording, before duplicates are compared, so marked copies get their own entry.
   Uses `ISInventoryPaneContextMenu.addToolTip` when vanilla set no tooltip.
+- Skipped copies (poison warning on): vanilla's loop lists non-spice food once per type and `getRealEvolvedItemUse`
+  amount, per recipe. The mod keeps each recipe's item list from `getEvoItemCategories` (vanilla passes it the list
+  from `getItemsCanBeUse`; never fetch it again outside the debug timing), then calls the global
+  `addItemInEvoRecipe` once for each type, amount and known poison vanilla skipped (`skippedVersions`, pure).
+  `SeasoningMenuVanilla.lua` is vanilla's "(amount)" / Chum text (42.22.2): The Indie Stone's code, not GPL; after a
+  game update, diff it against `doEvorecipeMenu`. Errors there are caught and logged; the menu still builds.
 - Duplicates keep a copy without known poison first (`isBetterRecord`), then `isBetter` (nearest to the next stage,
   then least left).
 - Stage thresholds follow `Food.isFresh` / `isRotten` / `getName` (offAge, offAgeMax, 1000000000 = no decay).

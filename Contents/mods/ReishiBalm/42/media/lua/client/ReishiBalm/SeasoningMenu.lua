@@ -27,10 +27,16 @@
 --
 -- Poison warning: an option whose item the player knows is poisonous (IsoGameCharacter.isKnownPoison) gets vanilla's
 -- "Poisonous" text, in the bad-highlight color, in its tooltip. It's added as the option is recorded, before the
--- fix compares tooltips, so a marked copy is never collapsed with clean ones.
+-- fix compares tooltips, so a marked copy is never collapsed with clean ones. Vanilla lists non-spice food once per
+-- type and amount, keeping the first copy it finds, so a poisoned and a clean copy of the same food would share one
+-- entry. With the warning on, after vanilla's loop the mod goes through the same item list vanilla used (captured
+-- from getEvoItemCategories, so the containers aren't searched again) and adds, through addItemInEvoRecipe, one copy
+-- for each type, amount and known-poison combination vanilla skipped. The "(amount)" text comes from
+-- SeasoningMenuVanilla.lua, a copy of vanilla's.
 
 require "ISUI/ISInventoryPaneContextMenu"
 require "ReishiBalm/Options"
+require "ReishiBalm/SeasoningMenuVanilla"
 
 ReishiBalm = ReishiBalm or {}
 ReishiBalm.SeasoningMenu = ReishiBalm.SeasoningMenu or {}
@@ -286,11 +292,98 @@ local function setOptions(menu, list, remove)
     menu:setWidth(menu:calcWidth())
 end
 
--- While doEvorecipeMenu runs: menu -> list of {option, item}, and the menus in the order first seen.
+-- True for food vanilla deduplicates by type and amount: Food that isn't a spice.
+local function isPlainFood(item)
+    return instanceof(item, "Food") and not item:isSpice()
+end
+
+-- Pure: the items vanilla skipped that should get an entry after all. items: vanilla's list for one recipe (a Java
+-- list: size() / get(i)); recorded: item -> true for items that have an entry; keyOf(item): the item's type, amount
+-- and known poison as one string, or nil to leave it alone. Returns the first unrecorded item of each key that no
+-- recorded item has, in vanilla's order. Spices and the base item are never added (vanilla lists every spice).
+function SeasoningMenu.skippedVersions(items, recorded, baseItem, keyOf)
+    local present, keys = {}, {}
+    for i = 0, items:size() - 1 do
+        local it = items:get(i)
+        if it ~= baseItem and isPlainFood(it) then
+            keys[i] = keyOf(it)
+            if recorded[it] and keys[i] then present[keys[i]] = true end
+        end
+    end
+    local add = {}
+    for i = 0, items:size() - 1 do
+        local it, k = items:get(i), keys[i]
+        if k and not recorded[it] and not present[k] then
+            present[k] = true
+            table.insert(add, it)
+        end
+    end
+    return add
+end
+
+-- Debug mode only: how long the menu took, vanilla's part and the mod's, and what fetching every recipe's item list
+-- again would cost (the mod doesn't: it uses the lists vanilla fetched). The extra fetch runs only here, after the
+-- menu is built, so it doesn't change the menu. Times are whole milliseconds.
+function SeasoningMenu.logTimes(rec, t0, t1, context, items, player, evorecipe, baseItem, containerList)
+    local t2 = getTimestampMs()
+    local count = 0
+    for _, list in pairs(rec.itemsByRecipe) do count = count + list:size() end
+    local refetch = "n/a"
+    local character = getSpecificPlayer(player)
+    if character and containerList then
+        local ok = pcall(function()
+            for _, evorecipe2 in ipairs(rec.recipes) do
+                evorecipe2:getItemsCanBeUse(character, baseItem, containerList)
+            end
+        end)
+        if ok then refetch = tostring(getTimestampMs() - t2) .. " ms" end
+    end
+    SeasoningMenu.log("menu built in %d ms: vanilla %d ms, mod %d ms (%d recipe(s), %d item(s)); "
+        .. "a re-fetch would take %s", t2 - t0, t1 - t0, t2 - t1, #rec.recipes, count, refetch)
+end
+
+-- While doEvorecipeMenu runs: menu -> list of {option, item}, the menus in the order first seen, and per recipe its
+-- submenu, its item list and the items that got an entry in it (vanilla deduplicates each recipe on its own).
 local recording = nil
 
 local vanillaAdd = ISInventoryPaneContextMenu.addItemInEvoRecipe
 local vanillaMenu = ISInventoryPaneContextMenu.doEvorecipeMenu
+local vanillaCategories = ISInventoryPaneContextMenu.getEvoItemCategories
+
+-- Vanilla calls this once per recipe with the list it just fetched: keep that list, so the mod needn't fetch it again.
+ISInventoryPaneContextMenu.getEvoItemCategories = function(items, evorecipe, ...)
+    if recording and items and evorecipe and not recording.itemsByRecipe[evorecipe] then
+        recording.itemsByRecipe[evorecipe] = items
+        table.insert(recording.recipes, evorecipe)
+    end
+    return vanillaCategories(items, evorecipe, ...)
+end
+
+-- After vanilla's loop: add the copies vanilla's deduplication skipped that differ in known poison (see the header).
+local function addSkippedVersions(rec, player, baseItem)
+    local character = getSpecificPlayer(player)
+    if not character or not baseItem then return 0 end
+    local cookingLvl = character:getPerkLevel(Perks.Cooking)
+    local added = 0
+    for _, evorecipe2 in ipairs(rec.recipes) do
+        local menu, items = rec.menuByRecipe[evorecipe2], rec.itemsByRecipe[evorecipe2]
+        local recorded = rec.recordedByRecipe[evorecipe2]
+        if menu and items and recorded then
+            local function keyOf(it)
+                local _, use = ReishiBalm.SeasoningMenuVanilla.foodExtraInfo(it, evorecipe2, baseItem, cookingLvl)
+                if use == nil then return nil end   -- vanilla never deduplicates these
+                return it:getType() .. "\n" .. tostring(use) .. "\n" .. tostring(SeasoningMenu.isKnownPoison(player, it))
+            end
+            for _, it in ipairs(SeasoningMenu.skippedVersions(items, recorded, baseItem, keyOf)) do
+                local extraInfo = ReishiBalm.SeasoningMenuVanilla.foodExtraInfo(it, evorecipe2, baseItem, cookingLvl)
+                -- The global, so other mods' wrappers see this item too (vanilla never passed it to them).
+                ISInventoryPaneContextMenu.addItemInEvoRecipe(menu, baseItem, it, extraInfo, evorecipe2, player)
+                added = added + 1
+            end
+        end
+    end
+    return added
+end
 
 ISInventoryPaneContextMenu.addItemInEvoRecipe = function(subMenuRecipe, baseItem, evoItem, extraInfo, evorecipe2, player, ...)
     local result = vanillaAdd(subMenuRecipe, baseItem, evoItem, extraInfo, evorecipe2, player, ...)
@@ -299,6 +392,13 @@ ISInventoryPaneContextMenu.addItemInEvoRecipe = function(subMenuRecipe, baseItem
         -- vanilla or another mod's menu can't make us remove the wrong option.
         local opt = subMenuRecipe.options[subMenuRecipe.numOptions - 1]
         if opt and opt.param2 == evoItem then
+            if evorecipe2 then
+                if not recording.menuByRecipe[evorecipe2] then
+                    recording.menuByRecipe[evorecipe2] = subMenuRecipe
+                    recording.recordedByRecipe[evorecipe2] = {}
+                end
+                recording.recordedByRecipe[evorecipe2][evoItem] = true
+            end
             local list = recording.byMenu[subMenuRecipe]
             if not list then
                 list = {}
@@ -321,8 +421,22 @@ ISInventoryPaneContextMenu.doEvorecipeMenu = function(...)
     if not (dedupe or spicesLast or alphabetical or markPoison) or recording then
         return vanillaMenu(...)
     end
-    recording = { byMenu = {}, menus = {}, markPoison = markPoison }
+    local timed = isDebugEnabled()
+    local t0 = timed and getTimestampMs() or 0
+    recording = { byMenu = {}, menus = {}, markPoison = markPoison, itemsByRecipe = {}, recipes = {},
+        menuByRecipe = {}, recordedByRecipe = {} }
     local ok, err = pcall(vanillaMenu, ...)
+    local t1 = timed and getTimestampMs() or 0
+    local added = 0
+    if ok and markPoison then
+        local player, baseItem = select(3, ...), select(5, ...)
+        local okAdd, result = pcall(addSkippedVersions, recording, player, baseItem)
+        if okAdd then
+            added = result
+        else
+            SeasoningMenu.log("couldn't add poisoned / clean copies: %s", tostring(result))
+        end
+    end
     local rec = recording
     recording = nil
     if not ok then error(err) end
@@ -358,6 +472,10 @@ ISInventoryPaneContextMenu.doEvorecipeMenu = function(...)
     if moved > 0 then
         SeasoningMenu.log("reordered %d submenu(s)", moved)
     end
+    if added > 0 then
+        SeasoningMenu.log("added %d copy(ies) vanilla skipped that differ in known poison", added)
+    end
+    if timed then SeasoningMenu.logTimes(rec, t0, t1, ...) end
 end
 
 return SeasoningMenu

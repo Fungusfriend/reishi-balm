@@ -167,13 +167,22 @@ A gameplay tweak, not a bug fix, in `SeasoningMenu.lua` too.
 Vanilla's evolved recipe submenu never says an ingredient is poisoned: the entry's label is the food's name, which has
 no poison label, and its tooltip only covers frozen food and food that needs cooking. With this tweak, an entry whose
 item the player knows is poisonous gets the game's own "Poisonous" text in its tooltip, in the game's bad-highlight
-color (`<BHC>`, the color vanilla uses for warnings), after vanilla's lines. Known poison is decided as the game decides it for
-that player (`IsoGameCharacter:isKnownPoison`; see [Alphabetical order](#alphabetical-order)): poison the player can't
-detect is never marked.
+color (`<BHC>`, the color vanilla uses for warnings), after vanilla's lines. Known poison is decided as the game
+decides it for that player (`IsoGameCharacter:isKnownPoison`; see [Alphabetical order](#alphabetical-order)): poison
+the player can't detect is never marked.
 
 The mark makes a poisoned seasoning look different from a clean copy, so the seasoning menu fix doesn't merge them:
-both are listed, and the player can pick either. Non-seasoning ingredients are marked too, but vanilla already lists
-those once per type and amount before the mod sees them, keeping whichever copy it finds first, poisoned or not.
+both are listed, and the player can pick either.
+
+Other ingredients are marked too. Vanilla lists those once per type and amount, keeping the first copy it finds,
+poisoned or not, so a poisoned carrot could hide a clean one (or the other way around). With the tweak on, once vanilla
+has built the menu, the mod goes through the same item list vanilla used and adds one entry for each type, amount and
+known poison that vanilla skipped: a clean carrot and a poisoned carrot of the same amount get one entry each. It adds
+them through vanilla's `addItemInEvoRecipe`, so other mods that wrap it see them like any other entry, and works out
+the "(amount)" text with a copy of vanilla's code (`SeasoningMenuVanilla.lua`, see [License](#license)). It doesn't
+search containers again: it keeps the list vanilla fetched (vanilla passes it to `getEvoItemCategories`). In debug
+mode, the console shows how long each menu took to build, vanilla's part and the mod's, and how long fetching the
+lists again would have taken.
 
 What can be poisoned in vanilla (build 26486631): foraged berries and mushrooms (a chance per find), food from an
 opened dented can, some insects (only used as fishing chum), and maggots from rotting corpses. Bleach and other
@@ -231,9 +240,11 @@ Bug reports, fixes and translations are welcome: see the shared
 Copyright (C) 2026 Fungusfriend. Licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later):
 see [LICENSE](LICENSE). A copy ships with the mod in `Contents/mods/ReishiBalm/LICENSE`.
 
-`ReloadSpeedVanilla.lua` ports Lua code from Project Zomboid (`ISReloadWeaponAction.setReloadSpeed`), which belongs
-to The Indie Stone. That file is not licensed under the GPL; its header says so.
+`ReloadSpeedVanilla.lua` and `SeasoningMenuVanilla.lua` port Lua code from Project Zomboid
+(`ISReloadWeaponAction.setReloadSpeed` and part of `ISInventoryPaneContextMenu.doEvorecipeMenu`), which belongs to The
+Indie Stone. Those files are not licensed under the GPL; their headers say so.
 
 Additional permission under GNU GPL version 3 section 7: If you modify this mod, or any covered work, by combining it
-with `ReloadSpeedVanilla.lua` (or a modified version of it), containing parts covered by the terms of Project
-Zomboid's licence, the licensors of this mod grant you additional permission to convey the resulting work.
+with `ReloadSpeedVanilla.lua` or `SeasoningMenuVanilla.lua` (or a modified version of them), containing parts covered by
+the terms of Project Zomboid's licence, the licensors of this mod grant you additional permission to convey the
+resulting work.

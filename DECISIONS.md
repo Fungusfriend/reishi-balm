@@ -242,6 +242,22 @@ text, so an emoji or added word would break links to the entry.
   `ReishiBalm.SeasoningMenu.markPoison`. With it off, the fix still keeps a clean copy over known poison.
 - **Reason:** Vanilla's menu never shows poison, so the player couldn't tell a poisoned entry from a clean one, or
   pick a poisoned copy on purpose while a clean one existed.
-- **Rejected:** A label suffix (other mods may read labels; a tooltip line is enough). Reimplementing vanilla's
-  deduplication of non-seasonings to prefer clean copies (a larger change, and further from vanilla).
+- **Rejected:** A label suffix (other mods may read labels; a tooltip line is enough).
 - **By:** Claude (proposed: the tooltip mark, its own entry, the sandbox option), accepted by Fungusfriend
+
+### Copies vanilla skipped are added back when they differ in known poison
+
+- **Date:** 2026-12-13
+- **Decision:** With the poison warning on, after vanilla builds the evolved recipe menu, the mod adds one entry for
+  each type, amount and known poison that vanilla's per-type deduplication of non-seasonings skipped, through the
+  global `addItemInEvoRecipe`. It uses the item list vanilla fetched (kept from `getEvoItemCategories`) instead of
+  fetching it again, and a copy of vanilla's amount text code in its own not-GPL file, `SeasoningMenuVanilla.lua`.
+  Debug mode logs the build times and what a re-fetch would cost.
+- **Reason:** Vanilla keeps whichever copy it finds first, so a poisoned copy could hide a clean one, or the other way
+  around, and the player couldn't choose. Adding the skipped copies after vanilla's loop works the same in any item
+  order and passes nothing unusual to other mods.
+- **Rejected:** Making vanilla's own check let known poison through by returning the amount as a string from a
+  wrapped `getRealEvolvedItemUse`: vanilla remembers one amount per type, so the next clean copy would slip through
+  too, leaving extra identical entries when "List each seasoning once" is off, and another mod wrapping that function
+  would get a string where it expects a number.
+- **By:** Claude (proposed both options, recommended this one), chosen by Fungusfriend
