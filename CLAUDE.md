@@ -45,15 +45,9 @@
   `getCurrentUsesFloat`, least first; then recorded order.
   Seasoning test: same as vanilla's "(Spice)" label (`Food:isSpice`, else the script item's `isSpice`).
 
-### Reload speed (`shared\ReloadSpeed.lua`, `shared\ReloadSpeedVanilla.lua`)
-- `ReloadSpeedVanilla.lua` is vanilla's `ISReloadWeaponAction.setReloadSpeed` (42.22.2) with two nil checks: The
-  Indie Stone's code, not GPL. Keep it identical to vanilla apart from the `FIX` lines; after a game update, diff it
-  against the new vanilla function.
-- `ReloadSpeed.lua` probes vanilla at load with a stand-in character and replaces it only if the probe fails on the
-  ammo strap. A vanilla fix or change leaves vanilla in place and logs why. Callers (reload, rack, insert / eject
-  magazine, load / unload bullets) all look the function up on `ISReloadWeaponAction` at call time.
-- `tests/test_reload_speed.lua` reads the game's own `ISReloadWeaponAction.lua` from the install (never copy it into
-  the repo) and checks the fix against it in every state of the inputs.
+### Retired fixes
+- Reload speed (revolver / shotgun reload error with an ALICE belt, chest rig or shoulder holster and no ammo strap):
+  fixed in vanilla 42.23.0, removed in 0.6.0 with its sandbox option `ReloadSpeed`.
 
 ## Testing
 - `tests/run-tests.ps1` runs every `tests/test_*.lua` (LuaJIT with stubs). It finds the game through pz-tools'
