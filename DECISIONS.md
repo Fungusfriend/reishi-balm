@@ -297,3 +297,20 @@ text, so an emoji or added word would break links to the entry.
   predicting the server's damage for remote zombies (guesswork).
 - **By:** Fungusfriend (the fix, multiplayer only); Claude (the hit hook and the rejected options), not yet reviewed
   by Fungusfriend
+
+### Fluid transfer fix rounds to the exact most through a stand-in FluidUtil
+
+- **Date:** 2026-12-13
+- **Decision:** A bug fix (`client/ReishiBalm/FluidTransfer.lua`) wraps `ISFluidTransferUI:validatePanel`. During
+  vanilla's call only, the global `FluidUtil` is a stand-in whose `roundTransfer` returns the exact most that can be
+  poured (the source's amount, or the target's free space if less) when asked to round it, or an amount that would
+  round to it or past it; smaller amounts round to 0.01 L as in vanilla. `FluidUtil` is restored even if vanilla
+  errors. Sandbox option `FluidTransfer` ("Fix: fluid left over after transferring"), default on; Lua flag
+  `ReishiBalm.FluidTransfer.enabled`.
+- **Reason:** Vanilla's rounding leaves up to 5 ml behind when pouring all, then rounds that leftover to 0, so it
+  can't be poured while the container doesn't count as empty. Swapping `FluidUtil` changes only the rounding and
+  leaves the rest of vanilla's window code running as is.
+- **Rejected:** A corrected copy of `validatePanel` (about 150 lines of The Indie Stone's code); recomputing the
+  window's state after vanilla's call (duplicates its logic); clearing tiny leftovers automatically everywhere
+  (changes saved fluid amounts and would have to run on the server).
+- **By:** Claude (proposed), accepted by Fungusfriend
