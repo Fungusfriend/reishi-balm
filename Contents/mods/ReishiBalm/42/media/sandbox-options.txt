@@ -47,3 +47,11 @@ option ReishiBalm.DeathEffects
     page = ReishiBalm,
     translation = ReishiBalm_DeathEffects,
 }
+
+option ReishiBalm.FluidTransfer
+{
+    type = boolean,
+    default = true,
+    page = ReishiBalm,
+    translation = ReishiBalm_FluidTransfer,
+}

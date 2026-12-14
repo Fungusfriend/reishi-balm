@@ -56,6 +56,16 @@
 - Remote zombies (`IsoZombie.hitConsequences` ignores damage when `isRemoteZombie`) keep vanilla's timing: don't
   predict the server's damage.
 
+### Fluid transfer (`client\FluidTransfer.lua`)
+- Depends on `ISFluidTransferUI:validatePanel` calling the global `FluidUtil.roundTransfer` on the most it can pour
+  (`PZMath.min` of the source's amount and the target's free space) and on that times the slider value, and on
+  `ISFluidTransferAction` pouring the amount it's given (`FluidContainer.Transfer` clamps it).
+- The wrapper swaps the global `FluidUtil` for a stand-in (`__index` to the real one) only during vanilla's call,
+  and restores it even if vanilla errors (`pcall`, then rethrows). Nested calls run vanilla unchanged.
+- `tests/test_fluid_transfer.lua` loads the game's `ISFluidTransferUI.lua` and `ISFluidTransferAction.lua` from the
+  install, with float rounding (ffi) to match Java's amounts.
+- Checked against builds 26486631 and 27379912 (42.23.0): `FluidUtil` unchanged, `ISFluidTransferUI.lua` unchanged.
+
 ### Retired fixes
 - Reload speed (revolver / shotgun reload error with an ALICE belt, chest rig or shoulder holster and no ammo strap):
   fixed in vanilla 42.23.0, removed in 0.6.0 with its sandbox option `ReloadSpeed`.

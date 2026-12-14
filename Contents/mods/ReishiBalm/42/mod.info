@@ -1,5 +1,5 @@
 name=Reishi Balm (Vanilla Fixes)
 id=ReishiBalm
-description=Small fixes for vanilla bugs, plus a few small gameplay tweaks; each can be turned off in the sandbox options. With "Toggle Left Control key to Aim" on, right-click no longer toggles aiming. Seasonings are listed once each when adding to a stew, soup or salad, using the one closest to going off. Tweaks: seasonings are listed after the other ingredients, ingredients alphabetically, and known poison is marked. In multiplayer, a zombie killed by a hit makes its death sound and blood splatter when the hit lands, not once its body lands. In multiplayer the server must have it too.
+description=Small fixes for vanilla bugs, plus a few small gameplay tweaks; each can be turned off in the sandbox options. With "Toggle Left Control key to Aim" on, right-click no longer toggles aiming. Seasonings are listed once each when adding to a stew, soup or salad, using the one closest to going off. Tweaks: seasonings are listed after the other ingredients, ingredients alphabetically, and known poison is marked. In multiplayer, a zombie killed by a hit makes its death sound and blood splatter when the hit lands, not once its body lands. Pouring all of a container's fluid into another empties it instead of leaving a few milliliters that can't be poured. In multiplayer the server must have it too.
 versionMin=42.0.0
-modversion=0.7.0
+modversion=0.8.0
