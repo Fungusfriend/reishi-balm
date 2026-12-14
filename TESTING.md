@@ -7,15 +7,13 @@
 ```
 
 Runs every `tests\test_*.lua`. They model vanilla (the aim toggle from the build 42 bytecode, a reduced
-evolved-recipe menu) and check each fix against it; the reload speed tests load the game's own
-`ISReloadWeaponAction.lua` from the install. They don't prove the game calls work: that's what the in-game cases are
-for.
+evolved-recipe menu) and check each fix against it. They don't prove the game calls work: that's what the in-game
+cases are for.
 
 ## Setup
 
 - Deploy: `..\pz-tools\scripts\Deploy-PzMods.ps1 reishi-balm`, then restart the game.
-- Single player covers most cases. The reload speed fix also runs on the server, so it has its own multiplayer case
-  (R8).
+- Single player covers most cases.
 - Start the game with `-debug` to see the `[ReishiBalm] ...` lines in `console.txt` each time a fix acts.
 
 ## Aim toggle
@@ -74,24 +72,6 @@ for.
 | S19 | **Skipped copies.** Defaults. Two mushrooms of the same kind and amount (or two opened cans of Canned Corn), one poisoned so the character knows; also try the poisoned one first in the inventory, then the clean one first. Either way: two entries, the clean one first, the other marked "Poisonous"; each adds its own item. Vanilla (or this tweak off) shows one. A second poisoned copy adds no third entry. | |
 | S20 | **Build time.** Debug mode. Stand by a full fridge or crate (100+ ingredients) and open a soup pot's menu. The console has `[ReishiBalm] SeasoningMenu: menu built in N ms: vanilla N ms, mod N ms (...); a re-fetch would take N ms`. Note the numbers in Results; the menu should open without a noticeable pause. | |
 
-## Reload speed
-
-- Spawn: ALICE Belt and Suspenders, Chest Rig, Holster - Shoulder, Bullets Bandolier, Shells Bandolier, SN38 Revolver,
-  JS-2000 Shotgun, M9 Pistol with a magazine, and .38 Special Rounds, 12g Rounds and 9mm rounds.
-- "Errors" means the error counter in the corner of the screen (debug mode) and `ERROR` lines in `console.txt`.
-- With `-debug`, startup logs `ReloadSpeed: vanilla setReloadSpeed has the ammo strap bug; using the fixed copy`.
-
-| # | Case | Last run |
-|---|---|---|
-| R1 | **Repro without the fix.** Mod off. Wear the ALICE Belt and Suspenders, no bandolier. Reload the SN38 Revolver with R: an error at the start, then the counter climbs until the reload ends. | |
-| R2 | **Revolver.** Mod on, same setup: the revolver reloads, no errors. Startup log line shown. | |
-| R3 | **Shotgun.** Same with the JS-2000 Shotgun and 12g Rounds: reloads, no errors. | |
-| R4 | **Other holders.** R2 and R3 with the Chest Rig, then the Holster - Shoulder, in place of the ALICE belt. | |
-| R5 | **Bandolier still counts.** ALICE belt plus Bullets Bandolier: the revolver reloads visibly faster than in R2. Shells Bandolier: the shotgun does. | |
-| R6 | **Magazines unchanged.** ALICE belt, M9 Pistol: swapping magazines is faster than without the belt, as in vanilla. No errors. | |
-| R7 | **Rack and unload.** ALICE belt, no bandolier, revolver in hand: unload it (context menu) and rack it. No errors. | |
-| R8 | **Multiplayer.** On a dedicated server with the mod in its mod list: R2 and R3, and the rounds end up in the gun (check the ammo count after reloading and after relogging). No errors in the client's `console.txt` or the server's `server-console.txt`. | |
-
 ## Sandbox options
 
 - Each case changes one option and restarts: "Apply Changes" in the debug menu doesn't reliably apply sandbox changes
@@ -100,21 +80,20 @@ for.
 
 | # | Case | Last run |
 |---|---|---|
-| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with six options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: revolver and shotgun reload error". Each shows its tooltip on hover. | |
+| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with five options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu". Each shows its tooltip on hover. | |
 | O2 | **Aim toggle off.** Untick the aim toggle option: right-click held for 1 s and released leaves the character aiming (vanilla, as in A1). | |
 | O3 | **Seasoning fix off.** Untick "list each seasoning once": one "Salt (Spice)" entry per shaker, next to each other, and all seasoning entries still come after the vegetables. | |
 | O4 | **Seasonings last off.** Untick that tweak only: one entry per seasoning, in one alphabetical list with the vegetables. | |
 | O8 | **Alphabetical off.** Untick that tweak only: vegetables first, then seasonings, each group in the same order as with the mod off. Then untick seasonings last too: the same order as with the mod off, but each seasoning listed once. | |
 | O9 | **Poison warning off.** Untick "mark known poison" only: S18's mushrooms show one entry with no mark, as in vanilla. | |
-| O5 | **Reload fix off.** Untick the reload option: R1's errors come back with the mod on. | |
-| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, R2), and the save's sandbox settings show the page with all six ticked. | |
+| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11), and the save's sandbox settings show the page with all five ticked. | |
 | O7 | **Multiplayer.** `SeasoningsLast = false` in the server's `servertest_SandboxVars.lua`: a client sees each seasoning once, mixed with the vegetables. Set it back to `true`: seasonings last again. | |
 
 ## All
 
 | # | Case | Last run |
 |---|---|---|
-| B1 | **No errors.** Search `console.txt` for `ReishiBalm`, `ERROR` and `tried to call nil`. No `isn't available in this build`, `fix not applied` or `has changed` line. | |
+| B1 | **No errors.** Search `console.txt` for `ReishiBalm`, `ERROR` and `tried to call nil`. No `isn't available in this build` line. | |
 
 ## Results
 

@@ -12,8 +12,6 @@ Bug fixes:
   toggles aiming.
 - [Seasoning menu](#seasoning-menu): when adding to a stew, soup, salad or other evolved recipe, each seasoning is
   listed once instead of once per item, and the one picked is the one closest to going off.
-- [Reload speed](#reload-speed): no error when reloading a revolver or shotgun while wearing an ALICE belt, chest rig
-  or shoulder holster without an ammo strap.
 
 Gameplay tweaks:
 
@@ -39,7 +37,6 @@ the game (or server) after changing one.
 | Tweak: list seasonings after other ingredients | `SeasoningsLast` | [Seasonings last](#seasonings-last) |
 | Tweak: list ingredients alphabetically | `IngredientsAlphabetical` | [Alphabetical order](#alphabetical-order) |
 | Tweak: mark known poison in the recipe menu | `PoisonWarning` | [Poison warning](#poison-warning) |
-| Fix: revolver and shotgun reload error | `ReloadSpeed` | [Reload speed](#reload-speed) |
 
 Another mod can also turn them off in Lua, whatever the sandbox options say:
 
@@ -49,7 +46,6 @@ ReishiBalm.SeasoningMenu.enabled = false        -- seasoning menu fix and both t
 ReishiBalm.SeasoningMenu.spicesLast = false     -- seasonings last only
 ReishiBalm.SeasoningMenu.alphabetical = false   -- alphabetical order only
 ReishiBalm.SeasoningMenu.markPoison = false     -- poison warning only
-ReishiBalm.ReloadSpeed.enabled = false
 ```
 
 ## Aim toggle
@@ -192,45 +188,19 @@ poisons added to a stew or salad poison the dish, not its ingredients. No season
 directly, so in vanilla the mark matters for ingredients like canned food and mushrooms; for seasonings it only
 matters with mods or the debug item editor.
 
-## Reload speed
+## Retired fixes
 
-### The bug
+Fixes are removed once the game fixes their bug.
 
-Reported on the forums as
-[42.22.0 Error when reloading a revolver while wearing ALICE belt and suspenders](https://theindiestone.com/forums/topic/102797-42220-error-when-reloading-a-revolver-while-wearing-alice-belt-and-suspenders/).
-Still present in 42.22.2.
-
-`ISReloadWeaponAction.setReloadSpeed` gives a 15% faster reload when the right ammo holder is worn. Since 42.22.0
-its check also runs when a worn item has the `ReloadFastMagazines` tag (ALICE belt and suspenders, chest rigs, the
-shoulder holster). For a gun that doesn't take magazines it then compares the ammo strap's name without checking
-that a strap is worn:
-
-```lua
-strap:getClothingItemName() == "AmmoStrap_Bullets"   -- revolvers; "AmmoStrap_Shells" for shotguns
-```
-
-With no bandolier, `strap` is nil and that errors: `attempted index: getClothingItemName of non-table: null`. The
-reload's `initVars` stops there, so `update()` errors every frame (`__sub not defined`) until the reload ends. The
-server runs `initVars` too in multiplayer. Racking, unloading and loading bullets into a magazine call the same
-function, so they error the same way while a revolver or shotgun is in hand.
-
-### The fix
-
-`ReloadSpeedVanilla.lua` is a copy of vanilla's `setReloadSpeed` with `strap and` added before the two name checks,
-so a missing strap counts as no strap. Nothing else changes: the speed is what vanilla gives whenever it doesn't error
-(checked offline against the game's own file in every combination of gun, strap, tags, racking and driving).
-
-`ReloadSpeed.lua` installs it only while vanilla still has the bug: at load it runs vanilla's function on a stand-in
-character in the failing state, and replaces it only if that fails on the ammo strap. If a game update fixes or
-changes the function, vanilla's is kept and a line in `console.txt` says why. It's in `shared`, so it runs on the
-server as well as the client.
+- Reload speed: reloading a revolver or shotgun while wearing an ALICE belt, chest rig or shoulder holster without an
+  ammo strap threw errors for the whole reload (42.22,
+  [forum report](https://theindiestone.com/forums/topic/102797-42220-error-when-reloading-a-revolver-while-wearing-alice-belt-and-suspenders/)).
+  Fixed in the game in 42.23.0; the fix and its `ReloadSpeed` sandbox option were removed in 0.6.0.
 
 ## Testing
 
 See [TESTING.md](TESTING.md). Offline tests: `.\tests\run-tests.ps1` (needs LuaJIT). They model vanilla's aim toggle
-from the bytecode and a reduced evolved-recipe menu, and check each fix against them. The reload speed tests load the
-game's own `ISReloadWeaponAction.lua` from the install (found through pz-tools, or `-GameDir`); without it they use a
-model of the bug.
+from the bytecode and a reduced evolved-recipe menu, and check each fix against them.
 
 ## Contributing
 
@@ -242,11 +212,10 @@ Bug reports, fixes and translations are welcome: see the shared
 Copyright (C) 2026 Fungusfriend. Licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later):
 see [LICENSE](LICENSE). A copy ships with the mod in `Contents/mods/ReishiBalm/LICENSE`.
 
-`ReloadSpeedVanilla.lua` and `SeasoningMenuVanilla.lua` port Lua code from Project Zomboid
-(`ISReloadWeaponAction.setReloadSpeed` and part of `ISInventoryPaneContextMenu.doEvorecipeMenu`), which belongs to The
-Indie Stone. Those files are not licensed under the GPL; their headers say so.
+`SeasoningMenuVanilla.lua` ports Lua code from Project Zomboid (part of
+`ISInventoryPaneContextMenu.doEvorecipeMenu`), which belongs to The Indie Stone. That file is not licensed under the
+GPL; its header says so.
 
 Additional permission under GNU GPL version 3 section 7: If you modify this mod, or any covered work, by combining it
-with `ReloadSpeedVanilla.lua` or `SeasoningMenuVanilla.lua` (or a modified version of them), containing parts covered by
-the terms of Project Zomboid's licence, the licensors of this mod grant you additional permission to convey the
-resulting work.
+with `SeasoningMenuVanilla.lua` (or a modified version of it), containing parts covered by the terms of Project
+Zomboid's licence, the licensors of this mod grant you additional permission to convey the resulting work.

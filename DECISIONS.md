@@ -66,8 +66,9 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
-### Fix the revolver / shotgun reload error with ALICE belt and suspenders
+### ~~Fix the revolver / shotgun reload error with ALICE belt and suspenders~~
 
+- **Status:** ❌ Superseded 2026-12-14 by [Reload fix retired](#reload-fix-retired).
 - **Date:** 2026-12-09
 - **Decision:** Add a fix for the error when reloading a revolver or shotgun while wearing an ALICE belt and
   suspenders without a bandolier (forum topic 102797, 42.22.0; also seen on the multiplayer server).
@@ -75,8 +76,9 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
 
-### Reload fix: a corrected copy of vanilla's function
+### ~~Reload fix: a corrected copy of vanilla's function~~
 
+- **Status:** ❌ Superseded 2026-12-14 by [Reload fix retired](#reload-fix-retired).
 - **Date:** 2026-12-09
 - **Decision:** The reload fix replaces `ISReloadWeaponAction.setReloadSpeed` with a copy of vanilla's function that
   adds only the missing "bandolier worn?" checks. The copy is The Indie Stone's code, so it sits in its own not-GPL
@@ -86,8 +88,9 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** A wrapper around vanilla's function (can't recover the speed).
 - **By:** Claude, accepted by Fungusfriend
 
-### Reload fix: only while vanilla still has the bug
+### ~~Reload fix: only while vanilla still has the bug~~
 
+- **Status:** ❌ Superseded 2026-12-14 by [Reload fix retired](#reload-fix-retired).
 - **Date:** 2026-12-09
 - **Decision:** At load, `ReloadSpeed.lua` runs vanilla's function on a stand-in character in the failing state and
   swaps in the copy only if that fails on the bandolier. If a game update fixes or changes the function, vanilla's
@@ -96,8 +99,9 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** None recorded.
 - **By:** Claude, accepted by Fungusfriend
 
-### Reload fix runs on the server too
+### ~~Reload fix runs on the server too~~
 
+- **Status:** ❌ Superseded 2026-12-14 by [Reload fix retired](#reload-fix-retired).
 - **Date:** 2026-12-09
 - **Decision:** The reload fix is in `media\lua\shared`, so it runs on the server as well as on players' games.
 - **Reason:** In multiplayer the server runs the same reload setup and errors the same way.
@@ -265,3 +269,15 @@ text, so an emoji or added word would break links to the entry.
   too, leaving extra identical entries when "List each seasoning once" is off, and another mod wrapping that function
   would get a string where it expects a number.
 - **By:** Claude (proposed both options, recommended this one), chosen by Fungusfriend
+
+### Reload fix retired
+
+- **Date:** 2026-12-14
+- **Decision:** Remove the reload speed fix (`ReloadSpeed.lua`, `ReloadSpeedVanilla.lua`, its tests and in-game
+  cases) and its `ReloadSpeed` sandbox option, and bump `modversion=` to 0.6.0 (MINOR).
+- **Reason:** Vanilla 42.23.0 fixed the bug: `ISReloadWeaponAction.setReloadSpeed` now checks that an ammo strap is
+  worn before reading its name, and the fix's load-time probe already left vanilla in place. CLAUDE.md: when vanilla
+  fixes a bug, remove that fix. MINOR rather than MAJOR (the house rule for a removed sandbox option): the mod has
+  never been uploaded, so no player's save or server has the option.
+- **Rejected:** Keeping the fix with its probe (CLAUDE.md says not to keep fixed fixes).
+- **By:** Claude (found the vanilla fix, noted the MAJOR rule), Fungusfriend (retire it, version 0.6.0)
