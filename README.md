@@ -14,6 +14,8 @@ Bug fixes:
   listed once instead of once per item, and the one picked is the one closest to going off.
 - [Death effects](#death-effects): in multiplayer, a zombie killed by a hit makes its death sound and blood splatter
   when the hit lands, as in single player, not once its body lands.
+- [Fluid transfer](#fluid-transfer): pouring all of a container's fluid into another empties it, and a few milliliters
+  left in a container can be poured out.
 
 Gameplay tweaks:
 
@@ -40,6 +42,7 @@ the game (or server) after changing one.
 | Tweak: list ingredients alphabetically | `IngredientsAlphabetical` | [Alphabetical order](#alphabetical-order) |
 | Tweak: mark known poison in the recipe menu | `PoisonWarning` | [Poison warning](#poison-warning) |
 | Fix: zombie death splat on hit in multiplayer | `DeathEffects` | [Death effects](#death-effects) |
+| Fix: fluid left over after transferring | `FluidTransfer` | [Fluid transfer](#fluid-transfer) |
 
 Another mod can also turn them off in Lua, whatever the sandbox options say:
 
@@ -50,6 +53,7 @@ ReishiBalm.SeasoningMenu.spicesLast = false     -- seasonings last only
 ReishiBalm.SeasoningMenu.alphabetical = false   -- alphabetical order only
 ReishiBalm.SeasoningMenu.markPoison = false     -- poison warning only
 ReishiBalm.DeathEffects.enabled = false
+ReishiBalm.FluidTransfer.enabled = false
 ```
 
 ## Aim toggle
@@ -219,6 +223,33 @@ It covers zombies whose damage the player's own game applies. For a zombie anoth
 client ignores the damage (`isRemoteZombie`) and learns of the death only from the server, so it keeps vanilla's
 timing.
 
+## Fluid transfer
+
+### The bug
+
+The Transfer Liquid window (right-click a fluid container > Fluid > Transfer Liquid) rounds the most it can pour, and
+the amount the slider picks, to 0.01 L (`FluidUtil.roundTransfer`, called from `ISFluidTransferUI:validatePanel`).
+Pouring all of 333 ml moves 330 ml and leaves 3 ml behind. The window then rounds that 3 ml to 0: it shows "Max Pour:
+0 ml" and disables the Pour button. The container isn't empty, though: `FluidContainer.isEmpty` is true only at
+exactly 0, so it can't take a fluid that doesn't mix with what's left, and anything that wants an empty container
+doesn't count it. Emptying it on the ground (Fluid > Empty) still works, where the container allows it.
+Checked against builds 26486631 (42.22) and 27379912 (42.23.0).
+
+### The fix
+
+`FluidTransfer.lua` wraps `validatePanel`. While vanilla's code runs, the global `FluidUtil` is a stand-in whose
+`roundTransfer` returns the exact most that can be poured (the source's amount, or the target's free space if that's
+less, as vanilla works it out) whenever vanilla asks to round that amount, or an amount that would round to it or past
+it. Smaller amounts round as in vanilla, so the slider still moves in 10 ml steps below the top. Everything else in
+`FluidUtil` and in `validatePanel` is vanilla's.
+
+So with the slider at the right end the window pours exactly what's there (or exactly what fits), and the source ends
+up empty, or the target full. A leftover already in a container (from vanilla, or from another mod) can be poured out
+the same way. A leftover under 0.5 ml is shown as "0 ml", as vanilla rounds the label, but the Pour button works.
+
+It only changes the window, on the player's game: the pour itself is vanilla's timed action, which takes the amount
+from the window, and the game never moves more than the source has or the target can take.
+
 ## Retired fixes
 
 Fixes are removed once the game fixes their bug.
@@ -232,7 +263,8 @@ Fixes are removed once the game fixes their bug.
 
 See [TESTING.md](TESTING.md). Offline tests: `.\tests\run-tests.ps1` (needs LuaJIT). They model vanilla's aim toggle
 and its hit and death code from the bytecode, and a reduced evolved-recipe menu, and check each fix
-against them.
+against them. The fluid transfer tests load the game's own `ISFluidTransferUI.lua` and `ISFluidTransferAction.lua`
+from the install (found through pz-tools, or `-GameDir`); without it they use a model of the bug.
 
 ## Contributing
 

@@ -7,7 +7,8 @@
 ```
 
 Runs every `tests\test_*.lua`. They model vanilla (the aim toggle and the hit and death code from the build 42
-bytecode, a reduced evolved-recipe menu) and check each fix against it. They don't prove the game calls work:
+bytecode, a reduced evolved-recipe menu) and check each fix against it; the fluid transfer tests load the game's own
+`ISFluidTransferUI.lua` and `ISFluidTransferAction.lua` from the install. They don't prove the game calls work:
 that's what the in-game cases are for.
 
 ## Setup
@@ -95,6 +96,26 @@ that's what the in-game cases are for.
 | D7 | **Single player unchanged.** Single player, option on: kills play on contact as in vanilla, with no `DeathEffects` log line. | |
 | D8 | **Admin-spawned zombies.** Multiplayer, admin, option on. Type `/createhorde 5` in chat (they appear within 10 tiles) and kill them: each as in D2, on contact, once. Then right-click the ground, Tools > Horde Manager: spawn a few with Knocked Down ticked, then a few with Fake Dead ticked, and kill them (hits and stomps): each on contact, once, with no second sound or splat. Then spawn one with Invulnerable ticked and hit it until it would die: it doesn't die, with no death sound, no splat and no `DeathEffects` log line. Remove Zombies in the Horde Manager: no errors. | |
 
+## Fluid transfer
+
+- Two empty Water Bottles in the main inventory. Fill one with water (or any fluid) and hold it in the primary hand.
+- Set the held bottle's amount from the debug Lua console:
+  `getPlayer():getPrimaryHandItem():getFluidContainer():adjustAmount(0.333)` (liters; 0.333 = 333 ml). The bottle's
+  tooltip shows the amount.
+- "The window": right-click the held bottle > Fluid > Transfer Liquid,
+  with the held bottle on the left and the empty bottle on the right, slider at the right end (the default).
+
+| # | Case | Last run |
+|---|---|---|
+| F1 | **Repro without the fix.** Mod off. Bottle at 333 ml: the window says Max Pour: 330 ml. Pour: 3 ml stays in the bottle (tooltip). Open the window again with another empty target: Max Pour: 0 ml, Pour button disabled. | |
+| F2 | **Transfer all.** Mod on. Bottle at 333 ml: Max Pour: 333 ml. Pour: the held bottle is empty (no fluid in its tooltip, no Empty option), the other has 333 ml. | |
+| F3 | **Leftover.** Mod on. Bottle at 3 ml (`adjustAmount(0.003)`, or the bottle left over from F1): Max Pour: 3 ml, Pour enabled; after it the bottle is empty. | |
+| F4 | **Under 0.5 ml.** Mod on. `adjustAmount(0.0004)`: the window shows 0 ml but Pour is enabled; after it the bottle is empty. | |
+| F5 | **Target nearly full.** Mod on. Target bottle filled, then emptied a little (drink from it once); source full: Max Pour is the target's free space; after the transfer the target is full and the rest stays in the source. | |
+| F6 | **Part of it.** Mod on. Bottle at 333 ml, slider at half: Pouring: 170 ml, as with the mod off. | |
+| F7 | **World container.** Mod on. F2 with a rain collector barrel (or another world fluid container) as the target, and again as the source with a bottle as the target. | |
+| F8 | **Multiplayer.** On a server with the mod in its mod list: F2 and F3; relog, and the held bottle is still empty. | |
+
 ## Sandbox options
 
 - Each case changes one option and restarts: "Apply Changes" in the debug menu doesn't reliably apply sandbox changes
@@ -103,15 +124,16 @@ that's what the in-game cases are for.
 
 | # | Case | Last run |
 |---|---|---|
-| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with six options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: zombie death splat on hit in multiplayer". Each shows its tooltip on hover. | |
+| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with seven options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: zombie death splat on hit in multiplayer", "Fix: fluid left over after transferring". Each shows its tooltip on hover. | |
 | O2 | **Aim toggle off.** Untick the aim toggle option: right-click held for 1 s and released leaves the character aiming (vanilla, as in A1). | |
 | O3 | **Seasoning fix off.** Untick "list each seasoning once": one "Salt (Spice)" entry per shaker, next to each other, and all seasoning entries still come after the vegetables. | |
 | O4 | **Seasonings last off.** Untick that tweak only: one entry per seasoning, in one alphabetical list with the vegetables. | |
 | O8 | **Alphabetical off.** Untick that tweak only: vegetables first, then seasonings, each group in the same order as with the mod off. Then untick seasonings last too: the same order as with the mod off, but each seasoning listed once. | |
 | O9 | **Poison warning off.** Untick "mark known poison" only: S18's mushrooms show one entry with no mark, as in vanilla. | |
-| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11), and the save's sandbox settings show the page with all six ticked. | |
+| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, F2), and the save's sandbox settings show the page with all seven ticked. | |
 | O7 | **Multiplayer.** `SeasoningsLast = false` in the server's `servertest_SandboxVars.lua`: a client sees each seasoning once, mixed with the vegetables. Set it back to `true`: seasonings last again. | |
 | O10 | **Death effects off.** `DeathEffects = false` in the server's `servertest_SandboxVars.lua`: kills on a client play on landing, as in D1. Set it back to `true`: on contact again (D2). | |
+| O11 | **Fluid transfer fix off.** Untick "fluid left over after transferring": F1's 330 ml and 3 ml leftover come back with the mod on. | |
 
 ## All
 
