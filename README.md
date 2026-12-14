@@ -275,7 +275,7 @@ from the install (found through pz-tools, or `-GameDir`); without it they use a 
 ## Contributing
 
 Bug reports, fixes and translations are welcome: see the shared
-[contributing guide](https://github.com/Fungusfriend/pz-tools/blob/main/CONTRIBUTING.md) in pz-tools.
+[contributing guide](https://github.com/Fungusfriend/.github/blob/main/CONTRIBUTING.md).
 
 ## License
 
