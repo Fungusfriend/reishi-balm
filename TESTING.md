@@ -6,14 +6,15 @@
 .\tests\run-tests.ps1
 ```
 
-Runs every `tests\test_*.lua`. They model vanilla (the aim toggle from the build 42 bytecode, a reduced
-evolved-recipe menu) and check each fix against it. They don't prove the game calls work: that's what the in-game
-cases are for.
+Runs every `tests\test_*.lua`. They model vanilla (the aim toggle and the hit and death code from the build 42
+bytecode, a reduced evolved-recipe menu) and check each fix against it. They don't prove the game calls work:
+that's what the in-game cases are for.
 
 ## Setup
 
 - Deploy: `..\pz-tools\scripts\Deploy-PzMods.ps1 reishi-balm`, then restart the game.
-- Single player covers most cases.
+- Single player covers most cases. The death effects fix acts only in multiplayer, so its cases are on a
+  dedicated server (pz-tools' `docs\MP-TEST-SETUP.md`, and `docs\MP-TWO-CLIENTS.md` for D6).
 - Start the game with `-debug` to see the `[ReishiBalm] ...` lines in `console.txt` each time a fix acts.
 
 ## Aim toggle
@@ -72,6 +73,28 @@ cases are for.
 | S19 | **Skipped copies.** Defaults. Two mushrooms of the same kind and amount (or two opened cans of Canned Corn), one poisoned so the character knows; also try the poisoned one first in the inventory, then the clean one first. Either way: two entries, the clean one first, the other marked "Poisonous"; each adds its own item. Vanilla (or this tweak off) shows one. A second poisoned copy adds no third entry. | |
 | S20 | **Build time.** Debug mode. Stand by a full fridge or crate (100+ ingredients) and open a soup pot's menu. The console has `[ReishiBalm] SeasoningMenu: menu built in N ms: vanilla N ms, mod N ms (...); a re-fetch would take N ms`. Note the numbers in Results; the menu should open without a noticeable pause. | |
 
+## Death effects
+
+- A dedicated server with the mod in its mod list, joined by one client (two for D6). To see the `DeathEffects`
+  log line, start the client with `-debug` on an admin account: a `-debug` client can't join as an ordinary player
+  (pz-tools' PZ-NOTES.md, gotchas).
+- God mode (`/godmode -true`) keeps the zombies from interrupting; it only protects the player.
+- Sound Volume above 50%, so quiet sounds aren't missed (PZ-NOTES.md, gotchas).
+- Weapons: a blunt weapon (Baseball Bat), a blade (Machete), a knife (Hunting Knife) and a firearm with ammo.
+- "On contact" means the death sound and the blood on the floor come when the weapon connects; "on landing" means
+  they come after the body has fallen and stopped.
+
+| # | Case | Last run |
+|---|---|---|
+| D1 | **Repro without the fix.** Option off (O10). Kill a zombie with the Baseball Bat: the death sound and blood splatter come on landing. | |
+| D2 | **Blunt.** Option on. Kill a zombie with the Baseball Bat: the death sound and blood come on contact, once. The client's `console.txt` has `DeathEffects: played death effects on hit` (debug). | |
+| D3 | **Other weapons.** D2 with the Machete, the Hunting Knife, the firearm, and a stomp on a knocked-down zombie: each on contact, with no second death sound or second splat on landing. | |
+| D4 | **Not lethal.** Hit a zombie without killing it (shove it, or one light hit): no death sound, no log line; it gets up as usual. Then kill it: D2. | |
+| D5 | **Body and loot.** After D2 and D3: each body lies where it fell, can be looted, and has its usual items. The kill counter (character info) goes up by one per zombie. | |
+| D6 | **Two players.** Two clients near the same zombies. Each kills a few: no doubled death sound or splatter on either screen, and no errors. A zombie the other client's game controls may keep vanilla's timing (a known limit). | |
+| D7 | **Single player unchanged.** Single player, option on: kills play on contact as in vanilla, with no `DeathEffects` log line. | |
+| D8 | **Admin-spawned zombies.** Multiplayer, admin, option on. Type `/createhorde 5` in chat (they appear within 10 tiles) and kill them: each as in D2, on contact, once. Then right-click the ground, Tools > Horde Manager: spawn a few with Knocked Down ticked, then a few with Fake Dead ticked, and kill them (hits and stomps): each on contact, once, with no second sound or splat. Then spawn one with Invulnerable ticked and hit it until it would die: it doesn't die, with no death sound, no splat and no `DeathEffects` log line. Remove Zombies in the Horde Manager: no errors. | |
+
 ## Sandbox options
 
 - Each case changes one option and restarts: "Apply Changes" in the debug menu doesn't reliably apply sandbox changes
@@ -80,14 +103,15 @@ cases are for.
 
 | # | Case | Last run |
 |---|---|---|
-| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with five options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu". Each shows its tooltip on hover. | |
+| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with six options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: zombie death splat on hit in multiplayer". Each shows its tooltip on hover. | |
 | O2 | **Aim toggle off.** Untick the aim toggle option: right-click held for 1 s and released leaves the character aiming (vanilla, as in A1). | |
 | O3 | **Seasoning fix off.** Untick "list each seasoning once": one "Salt (Spice)" entry per shaker, next to each other, and all seasoning entries still come after the vegetables. | |
 | O4 | **Seasonings last off.** Untick that tweak only: one entry per seasoning, in one alphabetical list with the vegetables. | |
 | O8 | **Alphabetical off.** Untick that tweak only: vegetables first, then seasonings, each group in the same order as with the mod off. Then untick seasonings last too: the same order as with the mod off, but each seasoning listed once. | |
 | O9 | **Poison warning off.** Untick "mark known poison" only: S18's mushrooms show one entry with no mark, as in vanilla. | |
-| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11), and the save's sandbox settings show the page with all five ticked. | |
+| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11), and the save's sandbox settings show the page with all six ticked. | |
 | O7 | **Multiplayer.** `SeasoningsLast = false` in the server's `servertest_SandboxVars.lua`: a client sees each seasoning once, mixed with the vegetables. Set it back to `true`: seasonings last again. | |
+| O10 | **Death effects off.** `DeathEffects = false` in the server's `servertest_SandboxVars.lua`: kills on a client play on landing, as in D1. Set it back to `true`: on contact again (D2). | |
 
 ## All
 

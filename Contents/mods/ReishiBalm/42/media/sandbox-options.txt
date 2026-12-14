@@ -39,3 +39,11 @@ option ReishiBalm.PoisonWarning
     page = ReishiBalm,
     translation = ReishiBalm_PoisonWarning,
 }
+
+option ReishiBalm.DeathEffects
+{
+    type = boolean,
+    default = true,
+    page = ReishiBalm,
+    translation = ReishiBalm_DeathEffects,
+}
