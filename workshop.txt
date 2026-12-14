@@ -52,8 +52,11 @@ description=[*]Death effects: a zombie another player's game is handling keeps v
 description=[*]Fluid left over: a leftover under 0.5 ml still shows as 0 ml in the window, but can be poured.
 description=[/list]
 description=
+description=[h2]Bug reports and ideas[/h2]
+description=Please [url=https://github.com/Fungusfriend/reishi-balm/issues/new/choose]open an issue on GitHub[/url] for bugs and feature ideas (a free GitHub account is needed). The bug report form asks for what I need to fix it. I read the comments here too, but they're easy to miss.
+description=
 description=[h2]Source[/h2]
-description=Source code, bug reports and details of how it works: [url=https://github.com/Fungusfriend/reishi-balm]GitHub[/url]
+description=Source code and details of how it works: [url=https://github.com/Fungusfriend/reishi-balm]GitHub[/url]
 description=License: GPL-3.0-or-later, except SeasoningMenuVanilla.lua, which is ported from the game's own code and stays The Indie Stone's.
 description=
 description=[h2]AI disclosure[/h2]
