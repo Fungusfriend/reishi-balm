@@ -12,6 +12,8 @@ Bug fixes:
   toggles aiming.
 - [Seasoning menu](#seasoning-menu): when adding to a stew, soup, salad or other evolved recipe, each seasoning is
   listed once instead of once per item, and the one picked is the one closest to going off.
+- [Death effects](#death-effects): in multiplayer, a zombie killed by a hit makes its death sound and blood splatter
+  when the hit lands, as in single player, not once its body lands.
 
 Gameplay tweaks:
 
@@ -37,6 +39,7 @@ the game (or server) after changing one.
 | Tweak: list seasonings after other ingredients | `SeasoningsLast` | [Seasonings last](#seasonings-last) |
 | Tweak: list ingredients alphabetically | `IngredientsAlphabetical` | [Alphabetical order](#alphabetical-order) |
 | Tweak: mark known poison in the recipe menu | `PoisonWarning` | [Poison warning](#poison-warning) |
+| Fix: zombie death splat on hit in multiplayer | `DeathEffects` | [Death effects](#death-effects) |
 
 Another mod can also turn them off in Lua, whatever the sandbox options say:
 
@@ -46,6 +49,7 @@ ReishiBalm.SeasoningMenu.enabled = false        -- seasoning menu fix and both t
 ReishiBalm.SeasoningMenu.spicesLast = false     -- seasonings last only
 ReishiBalm.SeasoningMenu.alphabetical = false   -- alphabetical order only
 ReishiBalm.SeasoningMenu.markPoison = false     -- poison warning only
+ReishiBalm.DeathEffects.enabled = false
 ```
 
 ## Aim toggle
@@ -188,6 +192,33 @@ poisons added to a stew or salad poison the dish, not its ingredients. No season
 directly, so in vanilla the mark matters for ingredients like canned food and mushrooms; for seasonings it only
 matters with mods or the debug item editor.
 
+## Death effects
+
+### The bug
+
+In single player, a zombie killed by a hit makes its death sound (`HeadSmash`, `HeadSlice` or `HeadStab`) and splats
+its blood the moment the weapon connects. In multiplayer both wait until the zombie's body has fallen and landed.
+
+The sound and blood come from `IsoGameCharacter.doDeathSplatterAndSounds`, reached only through `Kill` →
+`IsoZombie.onKilled` → `DoDeath`. When a hit leaves a zombie with no health, `IsoGameCharacter.hitConsequences`
+calls `Kill(weapon, wielder)` right away in single player, but a multiplayer client skips it. The zombie is then dead
+but not killed, and `ZombieOnGroundState` calls `die()`, which calls `Kill`, only once the zombie is on the floor
+and its ragdoll has stopped (checked against builds 26486631 and 27379912).
+
+### The fix
+
+`DeathEffects.lua` notes each zombie hit on `OnWeaponHitCharacter`, which fires just before the hit's damage is
+applied. On the next tick, if the hit left that zombie dead and not yet killed (`isOnKillDone`), it calls
+`Kill(weapon, wielder)`, as single player does at that point. Vanilla's `die()` and the server's death message skip
+`Kill` once it's done, so the sound and blood play once. It does nothing in single player, or on the server.
+
+The death now happens on the client at hit time, as in single player, so `OnZombieDead` also fires then rather than
+when the body lands.
+
+It covers zombies whose damage the player's own game applies. For a zombie another player's game controls, the
+client ignores the damage (`isRemoteZombie`) and learns of the death only from the server, so it keeps vanilla's
+timing.
+
 ## Retired fixes
 
 Fixes are removed once the game fixes their bug.
@@ -200,7 +231,8 @@ Fixes are removed once the game fixes their bug.
 ## Testing
 
 See [TESTING.md](TESTING.md). Offline tests: `.\tests\run-tests.ps1` (needs LuaJIT). They model vanilla's aim toggle
-from the bytecode and a reduced evolved-recipe menu, and check each fix against them.
+and its hit and death code from the bytecode, and a reduced evolved-recipe menu, and check each fix
+against them.
 
 ## Contributing
 

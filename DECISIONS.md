@@ -281,3 +281,19 @@ text, so an emoji or added word would break links to the entry.
   never been uploaded, so no player's save or server has the option.
 - **Rejected:** Keeping the fix with its probe (CLAUDE.md says not to keep fixed fixes).
 - **By:** Claude (found the vanilla fix, noted the MAJOR rule), Fungusfriend (retire it, version 0.6.0)
+
+### Death effects fix: multiplayer clients only, killed on the tick after a lethal hit
+
+- **Date:** 2026-12-13
+- **Decision:** A bug fix makes a zombie killed by a hit play its death sound and blood splatter on contact in
+  multiplayer. On a client only, `DeathEffects.lua` notes each zombie hit on `OnWeaponHitCharacter` and, on the next
+  tick, calls `Kill(weapon, wielder)` if the hit left it dead and not yet killed, as single player's
+  `hitConsequences` does. Zombies whose damage the client doesn't apply (`isRemoteZombie`) keep vanilla's timing.
+  Sandbox option `DeathEffects` ("Fix: zombie death splat on hit in multiplayer"), default on; Lua flag
+  `ReishiBalm.DeathEffects.enabled`.
+- **Reason:** Single player already plays the effects on contact; a multiplayer client skips `Kill` at the hit and
+  kills the zombie only once its body has landed (`ZombieOnGroundState`), so only multiplayer needs the fix.
+- **Rejected:** Checking every zombie on `OnZombieUpdate` (Lua for every zombie every frame, costly with hordes);
+  predicting the server's damage for remote zombies (guesswork).
+- **By:** Fungusfriend (the fix, multiplayer only); Claude (the hit hook and the rejected options), not yet reviewed
+  by Fungusfriend

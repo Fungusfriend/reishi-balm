@@ -45,6 +45,17 @@
   `getCurrentUsesFloat`, least first; then recorded order.
   Seasoning test: same as vanilla's "(Spice)" label (`Food:isSpice`, else the script item's `isSpice`).
 
+### Death effects (`client\DeathEffects.lua`)
+- Depends on `IsoGameCharacter.Hit` (fires `OnWeaponHitCharacter` before `hitConsequences`), `hitConsequences`
+  (single player calls `Kill(weapon, wielder)` on a lethal hit; a client skips it), `Kill` / `isOnKillDone`,
+  `IsoZombie.onKilled` → `DoDeath` → `doDeathSplatterAndSounds`, and `ZombieOnGroundState` (`die()` once landed).
+  Checked against builds 26486631 and 27379912 (42.23.0). After a game update, check whether a client still skips
+  `Kill` in `hitConsequences`; if not, remove the fix.
+- Client only (`isClient()`); does nothing in single player. Kills only a zombie that was hit since the last tick
+  and is dead without `isOnKillDone`. If `Kill` throws, it logs once and turns itself off.
+- Remote zombies (`IsoZombie.hitConsequences` ignores damage when `isRemoteZombie`) keep vanilla's timing: don't
+  predict the server's damage.
+
 ### Retired fixes
 - Reload speed (revolver / shotgun reload error with an ALICE belt, chest rig or shoulder holster and no ammo strap):
   fixed in vanilla 42.23.0, removed in 0.6.0 with its sandbox option `ReloadSpeed`.
