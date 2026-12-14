@@ -259,6 +259,12 @@ Fixes are removed once the game fixes their bug.
   [forum report](https://theindiestone.com/forums/topic/102797-42220-error-when-reloading-a-revolver-while-wearing-alice-belt-and-suspenders/)).
   Fixed in the game in 42.23.0; the fix and its `ReloadSpeed` sandbox option were removed in 0.6.0.
 
+## Versions
+
+The Workshop item changes only when a version is released. Each release is tagged `vX.Y.Z` and listed under
+[Releases](https://github.com/Fungusfriend/reishi-balm/releases), with its notes in [CHANGELOG.md](CHANGELOG.md). `main`
+can have changes that aren't released yet.
+
 ## Testing
 
 See [TESTING.md](TESTING.md). Offline tests: `.\tests\run-tests.ps1` (needs LuaJIT). They model vanilla's aim toggle
