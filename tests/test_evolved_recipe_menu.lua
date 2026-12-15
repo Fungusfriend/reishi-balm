@@ -1,7 +1,8 @@
 -- Copyright (C) 2026 Fungusfriend
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
--- Offline tests for the seasoning menu fix: LuaJIT with stubs for the game API. Run tests/run-tests.ps1.
+-- Offline tests for the evolved recipe menu fix and tweaks: LuaJIT with stubs for the game API. Run
+-- tests/run-tests.ps1.
 local root = arg[1]
 package.path = root .. "/client/?.lua;" .. root .. "/shared/?.lua;" .. package.path
 
@@ -139,10 +140,10 @@ ISInventoryPaneContextMenu.doEvorecipeMenu = function(context, items, player, re
     end
 end
 
-require "ReishiBalm/SeasoningMenu"
-local SeasoningMenu = ReishiBalm.SeasoningMenu
+require "ReishiBalm/EvolvedRecipeMenu"
+local EvolvedRecipeMenu = ReishiBalm.EvolvedRecipeMenu
 -- These cases check vanilla's order within each group; alphabetical order has its own section below.
-SeasoningMenu.alphabetical = false
+EvolvedRecipeMenu.alphabetical = false
 
 local fails, count = 0, 0
 local function check(name, cond)
@@ -234,10 +235,10 @@ m = build({ recipe("Stew", { food("Salt"), food("Salt") }) })[1]
 check("works after an error", m.numOptions == 3)
 
 -- Turned off: vanilla's list.
-SeasoningMenu.enabled = false
+EvolvedRecipeMenu.enabled = false
 m = build({ recipe("Stew", { food("Salt"), food("Salt") }) })[1]
 check("disabled: duplicates stay", m.numOptions == 4)
-SeasoningMenu.enabled = true
+EvolvedRecipeMenu.enabled = true
 
 -- Seasonings after the other ingredients, each group in vanilla's order, "Add random ..." still first.
 local carrot, potato = food("Carrot", { spice = false }), food("Potato", { spice = false })
@@ -264,10 +265,10 @@ check("foreign slots kept",
     names(m) == "Add random Vegetable | Carrot (1) | Other A | Potato (1) | Other B | Salt (Spice)" and idsOk(m))
 
 -- spicesLast off: duplicates collapsed, vanilla's order kept.
-SeasoningMenu.spicesLast = false
+EvolvedRecipeMenu.spicesLast = false
 m = build({ recipe("Stew", mix) })[1]
 check("spicesLast off", names(m) == "Add random Vegetable | Salt (Spice) | Carrot (1) | Pepper (Spice) | Potato (1)")
-SeasoningMenu.spicesLast = true
+EvolvedRecipeMenu.spicesLast = true
 
 -- Sandbox options. Duplicates off: every seasoning entry stays, still listed last.
 SandboxVars = { ReishiBalm = { SeasoningDuplicates = false } }
@@ -285,14 +286,14 @@ check("sandbox: both off", names(m)
     == "Add random Vegetable | Salt (Spice) | Carrot (1) | Pepper (Spice) | Potato (1) | Salt (Spice)")
 -- enabled = false turns off both, whatever the sandbox says.
 SandboxVars = { ReishiBalm = { SeasoningDuplicates = true, SeasoningsLast = true } }
-SeasoningMenu.enabled = false
+EvolvedRecipeMenu.enabled = false
 m = build({ recipe("Stew", mix) })[1]
 check("enabled flag beats sandbox", m.numOptions == 7 and m.options[2].name == "Salt (Spice)")
-SeasoningMenu.enabled = true
+EvolvedRecipeMenu.enabled = true
 SandboxVars = nil
 
 -- Alphabetical order (on by default): within each group, by item name, ignoring case.
-SeasoningMenu.alphabetical = true
+EvolvedRecipeMenu.alphabetical = true
 local onion, apple = food("onion", { spice = false }), food("Apple", { spice = false })
 local abc = { food("Salt"), carrot, food("Pepper"), onion, apple, food("Basil"), food("Salt") }
 m = build({ recipe("Stew", abc) })[1]
@@ -393,11 +394,11 @@ check("warning alone", names(m) == "Add random Vegetable | Salt (Spice) | Carrot
 SandboxVars = { ReishiBalm = { PoisonWarning = false } }
 m = build({ recipe("Stew", { shroom({ age = 1, poison = true }) }) })[1]
 check("warning off", tip(m.options[2]) == "")
-SeasoningMenu.markPoison = false
+EvolvedRecipeMenu.markPoison = false
 SandboxVars = nil
 m = build({ recipe("Stew", { shroom({ age = 1, poison = true }) }) })[1]
 check("warning: Lua flag off", tip(m.options[2]) == "")
-SeasoningMenu.markPoison = true
+EvolvedRecipeMenu.markPoison = true
 
 -- Vanilla lists non-spice food once per type and amount, keeping the first copy. With the warning on, the mod adds
 -- the copy vanilla skipped when it differs in known poison: the poisoned one, or the clean one if vanilla kept a
@@ -506,23 +507,23 @@ check("dedupe: all poisoned, least left", m.numOptions == 3 and m.options[2].par
 SandboxVars = nil
 
 -- isKnownPoison and amountLeft on their own.
-check("poison: known", SeasoningMenu.isKnownPoison(0, food("Salt", { poison = true })) == true)
-check("poison: clean", SeasoningMenu.isKnownPoison(0, food("Salt")) == false)
-check("poison: no player number", SeasoningMenu.isKnownPoison(nil, food("Salt", { poison = true })) == false)
+check("poison: known", EvolvedRecipeMenu.isKnownPoison(0, food("Salt", { poison = true })) == true)
+check("poison: clean", EvolvedRecipeMenu.isKnownPoison(0, food("Salt")) == false)
+check("poison: no player number", EvolvedRecipeMenu.isKnownPoison(nil, food("Salt", { poison = true })) == false)
 playerExists = false
-check("poison: no player", SeasoningMenu.isKnownPoison(0, food("Salt", { poison = true })) == false)
+check("poison: no player", EvolvedRecipeMenu.isKnownPoison(0, food("Salt", { poison = true })) == false)
 playerExists = true
 local realKnown = thePlayer.isKnownPoison
 thePlayer.isKnownPoison = function() error("no such method") end
-check("poison: method fails", SeasoningMenu.isKnownPoison(0, food("Salt", { poison = true })) == false)
+check("poison: method fails", EvolvedRecipeMenu.isKnownPoison(0, food("Salt", { poison = true })) == false)
 thePlayer.isKnownPoison = nil
-check("poison: method missing", SeasoningMenu.isKnownPoison(0, food("Salt", { poison = true })) == false)
+check("poison: method missing", EvolvedRecipeMenu.isKnownPoison(0, food("Salt", { poison = true })) == false)
 thePlayer.isKnownPoison = realKnown
-check("amountLeft", SeasoningMenu.amountLeft(food("Salt", { uses = 0.25 })) == 0.25)
-check("amountLeft: no method", SeasoningMenu.amountLeft({}) == 0)
+check("amountLeft", EvolvedRecipeMenu.amountLeft(food("Salt", { uses = 0.25 })) == 0.25)
+check("amountLeft: no method", EvolvedRecipeMenu.amountLeft({}) == 0)
 
 -- stateRank on its own.
-local rank = SeasoningMenu.stateRank
+local rank = EvolvedRecipeMenu.stateRank
 check("rank: fresh < stale < rotten", rank(chicken({ age = 1 })) < rank(chicken({ age = 3 }))
     and rank(chicken({ age = 3 })) < rank(chicken({ age = 5 })))
 check("rank: uncooked < cooked", rank(chicken({ age = 1 })) < rank(chicken({ age = 1, cooked = true })))
@@ -533,11 +534,11 @@ check("rank: no decay = fresh", rank(food("Salt")) == rank(chicken({ age = 1, co
 check("rank: non-food", rank({ food = false }) == 0)
 
 -- Without seasonings last: one alphabetical list.
-SeasoningMenu.spicesLast = false
+EvolvedRecipeMenu.spicesLast = false
 m = build({ recipe("Stew", abc) })[1]
 check("alphabetical, one group", names(m) == "Add random Vegetable | Apple (1) | Basil (Spice) | Carrot (1)"
     .. " | onion (1) | Pepper (Spice) | Salt (Spice)")
-SeasoningMenu.spicesLast = true
+EvolvedRecipeMenu.spicesLast = true
 
 -- Without the duplicates fix: duplicates end up next to each other.
 SandboxVars = { ReishiBalm = { SeasoningDuplicates = false } }
@@ -570,37 +571,39 @@ check("sandbox: all off", names(m) == "Add random Vegetable | Salt (Spice) | Car
 SandboxVars = nil
 
 -- The Lua flag turns it off whatever the sandbox says.
-SeasoningMenu.alphabetical = false
+EvolvedRecipeMenu.alphabetical = false
 m = build({ recipe("Stew", { onion, apple }) })[1]
 check("alphabetical flag off", names(m) == "Add random Vegetable | onion (1) | Apple (1)")
-SeasoningMenu.alphabetical = true
+EvolvedRecipeMenu.alphabetical = true
 
 -- arrange: a recorded option missing from the menu (removed by another mod) is left out, nothing else is lost.
 local oSalt, oCarrot, oGone = { name = "Salt" }, { name = "Carrot" }, { name = "Gone" }
-local list = SeasoningMenu.arrange({ oSalt, oCarrot }, {
+local list = EvolvedRecipeMenu.arrange({ oSalt, oCarrot }, {
     { option = oSalt, spice = true }, { option = oGone, spice = false }, { option = oCarrot, spice = false } }, {}, true)
 check("arrange: missing option skipped", #list == 2 and list[1] == oCarrot and list[2] == oSalt)
 
 -- isSpice: Food asks the item; other items ask their script item.
-check("isSpice: food spice", SeasoningMenu.isSpice(food("Salt")) == true)
-check("isSpice: food", SeasoningMenu.isSpice(carrot) == false)
+check("isSpice: food spice", EvolvedRecipeMenu.isSpice(food("Salt")) == true)
+check("isSpice: food", EvolvedRecipeMenu.isSpice(carrot) == false)
 local function scripted(spice)
     return { food = false, getScriptItem = function() return { isSpice = function() return spice end } end }
 end
-check("isSpice: script spice", SeasoningMenu.isSpice(scripted(true)) == true)
-check("isSpice: script not spice", SeasoningMenu.isSpice(scripted(false)) == false)
+check("isSpice: script spice", EvolvedRecipeMenu.isSpice(scripted(true)) == true)
+check("isSpice: script not spice", EvolvedRecipeMenu.isSpice(scripted(false)) == false)
 check("isSpice: no script item",
-    SeasoningMenu.isSpice({ food = false, getScriptItem = function() return nil end }) == false)
+    EvolvedRecipeMenu.isSpice({ food = false, getScriptItem = function() return nil end }) == false)
 
 -- timeToNextStage
-check("no decay: never", SeasoningMenu.timeToNextStage(food("Salt")) == SeasoningMenu.NEVER)
-check("non-food: never", SeasoningMenu.timeToNextStage({ food = false }) == SeasoningMenu.NEVER)
-check("fresh: to offAge", SeasoningMenu.timeToNextStage(food("Basil", { age = 1, offAge = 4, offAgeMax = 8 })) == 3)
-check("stale: to offAgeMax", SeasoningMenu.timeToNextStage(food("Basil", { age = 5, offAge = 4, offAgeMax = 8 })) == 3)
-check("stale, never rots: never", SeasoningMenu.timeToNextStage(food("X", { age = 5, offAge = 4 })) == SeasoningMenu.NEVER)
+local toNext, NEVER = EvolvedRecipeMenu.timeToNextStage, EvolvedRecipeMenu.NEVER
+check("no decay: never", toNext(food("Salt")) == NEVER)
+check("non-food: never", toNext({ food = false }) == NEVER)
+check("fresh: to offAge", toNext(food("Basil", { age = 1, offAge = 4, offAgeMax = 8 })) == 3)
+check("stale: to offAgeMax", toNext(food("Basil", { age = 5, offAge = 4, offAgeMax = 8 })) == 3)
+check("stale, never rots: never", toNext(food("X", { age = 5, offAge = 4 })) == NEVER)
 
--- SeasoningMenuVanilla.lua copies part of vanilla's doEvorecipeMenu loop. With the game's media/lua path as arg[2],
--- check the installed game still has those lines (whitespace ignored), so a game update that changes them fails here.
+-- EvolvedRecipeMenuVanilla.lua copies part of vanilla's doEvorecipeMenu loop. With the game's media/lua path as
+-- arg[2], check the installed game still has those lines (whitespace ignored), so a game update that changes them
+-- fails here.
 local gameLua = arg[2]
 if gameLua == "" then gameLua = nil end
 if gameLua then

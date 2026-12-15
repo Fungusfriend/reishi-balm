@@ -48,10 +48,10 @@ Another mod can also turn them off in Lua, whatever the sandbox options say:
 
 ```lua
 ReishiBalm.AimToggle.enabled = false
-ReishiBalm.SeasoningMenu.enabled = false        -- seasoning menu fix and both tweaks in that menu
-ReishiBalm.SeasoningMenu.spicesLast = false     -- seasonings last only
-ReishiBalm.SeasoningMenu.alphabetical = false   -- alphabetical order only
-ReishiBalm.SeasoningMenu.markPoison = false     -- poison warning only
+ReishiBalm.EvolvedRecipeMenu.enabled = false       -- seasoning menu fix and the three tweaks in that menu
+ReishiBalm.EvolvedRecipeMenu.spicesLast = false    -- seasonings last only
+ReishiBalm.EvolvedRecipeMenu.alphabetical = false  -- alphabetical order only
+ReishiBalm.EvolvedRecipeMenu.markPoison = false    -- poison warning only
 ReishiBalm.DeathEffects.enabled = false
 ReishiBalm.FluidTransfer.enabled = false
 ```
@@ -100,7 +100,7 @@ on) skip that check. Ten salt shakers in reach give ten identical "Salt (Spice)"
 
 ### The fix
 
-`SeasoningMenu.lua` lets vanilla build the submenu as usual, then collapses entries that look the same (same item
+`EvolvedRecipeMenu.lua` lets vanilla build the submenu as usual, then collapses entries that look the same (same item
 type, same label, same availability and tooltip) to one. Labels include the freshness stage, so "Basil (Fresh)" and
 "Basil (Stale)" stay separate entries, as do frozen and thawed items.
 
@@ -123,7 +123,7 @@ added for duplicates are removed afterwards.
 
 ## Seasonings last
 
-A gameplay tweak, not a bug fix, in the same file as the seasoning menu fix (`SeasoningMenu.lua`).
+A gameplay tweak, not a bug fix, in the same file as the seasoning menu fix (`EvolvedRecipeMenu.lua`).
 
 Vanilla lists the evolved recipe submenu's entries in the order it finds the items, so seasonings and other
 ingredients are mixed. This tweak reorders the entries after the menu is built (and after the seasoning menu fix, if
@@ -136,7 +136,7 @@ It works with or without the seasoning menu fix.
 
 ## Alphabetical order
 
-A gameplay tweak, not a bug fix, in `SeasoningMenu.lua` too.
+A gameplay tweak, not a bug fix, in `EvolvedRecipeMenu.lua` too.
 
 The same entries [seasonings last](#seasonings-last) moves are sorted by the item's name as the game shows it, in the
 player's language, ignoring case and without the state labels the game adds in brackets. With seasonings last on,
@@ -166,7 +166,7 @@ after the plain alphabet. It works with or without the seasoning menu fix and se
 
 ## Poison warning
 
-A gameplay tweak, not a bug fix, in `SeasoningMenu.lua` too.
+A gameplay tweak, not a bug fix, in `EvolvedRecipeMenu.lua` too.
 
 Vanilla's evolved recipe submenu never says an ingredient is poisoned: the entry's label is the food's name, which has
 no poison label, and its tooltip only covers frozen food and food that needs cooking. With this tweak, an entry whose
@@ -185,7 +185,7 @@ has built the menu, the mod goes through the same item list vanilla used and add
 known poison that vanilla skipped: a clean mushroom and a poisoned mushroom of the same kind and amount get one entry
 each. It adds
 them through vanilla's `addItemInEvoRecipe`, so other mods that wrap it see them like any other entry, and works out
-the "(amount)" text with a copy of vanilla's code (`SeasoningMenuVanilla.lua`, see [License](#license)). It doesn't
+the "(amount)" text with a copy of vanilla's code (`EvolvedRecipeMenuVanilla.lua`, see [License](#license)). It doesn't
 search containers again: it keeps the list vanilla fetched (vanilla passes it to `getEvoItemCategories`). In debug
 mode, the console shows how long each menu took to build, vanilla's part and the mod's, and how long fetching the
 lists again would have taken.
@@ -282,10 +282,10 @@ Bug reports, fixes and translations are welcome: see the shared
 Copyright (C) 2026 Fungusfriend. Licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later):
 see [LICENSE](LICENSE). A copy ships with the mod in `Contents/mods/ReishiBalm/LICENSE`.
 
-`SeasoningMenuVanilla.lua` ports Lua code from Project Zomboid (part of
+`EvolvedRecipeMenuVanilla.lua` ports Lua code from Project Zomboid (part of
 `ISInventoryPaneContextMenu.doEvorecipeMenu`), which belongs to The Indie Stone. That file is not licensed under the
 GPL; its header says so.
 
 Additional permission under GNU GPL version 3 section 7: If you modify this mod, or any covered work, by combining it
-with `SeasoningMenuVanilla.lua` (or a modified version of it), containing parts covered by the terms of Project
+with `EvolvedRecipeMenuVanilla.lua` (or a modified version of it), containing parts covered by the terms of Project
 Zomboid's licence, the licensors of this mod grant you additional permission to convey the resulting work.

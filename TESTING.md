@@ -54,7 +54,7 @@ that's what the in-game cases are for.
 | # | Case | Last run |
 |---|---|---|
 | S1 | **Repro without the fix.** Mod off. Right-click the pot > Stew (or Create Stew from ...): one "Salt (Spice)" entry per salt shaker. | |
-| S2 | **Collapsed.** Mod on. Same menu: one entry each for Salt, Pepper, Basil, Butter. `SeasoningMenu: collapsed N duplicate option(s)` logged. | |
+| S2 | **Collapsed.** Mod on. Same menu: one entry each for Salt, Pepper, Basil, Butter. `EvolvedRecipeMenu: collapsed N duplicate option(s)` logged. | |
 | S3 | **Nearest to stale.** Basil at ages 1, 2, 4, 5 (all fresh). Add Basil from the menu: the one at age 5 is used (the others keep their age). | |
 | S4 | **Stages kept apart.** Set one Basil to age 7 (stale): two entries, "Basil (Fresh)" and "Basil (Stale)". Each adds a basil of that stage. | |
 | S5 | **Least left on a tie.** Use some of one salt shaker (add it to a stew once). Next time, Salt adds from the partly used shaker. | |
@@ -63,7 +63,7 @@ that's what the in-game cases are for.
 | S8 | **Salad and soup.** Cases S2 and S4 in the bowl's Salad menu and the pot's Soup menu. | |
 | S9 | **Ingredients unchanged.** Non-seasoning food (several carrots) and the "Add random ..." entries show the same entries as with the mod off. | |
 | S10 | **Multiplayer.** On a server that has the mod in its mod list, S2, S3 and S11 behave the same, and the ingredient is added. | |
-| S11 | **Seasonings last.** Vegetables and seasonings in reach. Mod off: the menu mixes them. Mod on: the "Add random ..." entries first, then every vegetable entry, then every seasoning entry, each group in alphabetical order. `SeasoningMenu: reordered N submenu(s)` logged. | |
+| S11 | **Seasonings last.** Vegetables and seasonings in reach. Mod off: the menu mixes them. Mod on: the "Add random ..." entries first, then every vegetable entry, then every seasoning entry, each group in alphabetical order. `EvolvedRecipeMenu: reordered N submenu(s)` logged. | |
 | S12 | **Seasonings last, adding works.** In S11's menu, pick a vegetable, then a seasoning: each adds the item named in its entry. | |
 | S13 | **Alphabetical details.** Basil at age 7 (stale) and age 1 (fresh), with "Basil (Stale)" found first in the mod-off menu: with the mod on, "Basil (Fresh)" comes before "Basil (Stale)". Names that start with a lowercase letter (if any) sort among the others, not after them. | |
 | S14 | **Same item by state.** Raw chicken (or another cookable meat), in reach: one fresh, one fresh and frozen, one cooked, one stale (debug Age past its DaysFresh), one burnt. With a stew pot: the chicken entries read Fresh Uncooked, Fresh Uncooked Frozen (greyed out), Fresh Cooked, Stale Uncooked, Burnt, in that order, whatever order they're in with the mod off. | |
@@ -72,7 +72,7 @@ that's what the in-game cases are for.
 | S17 | **Clean copy kept, warning off (mods only).** "List each seasoning once" on, "mark known poison" off. Two of the same seasoning; poison the one with less left, with Cooking high enough that its tooltip says "Poisonous". One entry, no mark; adding from it uses the clean one. With Cooking too low to tell, it uses the one with less left. | |
 | S18 | **Poison warning.** Defaults, Herbalist character. Two mushrooms of the same kind and amount, one poisoned: two entries, the clean one first; the other's tooltip says "Poisonous" in the game's warning color (red by default). Freeze a poisoned mushroom: its entry is unavailable, and the tooltip shows vanilla's frozen line, then "Poisonous". A character without Herbalist: one Mushroom entry, no mark, as in vanilla. Mods only: a poisoned seasoning gets its own marked entry instead of being merged. | |
 | S19 | **Skipped copies.** Defaults. Two mushrooms of the same kind and amount (or two opened cans of Canned Corn), one poisoned so the character knows; also try the poisoned one first in the inventory, then the clean one first. Either way: two entries, the clean one first, the other marked "Poisonous"; each adds its own item. Vanilla (or this tweak off) shows one. A second poisoned copy adds no third entry. | |
-| S20 | **Build time.** Debug mode. Stand by a full fridge or crate (100+ ingredients) and open a soup pot's menu. The console has `[ReishiBalm] SeasoningMenu: menu built in N ms: vanilla N ms, mod N ms (...); a re-fetch would take N ms`. Note the numbers in Results; the menu should open without a noticeable pause. | |
+| S20 | **Build time.** Debug mode. Stand by a full fridge or crate (100+ ingredients) and open a soup pot's menu. The console has `[ReishiBalm] EvolvedRecipeMenu: menu built in N ms: vanilla N ms, mod N ms (...); a re-fetch would take N ms`. Note the numbers in Results; the menu should open without a noticeable pause. | |
 
 ## Death effects
 

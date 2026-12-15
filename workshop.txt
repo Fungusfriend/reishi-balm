@@ -57,7 +57,7 @@ description=[url=https://github.com/Fungusfriend/reishi-balm/issues/new/choose]O
 description=
 description=[h2]Source[/h2]
 description=Source code and details of how it works: [url=https://github.com/Fungusfriend/reishi-balm]GitHub[/url]
-description=License: GPL-3.0-or-later, except SeasoningMenuVanilla.lua, which is ported from the game's own code and stays The Indie Stone's.
+description=License: GPL-3.0-or-later, except EvolvedRecipeMenuVanilla.lua, which is ported from the game's own code and stays The Indie Stone's.
 description=
 description=[h2]AI disclosure[/h2]
 description=Assisted by Claude Opus 5.5. The AI reads PZ bytecode and writes code, docs, commits, and pull requests on my behalf. Everything it generates, I review. I test my mods thoroughly before upload. I'm an experienced software developer, and I ensure it applies good coding and security practices.

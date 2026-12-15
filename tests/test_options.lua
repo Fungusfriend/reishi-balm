@@ -58,7 +58,7 @@ end
 
 -- Each option is read by a fix, and each name a fix reads is an option.
 local used = {}
-for _, file in ipairs({ "client/ReishiBalm/AimToggle.lua", "client/ReishiBalm/SeasoningMenu.lua",
+for _, file in ipairs({ "client/ReishiBalm/AimToggle.lua", "client/ReishiBalm/EvolvedRecipeMenu.lua",
         "client/ReishiBalm/DeathEffects.lua", "client/ReishiBalm/FluidTransfer.lua" }) do
     for name in read(root .. "/" .. file):gmatch('optionOn%("(%w+)"%)') do
         used[name] = true
