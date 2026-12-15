@@ -314,3 +314,18 @@ text, so an emoji or added word would break links to the entry.
   window's state after vanilla's call (duplicates its logic); clearing tiny leftovers automatically everywhere
   (changes saved fluid amounts and would have to run on the server).
 - **By:** Claude (proposed), accepted by Fungusfriend
+
+### Seasoning menu file and namespace renamed to EvolvedRecipeMenu
+
+- **Date:** 2026-12-15
+- **Decision:** `SeasoningMenu.lua` is now `EvolvedRecipeMenu.lua` and `SeasoningMenuVanilla.lua` is now
+  `EvolvedRecipeMenuVanilla.lua`; the Lua tables are `ReishiBalm.EvolvedRecipeMenu` and
+  `ReishiBalm.EvolvedRecipeMenuVanilla`, so other mods turn the fix and tweaks off with
+  `ReishiBalm.EvolvedRecipeMenu.enabled` / `spicesLast` / `alphabetical` / `markPoison`, and the console lines start
+  `[ReishiBalm] EvolvedRecipeMenu:`. Sandbox options and the bug fix's name ("Seasoning menu") are unchanged. No alias
+  is kept for the old table name. Earlier entries use the old names. `modversion=` 0.8.1 (PATCH).
+- **Reason:** The file grew from the seasoning fix into tweaks for the whole evolved recipe menu (seasonings last,
+  alphabetical order, poison warning). No alias, because the mod has never been uploaded, so no other mod can rely on
+  the old name.
+- **Rejected:** Not recorded.
+- **By:** Fungusfriend (the rename); Claude (no alias, names left unchanged), not yet reviewed by Fungusfriend
