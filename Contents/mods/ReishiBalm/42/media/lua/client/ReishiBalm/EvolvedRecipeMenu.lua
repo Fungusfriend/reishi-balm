@@ -352,6 +352,7 @@ local vanillaMenu = ISInventoryPaneContextMenu.doEvorecipeMenu
 local vanillaCategories = ISInventoryPaneContextMenu.getEvoItemCategories
 
 -- Vanilla calls this once per recipe with the list it just fetched: keep that list, so the mod needn't fetch it again.
+---@diagnostic disable-next-line: duplicate-set-field
 ISInventoryPaneContextMenu.getEvoItemCategories = function(items, evorecipe, ...)
     if recording and items and evorecipe and not recording.itemsByRecipe[evorecipe] then
         recording.itemsByRecipe[evorecipe] = items
@@ -388,6 +389,7 @@ local function addSkippedVersions(rec, player, baseItem)
     return added
 end
 
+---@diagnostic disable-next-line: duplicate-set-field
 ISInventoryPaneContextMenu.addItemInEvoRecipe = function(subMenuRecipe, baseItem, evoItem, extraInfo, evorecipe2, player, ...)
     local result = vanillaAdd(subMenuRecipe, baseItem, evoItem, extraInfo, evorecipe2, player, ...)
     if recording and subMenuRecipe and subMenuRecipe.options then
@@ -418,6 +420,7 @@ ISInventoryPaneContextMenu.addItemInEvoRecipe = function(subMenuRecipe, baseItem
     return result
 end
 
+---@diagnostic disable-next-line: duplicate-set-field
 ISInventoryPaneContextMenu.doEvorecipeMenu = function(...)
     local dedupe, spicesLast = EvolvedRecipeMenu.dedupeOn(), EvolvedRecipeMenu.spicesLastOn()
     local alphabetical, markPoison = EvolvedRecipeMenu.alphabeticalOn(), EvolvedRecipeMenu.markPoisonOn()

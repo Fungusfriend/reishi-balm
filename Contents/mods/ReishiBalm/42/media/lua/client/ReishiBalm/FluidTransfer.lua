@@ -66,6 +66,7 @@ end
 local vanilla = ISFluidTransferUI.validatePanel
 FluidTransfer.vanillaValidatePanel = vanilla
 
+---@diagnostic disable-next-line: duplicate-set-field
 function ISFluidTransferUI:validatePanel(forceUpdate)
     if not FluidTransfer.isOn() or real then
         return vanilla(self, forceUpdate)

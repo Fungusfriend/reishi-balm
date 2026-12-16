@@ -39,7 +39,7 @@ end
 -- The player: knows an item is poisonous only if it is and knowsPoison is set (IsoGameCharacter.isKnownPoison).
 local knowsPoison = true
 local thePlayer = { isKnownPoison = function(_, item) return knowsPoison and item.poison == true end,
-    getPerkLevel = function() return 0 end }
+    getPerkLevel = function(_, perk) return 0 end }
 local playerExists = true
 getSpecificPlayer = function(n) assert(n == 0); return playerExists and thePlayer or nil end
 function Item:getFullType() return "Base." .. self.type end
