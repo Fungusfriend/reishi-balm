@@ -338,8 +338,8 @@ text, so an emoji or added word would break links to the entry.
   characters (and zombies) can walk through that square. Sandbox option `ForgeBucket` ("Tweak: walk through the
   Advanced Forge's bucket"), default on, read at world load rather than per call; Lua flag
   `ReishiBalm.ForgeBucket.enabled`. Shared, so the server matches. `modversion=` 0.9.0 (MINOR).
-- **Reason:** The bucket looks like something that can be walked though, and it's jarring when it blocks your movement.
-  Collision comes from each sprite's tile flags, not from the forge's entity script, and nothing else
+- **Reason:** The bucket looks like something that can be walked through, and it's jarring when it blocks your 
+  movement. Collision comes from each sprite's tile flags, not from the forge's entity script, and nothing else
   uses those two sprites. Changing the flag from Lua needs no new tiles and nothing saved, and reaches forges already
   built. The flag is per sprite and squares read it when chunks load, so the option is applied at world load.
 - **Rejected:** A mod `.patch.tiles` file (for an existing sprite it only adds properties, so it can't remove
