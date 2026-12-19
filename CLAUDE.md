@@ -10,7 +10,8 @@
   also runs goes in `shared`.
 - Each fix and tweak has a boolean sandbox option, default on (`media\sandbox-options.txt`, English text in
   `Translate\EN\Sandbox.json`, names prefixed `Fix:` or `Tweak:`), read through `ReishiBalm.optionOn(<name>)` on every
-  call, never cached at load. `tests\test_options.lua` checks the three agree. No mod options (Options > Mods).
+  call, never cached at load (except forge bucket, below, which acts only at load). `tests\test_options.lua` checks
+  the three agree. No mod options (Options > Mods).
 - Each fix's cause and approach: `README.md` and the file's header. After a game update, diff the vanilla code each
   fix depends on (listed below); if vanilla fixed a bug, remove that fix, don't keep it.
 - Prefer wrapping or post-processing vanilla over copying it. When a fix can only be a corrected copy of vanilla code,
@@ -66,6 +67,17 @@
 - `tests/test_fluid_transfer.lua` loads the game's `ISFluidTransferUI.lua` and `ISFluidTransferAction.lua` from the
   install, with float rounding (ffi) to match Java's amounts.
 - Checked against builds 26486631 and 27379912 (42.23.0): `FluidUtil` unchanged, `ISFluidTransferUI.lua` unchanged.
+
+### Forge bucket (`shared\ForgeBucket.lua`)
+- A gameplay tweak. Depends on the Advanced Forge (`entity_forge_iii.txt`) using sprites `crafted_01_39` (face E) and
+  `crafted_01_55` (face S) for its bucket, `GroupName = Quench`, with `solidtrans` in `newtiledefinitions.tiles`, and
+  on `IsoWorld.init` firing `OnLoadedTileDefinitions` (with the sprite manager) after SandboxVars is filled and
+  before chunks load. Checked against build 27379912.
+- The one option read at load, not per call: the flag is per sprite, shared by every forge, so it's applied on each
+  world load. `IsoWorld.init` disposes the sprite manager and rebuilds the sprites, so each load starts from
+  vanilla's flags; as a safeguard, the option off restores only flags the file removed itself. `getSprite` adds an
+  empty sprite for an unknown name; the `GroupName` check leaves such a sprite alone.
+- Shared, so the server's zombie collision matches. Zombies pass the bucket too.
 
 ### Retired fixes
 - Reload speed (revolver / shotgun reload error with an ALICE belt, chest rig or shoulder holster and no ammo strap):

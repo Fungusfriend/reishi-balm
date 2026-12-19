@@ -25,6 +25,7 @@ Gameplay tweaks:
   group when seasonings are listed last.
 - [Poison warning](#poison-warning): in the same menu, an ingredient the character knows is poisonous says so in its
   tooltip.
+- [Forge bucket](#forge-bucket): the bucket at the end of the Advanced Forge can be walked through.
 
 ## Options
 
@@ -43,6 +44,7 @@ the game (or server) after changing one.
 | Tweak: mark known poison in the recipe menu | `PoisonWarning` | [Poison warning](#poison-warning) |
 | Fix: zombie death splat on hit in multiplayer | `DeathEffects` | [Death effects](#death-effects) |
 | Fix: fluid left over after transferring | `FluidTransfer` | [Fluid transfer](#fluid-transfer) |
+| Tweak: walk through the Advanced Forge's bucket | `ForgeBucket` | [Forge bucket](#forge-bucket) |
 
 Another mod can also turn them off in Lua, whatever the sandbox options say:
 
@@ -54,6 +56,7 @@ ReishiBalm.EvolvedRecipeMenu.alphabetical = false  -- alphabetical order only
 ReishiBalm.EvolvedRecipeMenu.markPoison = false    -- poison warning only
 ReishiBalm.DeathEffects.enabled = false
 ReishiBalm.FluidTransfer.enabled = false
+ReishiBalm.ForgeBucket.enabled = false             -- read when a world loads
 ```
 
 ## Aim toggle
@@ -250,6 +253,29 @@ the same way. A leftover under 0.5 ml is shown as "0 ml", as vanilla rounds the 
 It only changes the window, on the player's game: the pour itself is vanilla's timed action, which takes the amount
 from the window, and the game never moves more than the source has or the target can take.
 
+## Forge bucket
+
+A gameplay tweak, not a bug fix, in `ForgeBucket.lua`.
+
+The Advanced Forge takes up five squares, each blocking the way, including the bucket at the end of its long side.
+With this tweak, characters can walk through the bucket's square. The rest of the forge still blocks the way.
+
+The forge is built from tile sprites, and the game decides what blocks movement from each sprite's flags. The bucket
+is `crafted_01_39` on a forge facing east and `crafted_01_55` on one facing south; both have the `solidtrans` flag
+(checked against build 27379912). Nothing else in the game uses those two sprites. When a world loads
+(`OnLoadedTileDefinitions`), the tweak removes `solidtrans` from both, so every Advanced Forge changes, those already
+built too, and nothing is saved: without the mod, the bucket blocks the way again. A sprite that doesn't have the
+forge bucket's `GroupName` (`Quench`) is left alone, in case a game update reuses the name.
+
+The bucket's water properties (`IsWaterCollector`) don't do anything for the forge, which has no fluid container,
+and the tweak leaves them as they are.
+
+- Zombies can walk through the bucket too: the flag isn't per character.
+- The option is read when a world loads, not every time the game checks the square, since the flag belongs to the
+  sprite, which every forge shares. Changing it takes effect the next time the game (or server) loads the world.
+  Each load starts from the game's own flags, so another save loaded in the same session isn't affected.
+- It runs on the server too (`shared`), since the server moves zombies with the same flags.
+
 ## Retired fixes
 
 Fixes are removed once the game fixes their bug.
@@ -270,7 +296,8 @@ can have changes that aren't released yet.
 See [TESTING.md](TESTING.md). Offline tests: `.\tests\run-tests.ps1` (needs LuaJIT). They model vanilla's aim toggle
 and its hit and death code from the bytecode, and a reduced evolved-recipe menu, and check each fix
 against them. The fluid transfer tests load the game's own `ISFluidTransferUI.lua` and `ISFluidTransferAction.lua`
-from the install (found through pz-tools, or `-GameDir`); without it they use a model of the bug.
+from the install (found through pz-tools, or `-GameDir`); without it they use a model of the bug. The forge bucket
+tests check the sprite flags against a stub of the game's sprite manager.
 
 ## Contributing
 

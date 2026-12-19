@@ -329,3 +329,22 @@ text, so an emoji or added word would break links to the entry.
   the old name.
 - **Rejected:** Not recorded.
 - **By:** Fungusfriend (the rename); Claude (no alias, names left unchanged), not yet reviewed by Fungusfriend
+
+### Forge bucket tweak: walk through the Advanced Forge's bucket
+
+- **Date:** 2026-12-18
+- **Decision:** A gameplay tweak in this mod (`shared/ReishiBalm/ForgeBucket.lua`) removes the `solidtrans` flag
+  from the Advanced Forge's bucket sprites (`crafted_01_39`, `crafted_01_55`) on `OnLoadedTileDefinitions`, so
+  characters (and zombies) can walk through that square. Sandbox option `ForgeBucket` ("Tweak: walk through the
+  Advanced Forge's bucket"), default on, read at world load rather than per call; Lua flag
+  `ReishiBalm.ForgeBucket.enabled`. Shared, so the server matches. `modversion=` 0.9.0 (MINOR).
+- **Reason:** The bucket looks like something that can be walked though, and it's jarring when it blocks your movement.
+  Collision comes from each sprite's tile flags, not from the forge's entity script, and nothing else
+  uses those two sprites. Changing the flag from Lua needs no new tiles and nothing saved, and reaches forges already
+  built. The flag is per sprite and squares read it when chunks load, so the option is applied at world load.
+- **Rejected:** A mod `.patch.tiles` file (for an existing sprite it only adds properties, so it can't remove
+  `solidtrans`); new sprites or a replacement entity (new art, breaks or duplicates existing forges); a player-only
+  version (`solidtrans` isn't per character; would mean hooking movement code); a mod of its own (it fits in
+  reishi-balm).
+- **By:** Fungusfriend (the tweak, in reishi-balm); Claude (the approach and rejected options, accepted by
+  Fungusfriend; option read at load)
