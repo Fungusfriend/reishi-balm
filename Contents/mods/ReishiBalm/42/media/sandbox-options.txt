@@ -55,3 +55,11 @@ option ReishiBalm.FluidTransfer
     page = ReishiBalm,
     translation = ReishiBalm_FluidTransfer,
 }
+
+option ReishiBalm.ForgeBucket
+{
+    type = boolean,
+    default = true,
+    page = ReishiBalm,
+    translation = ReishiBalm_ForgeBucket,
+}

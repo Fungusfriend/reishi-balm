@@ -10,6 +10,7 @@
         "instanceof",
         "isClient",
         "isDebugEnabled",
+        "IsoFlagType",
         "ISFluidTransferUI",
         "ISInventoryPaneContextMenu",
         "isKeyDown",

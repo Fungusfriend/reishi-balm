@@ -8,7 +8,8 @@
 
 Runs every `tests\test_*.lua`. They model vanilla (the aim toggle and the hit and death code from the build 42
 bytecode, a reduced evolved-recipe menu) and check each fix against it; the fluid transfer tests load the game's own
-`ISFluidTransferUI.lua` and `ISFluidTransferAction.lua` from the install. They don't prove the game calls work:
+`ISFluidTransferUI.lua` and `ISFluidTransferAction.lua` from the install; the forge bucket tests check the sprite
+flags against a stub sprite manager. They don't prove the game calls work:
 that's what the in-game cases are for.
 
 ## Setup
@@ -116,6 +117,23 @@ that's what the in-game cases are for.
 | F7 | **World container.** Mod on. F2 with a rain collector barrel (or another world fluid container) as the target, and again as the source with a bottle as the target. | |
 | F8 | **Multiplayer.** On a server with the mod in its mod list: F2 and F3; relog, and the held bottle is still empty. | |
 
+## Forge bucket
+
+- Build two Advanced Forges, one facing east and one facing south (rotate while placing). The debug menu's build
+  cheat, or the recipe's materials spawned from the debug item list, saves time. Leave room to walk all around each.
+- Turn god mode off for the zombie case (G4); it doesn't matter for the others.
+
+| # | Case | Last run |
+|---|---|---|
+| G1 | **Repro without the tweak.** Option off. Walk into the bucket square of each forge: blocked, like the rest of the forge. | |
+| G2 | **Walk through.** Option on. Walk through the bucket square of each forge, both ways and diagonally past the anvil: the character passes; every other forge square still blocks. With `-debug`, `console.txt` has `ForgeBucket: walkable: changed 2 sprite(s)` once per world load. | |
+| G3 | **Click to walk.** Click a spot on the far side of the bucket, so the shortest way is through it: the character walks through the bucket square instead of around the forge. | |
+| G4 | **Zombies.** Stand behind the bucket with a zombie on the other side: it walks through the bucket square, as characters do. | |
+| G5 | **Existing forge.** A save with a forge built without the mod: add the mod, load: G2 works on that forge. Remove the mod, load: blocked again (G1). | |
+| G6 | **Looks.** Walk through slowly from each side: note in Results how the character draws against the bucket (in front, behind, clipping). | |
+| G7 | **Forge works.** Use the forge for a recipe (light it, smith something): the same as with the option off. Pick up / disassemble it: no errors, and the bucket comes back as in vanilla. | |
+| G8 | **Multiplayer.** On a server with the mod in its mod list: G2 and G4. | |
+
 ## Sandbox options
 
 - Each case changes one option and restarts: "Apply Changes" in the debug menu doesn't reliably apply sandbox changes
@@ -124,16 +142,17 @@ that's what the in-game cases are for.
 
 | # | Case | Last run |
 |---|---|---|
-| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with seven options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: zombie death splat on hit in multiplayer", "Fix: fluid left over after transferring". Each shows its tooltip on hover. | |
+| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with eight options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: zombie death splat on hit in multiplayer", "Fix: fluid left over after transferring", "Tweak: walk through the Advanced Forge's bucket". Each shows its tooltip on hover. | |
 | O2 | **Aim toggle off.** Untick the aim toggle option: right-click held for 1 s and released leaves the character aiming (vanilla, as in A1). | |
 | O3 | **Seasoning fix off.** Untick "list each seasoning once": one "Salt (Spice)" entry per shaker, next to each other, and all seasoning entries still come after the vegetables. | |
 | O4 | **Seasonings last off.** Untick that tweak only: one entry per seasoning, in one alphabetical list with the vegetables. | |
 | O8 | **Alphabetical off.** Untick that tweak only: vegetables first, then seasonings, each group in the same order as with the mod off. Then untick seasonings last too: the same order as with the mod off, but each seasoning listed once. | |
 | O9 | **Poison warning off.** Untick "mark known poison" only: S18's mushrooms show one entry with no mark, as in vanilla. | |
-| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, F2), and the save's sandbox settings show the page with all seven ticked. | |
+| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, F2, G2), and the save's sandbox settings show the page with all eight ticked. | |
 | O7 | **Multiplayer.** `SeasoningsLast = false` in the server's `servertest_SandboxVars.lua`: a client sees each seasoning once, mixed with the vegetables. Set it back to `true`: seasonings last again. | |
 | O10 | **Death effects off.** `DeathEffects = false` in the server's `servertest_SandboxVars.lua`: kills on a client play on landing, as in D1. Set it back to `true`: on contact again (D2). | |
 | O11 | **Fluid transfer fix off.** Untick "fluid left over after transferring": F1's 330 ml and 3 ml leftover come back with the mod on. | |
+| O12 | **Forge bucket off, then on, one session.** Load a save with the option on (G2), quit to the main menu, load another save with it off without restarting the game: the bucket blocks (G1). Back to the first save: walkable again. | |
 
 ## All
 
