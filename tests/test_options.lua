@@ -47,7 +47,7 @@ for name, body in optionText:gmatch("option%s+ReishiBalm%.(%w+)%s*(%b{})") do
     check(name .. ": page", body:find("page%s*=%s*ReishiBalm%s*,") ~= nil)
     check(name .. ": translation key", body:find("translation%s*=%s*ReishiBalm_" .. name .. "%s*,") ~= nil)
 end
-check("eight options", #options == 8)
+check("nine options", #options == 9)
 
 local json = read(root .. "/shared/Translate/EN/Sandbox.json")
 check("page name", json:find('"Sandbox_ReishiBalm"%s*:') ~= nil)
@@ -60,7 +60,7 @@ end
 local used = {}
 for _, file in ipairs({ "client/ReishiBalm/AimToggle.lua", "client/ReishiBalm/EvolvedRecipeMenu.lua",
         "client/ReishiBalm/DeathEffects.lua", "client/ReishiBalm/FluidTransfer.lua",
-        "shared/ReishiBalm/ForgeBucket.lua" }) do
+        "shared/ReishiBalm/ForgeBucket.lua", "shared/ReishiBalm/PartlyEaten.lua" }) do
     for name in read(root .. "/" .. file):gmatch('optionOn%("(%w+)"%)') do
         used[name] = true
         check(file .. " reads a defined option: " .. name, options[name] == true)

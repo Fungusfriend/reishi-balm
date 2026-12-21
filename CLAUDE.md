@@ -79,6 +79,24 @@
   empty sprite for an unknown name; the `GroupName` check leaves such a sprite alone.
 - Shared, so the server's zombie collision matches. Zombies pass the bucket too.
 
+### Partly eaten (`shared\PartlyEaten.lua`)
+- Depends on `ISEatFoodAction:new` setting `maxTime` from `ISEatFoodAction.getDuration` (base hunger × `percentage`),
+  on `serverStop` calling `self:eat(item, progress)`, which passes `self.percentage * progress` (over 0.95 counts as 1)
+  to `IsoGameCharacter.Eat`, and on `Eat` turning that share of the whole item (`getBaseHunger`) into a share of
+  what's left (`getHungChange`), clamped to 0..1, when both are non-zero, and eating it all if under 0.01 hunger would
+  be left. Checked against build 27379912 (`Eat(InventoryItem, float, boolean)`).
+- The `new` wrapper lowers `percentage` (nil counts as vanilla's 1) to `hungChange / baseHunger` when it's more,
+  before vanilla's `new`. Its parameters must stay `character, item, percentage`: `NetTimedAction.set` reads the
+  parameter names of the class's `new` (`Prototype.locvars`) and sends the action's fields of those names.
+  `tests/test_partly_eaten.lua` checks them.
+- `serverStop` lowers it again while vanilla runs (an eat queued while more was left), and puts it back even if
+  vanilla errors (`pcall`, then rethrows). The queued eat keeps the time worked out when it was made.
+- Shared: the server rebuilds the action with `new` and runs `serverStop` in multiplayer; `stop()` calls it in single
+  player. Java's `RecipeCodeOnCreate.openAndEat` calls `ISEatFoodAction.new` from the table too. Snack, Dine, Gorge's
+  `SnackDineGorgeTasteAction:new` calls `ISEatFoodAction.new` (taken at its load) and sets its own `maxTime`.
+- `Eat` reduces a custom-weight item's weight by the share of the whole item, applied to the current weight (vanilla,
+  as for any partial eat); the fix doesn't change that.
+
 ### Retired fixes
 - Reload speed (revolver / shotgun reload error with an ALICE belt, chest rig or shoulder holster and no ammo strap):
   fixed in vanilla 42.23.0, removed in 0.6.0 with its sandbox option `ReloadSpeed`.

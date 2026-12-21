@@ -9,7 +9,8 @@
 Runs every `tests\test_*.lua`. They model vanilla (the aim toggle and the hit and death code from the build 42
 bytecode, a reduced evolved-recipe menu) and check each fix against it; the fluid transfer tests load the game's own
 `ISFluidTransferUI.lua` and `ISFluidTransferAction.lua` from the install; the forge bucket tests check the sprite
-flags against a stub sprite manager. They don't prove the game calls work:
+flags against a stub sprite manager; the partly eaten tests load the game's own `ISEatFoodAction.lua` with a model of
+`IsoGameCharacter.Eat`. They don't prove the game calls work:
 that's what the in-game cases are for.
 
 ## Setup
@@ -134,6 +135,33 @@ that's what the in-game cases are for.
 | G7 | **Forge works.** Use the forge for a recipe (light it, smith something): the same as with the option off. Pick up / disassemble it: no errors, and the bucket comes back as in vanilla. | |
 | G8 | **Multiplayer.** On a server with the mod in its mod list: G2 and G4. | |
 
+## Partly eaten
+
+- Jar of Potatoes (Open) (`Base.CannedPotato_Open`, 48 hunger), spawned with the debug item list, a few of them. The
+  character must be able to eat (not "Stuffed"). No spoon or fork anywhere in the inventory: a utensil shortens eats
+  of 30 hunger or more, which hides the time difference.
+- "Half a jar": Eat > 1/2 on a fresh jar, and let it finish. 24 hunger is left.
+- Hunger left in a jar, from the debug Lua console:
+  `getPlayer():getInventory():getFirstTypeRecurse("Base.CannedPotato_Open"):getHungChange()` (-0.24 = 24 hunger), or
+  the jar's tooltip. A jar that's finished turns into an Empty Jar.
+- Times: a full jar takes two eating loops, half a jar one (24 hunger is under vanilla's 30-hunger step). Time each
+  eat from the click to the end of the bar, or compare the bars side by side; "half as long" means clearly shorter.
+- "Cancel at half": press Esc when the progress bar is about halfway. Expect about half of what was left to be eaten;
+  anything between a quarter and three quarters of it passes, as long as the jar isn't finished.
+
+| # | Case | Last run |
+|---|---|---|
+| P1 | **Repro without the fix.** Option off (O13). Eat > All on a full jar, and on half a jar: both take as long. Half a jar, Eat > All, cancel at half: the jar is gone, an Empty Jar in its place. | |
+| P2 | **Time.** Option on. Eat > All on half a jar takes about half as long as on a full jar. With `-debug`, `console.txt` has `PartlyEaten: eat of Base.CannedPotato_Open: percentage 1.000 lowered to 0.500, what's left`. | |
+| P3 | **Cancel.** Option on. Half a jar, Eat > All, cancel at half: the jar stays, with about 12 hunger left (6 to 18). | |
+| P4 | **Full jar unchanged.** Option on. Eat > All on a full jar takes as long as with the option off; cancel it at three quarters: about 12 hunger left. No `PartlyEaten` log line. | |
+| P5 | **Finishing.** Option on. Half a jar, Eat > All, let it finish: the jar is finished (Empty Jar). Cancel another one just before the bar fills (over 95%): finished too, as in vanilla. | |
+| P6 | **1/4 unchanged.** Option on. Half a jar, Eat > 1/4: as long as with the option off; cancel at half: about 6 hunger eaten (18 left). No log line. | |
+| P7 | **Queued.** Option on. A full jar: Eat > 1/2, and while it runs, Eat > All on the same jar, so it's queued. Cancel the All at half: about half of the 24 left is eaten, and the jar stays. `console.txt` has `PartlyEaten: canceled eat of Base.CannedPotato_Open: percentage 1.000 lowered to 0.500`. The All takes a full jar's time (a known limit). | |
+| P8 | **Open and eat.** Option on. An unopened Jar of Potatoes: Open and Eat > 1/2 opens it and eats half, as with the option off. No log line. | |
+| P9 | **Multiplayer.** Dedicated server with the mod in its mod list. P2, P3 and P4 on a client; then relog: the jar from P3 still has its 12 or so hunger. The server's `console.txt` has the `PartlyEaten` lines (server started with `-Ddebug`). | |
+| P10 | **Snack, Dine, Gorge.** Both mods in the mod list, Snack, Dine, Gorge after Reishi Balm or before it. Half a jar, its Gorge option: takes about half as long as Gorge on a full jar; cancel at half: the jar stays, about half of what was left eaten. Taste still takes its long time and a token bite. In multiplayer too. | |
+
 ## Sandbox options
 
 - Each case changes one option and restarts: "Apply Changes" in the debug menu doesn't reliably apply sandbox changes
@@ -142,17 +170,18 @@ that's what the in-game cases are for.
 
 | # | Case | Last run |
 |---|---|---|
-| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with eight options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: zombie death splat on hit in multiplayer", "Fix: fluid left over after transferring", "Tweak: walk through the Advanced Forge's bucket". Each shows its tooltip on hover. | |
+| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with nine options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: zombie death splat on hit in multiplayer", "Fix: fluid left over after transferring", "Tweak: walk through the Advanced Forge's bucket", "Fix: eating all of a partly eaten item". Each shows its tooltip on hover. | |
 | O2 | **Aim toggle off.** Untick the aim toggle option: right-click held for 1 s and released leaves the character aiming (vanilla, as in A1). | |
 | O3 | **Seasoning fix off.** Untick "list each seasoning once": one "Salt (Spice)" entry per shaker, next to each other, and all seasoning entries still come after the vegetables. | |
 | O4 | **Seasonings last off.** Untick that tweak only: one entry per seasoning, in one alphabetical list with the vegetables. | |
 | O8 | **Alphabetical off.** Untick that tweak only: vegetables first, then seasonings, each group in the same order as with the mod off. Then untick seasonings last too: the same order as with the mod off, but each seasoning listed once. | |
 | O9 | **Poison warning off.** Untick "mark known poison" only: S18's mushrooms show one entry with no mark, as in vanilla. | |
-| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, F2, G2), and the save's sandbox settings show the page with all eight ticked. | |
+| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, F2, G2, P2), and the save's sandbox settings show the page with all nine ticked. | |
 | O7 | **Multiplayer.** `SeasoningsLast = false` in the server's `servertest_SandboxVars.lua`: a client sees each seasoning once, mixed with the vegetables. Set it back to `true`: seasonings last again. | |
 | O10 | **Death effects off.** `DeathEffects = false` in the server's `servertest_SandboxVars.lua`: kills on a client play on landing, as in D1. Set it back to `true`: on contact again (D2). | |
 | O11 | **Fluid transfer fix off.** Untick "fluid left over after transferring": F1's 330 ml and 3 ml leftover come back with the mod on. | |
 | O12 | **Forge bucket off, then on, one session.** Load a save with the option on (G2), quit to the main menu, load another save with it off without restarting the game: the bucket blocks (G1). Back to the first save: walkable again. | |
+| O13 | **Partly eaten fix off.** Untick "eating all of a partly eaten item": P2's eat takes a full jar's time, and P3's eats the whole jar, as in P1. | |
 
 ## All
 

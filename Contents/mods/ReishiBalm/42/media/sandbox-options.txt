@@ -63,3 +63,11 @@ option ReishiBalm.ForgeBucket
     page = ReishiBalm,
     translation = ReishiBalm_ForgeBucket,
 }
+
+option ReishiBalm.PartlyEaten
+{
+    type = boolean,
+    default = true,
+    page = ReishiBalm,
+    translation = ReishiBalm_PartlyEaten,
+}

@@ -348,3 +348,48 @@ text, so an emoji or added word would break links to the entry.
   reishi-balm).
 - **By:** Fungusfriend (the tweak, in reishi-balm); Claude (the approach and rejected options, accepted by
   Fungusfriend; option read at load)
+
+### ~~Eat cancel fix: a canceled eat takes no more than what's left~~
+
+- **Status:** ❌ Superseded 2026-12-20 by
+  [Partly eaten fix: an eat takes no more than what's left](#partly-eaten-fix-an-eat-takes-no-more-than-whats-left).
+- **Date:** 2026-12-20
+- **Decision:** A bug fix (`shared/ReishiBalm/EatCancel.lua`) wraps `ISEatFoodAction:serverStop`: while vanilla's
+  code runs, the action's `percentage` (a share of the whole item) is lowered to what's left of the item
+  (`getHungChange() / getBaseHunger()`) when it asks for more, and put back afterwards, even if vanilla errors. So
+  canceling Eat > All halfway through half a can eats a quarter of the can, not all of it. Completed eats and eating
+  times stay vanilla's. Shared, since the server runs `serverStop` in multiplayer. Sandbox option `EatCancel` ("Fix:
+  canceled eating finishes a partly eaten item"), default on; Lua flag `ReishiBalm.EatCancel.enabled`.
+  `modversion=` 0.10.0 (MINOR).
+- **Reason:** Found testing Snack, Dine, Gorge (case 9, cancel mid-bite): its Gorge option, like vanilla's All,
+  passes 1 to finish an item, and on cancel vanilla counts the share against the whole item, which can be all of
+  what's left. Fixing it in vanilla's action covers All, Gorge and any other caller that asks for more than is left,
+  and subclasses of `ISEatFoodAction` that don't replace `serverStop`. Scaling only the canceled amount changes only
+  the buggy behavior, as Reishi Balm's bug fixes do.
+- **Rejected:** Fixing it in Snack, Dine, Gorge (it's vanilla's bug; that mod records it as known vanilla behavior);
+  lowering `percentage` when the action is created (also shortens Eat > All on a partly eaten item, which vanilla
+  times as a whole one: a gameplay change, so a tweak, not this fix); wrapping `ISEatFoodAction:eat` (a subclass that
+  replaces `eat` but not `serverStop` would miss the fix).
+- **By:** Fungusfriend (fix it in Reishi Balm, not in Snack, Dine, Gorge); Claude (the approach and rejected options),
+  not yet reviewed by Fungusfriend
+
+### Partly eaten fix: an eat takes no more than what's left
+
+- **Date:** 2026-12-20
+- **Decision:** The fix lowers the amount an eat asks for, not only the amount a canceled eat takes.
+  `shared/ReishiBalm/PartlyEaten.lua` (was `EatCancel.lua`) wraps `ISEatFoodAction:new`: when `percentage` (a share of
+  the whole item) is more than what's left (`getHungChange() / getBaseHunger()`), the action is made with what's left,
+  before vanilla works out its time. So Eat > All on half a can takes as long as eating half a can, and canceled
+  halfway eats a quarter of the can. The wrapper keeps vanilla's parameter names, which multiplayer uses to send the
+  action to the server. The `serverStop` wrapper stays, as a safety net for an eat queued while more was left; such
+  an eat keeps the time worked out when it was queued. Sandbox option renamed `PartlyEaten` ("Fix: eating all of a
+  partly eaten item"), Lua flag `ReishiBalm.PartlyEaten.enabled`. Still `modversion=` 0.10.0: it replaces the
+  unmerged eat cancel fix in the same pull request.
+- **Reason:** A more complete fix, with more predictable behavior: the time and the amount both follow what's left.
+  It also plays better with Snack, Dine, Gorge, which adjusts eating times to be more believable: its Gorge option
+  passes 1 to finish an item, so it took a whole item's time on a partly eaten one.
+- **Rejected:** Scaling only the canceled amount (the superseded entry), which left the eating time counting the
+  whole item; working the time out again when a queued eat starts (subclasses such as Snack, Dine, Gorge's Taste set
+  their own time in `new`, which that would overwrite).
+- **By:** Fungusfriend (scale the selected amount); Claude (the wrappers, the queued-eat safety net, the rename and
+  the rejected option for queued eats), not yet reviewed by Fungusfriend

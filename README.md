@@ -16,6 +16,8 @@ Bug fixes:
   when the hit lands, as in single player, not once its body lands.
 - [Fluid transfer](#fluid-transfer): pouring all of a container's fluid into another empties it, and a few milliliters
   left in a container can be poured out.
+- [Partly eaten](#partly-eaten): **Eat > All** on a partly eaten item takes as long as eating what's left, and
+  stopping it partway eats part of what's left, not all of it.
 
 Gameplay tweaks:
 
@@ -45,6 +47,7 @@ the game (or server) after changing one.
 | Fix: zombie death splat on hit in multiplayer | `DeathEffects` | [Death effects](#death-effects) |
 | Fix: fluid left over after transferring | `FluidTransfer` | [Fluid transfer](#fluid-transfer) |
 | Tweak: walk through the Advanced Forge's bucket | `ForgeBucket` | [Forge bucket](#forge-bucket) |
+| Fix: eating all of a partly eaten item | `PartlyEaten` | [Partly eaten](#partly-eaten) |
 
 Another mod can also turn them off in Lua, whatever the sandbox options say:
 
@@ -57,6 +60,7 @@ ReishiBalm.EvolvedRecipeMenu.markPoison = false    -- poison warning only
 ReishiBalm.DeathEffects.enabled = false
 ReishiBalm.FluidTransfer.enabled = false
 ReishiBalm.ForgeBucket.enabled = false             -- read when a world loads
+ReishiBalm.PartlyEaten.enabled = false
 ```
 
 ## Aim toggle
@@ -276,6 +280,44 @@ and the tweak leaves them as they are.
   Each load starts from the game's own flags, so another save loaded in the same session isn't affected.
 - It runs on the server too (`shared`), since the server moves zombies with the same flags.
 
+## Partly eaten
+
+### The bug
+
+How much an eat takes (`ISEatFoodAction`'s `percentage`) is a share of the whole item, not of what's left: **Eat >
+All** asks for 1, the whole item, however much is left. Two things then count the whole item instead of what's left
+(checked against build 27379912):
+
+- **Time:** `ISEatFoodAction:getDuration` works the eating time out from the item's base hunger times `percentage`, so
+  All on half a can takes as long as on a full one.
+- **Canceling:** when an eat is canceled (Esc, or anything else that stops it), `ISEatFoodAction:serverStop` eats
+  `percentage` times how far the eat got (over 95% counts as done). `IsoGameCharacter.Eat` then turns that share of
+  the whole item into a share of what's left, and eats everything if less than 1 hunger point would be left. On a
+  full can (50 hunger), All canceled at 75% leaves 12.5 hunger, as expected. On a can with 25 hunger left, All
+  canceled at 50% asks for half the whole can, 25 hunger: everything that's left.
+
+Completing the eat works: `Eat` never eats more than what's left. Any eat that asks for more than is left does the
+same, not only vanilla's All: a mod's eat option that passes 1 to finish an item, such as Snack, Dine, Gorge's Gorge.
+Vanilla's 1/2 and 1/4 only show when at least that much is left, so they aren't affected.
+
+### The fix
+
+`PartlyEaten.lua` wraps `ISEatFoodAction:new`. When an eat asks for more than is left of the item (its hunger left
+over its base hunger), the action is made with what's left instead, before vanilla works out its time. So All on half
+a can takes as long as eating half a can, and canceled at 50% it eats half of what's left, a quarter of the can.
+Completing it still eats all that's left. The rest is vanilla's: how long a given amount takes, the 95% rule,
+cigarettes and items of 1 hunger or less eating nothing on cancel, and what `Eat` does with the share. An item with no
+base hunger, or no hunger left, is left alone, as `Eat` doesn't convert those.
+
+An eat queued behind another eat of the same item is made while more is left. So the fix also wraps
+`ISEatFoodAction:serverStop`: while vanilla's code runs, the share is lowered to what's left at that point, and put
+back afterwards. Such an eat still takes the time worked out when it was queued.
+
+It runs on the server in multiplayer, which makes the action again with `new` and runs `serverStop` (`shared`), and in
+single player, where `stop()` calls `serverStop`. The wrapper of `new` keeps vanilla's parameter names: in
+multiplayer the game sends the action's fields named after them to the server. Actions derived from
+`ISEatFoodAction` (other mods' eat actions) get the fix as long as they call or inherit its `new` and `serverStop`.
+
 ## Retired fixes
 
 Fixes are removed once the game fixes their bug.
@@ -297,7 +339,9 @@ See [TESTING.md](TESTING.md). Offline tests: `.\tests\run-tests.ps1` (needs LuaJ
 and its hit and death code from the bytecode, and a reduced evolved-recipe menu, and check each fix
 against them. The fluid transfer tests load the game's own `ISFluidTransferUI.lua` and `ISFluidTransferAction.lua`
 from the install (found through pz-tools, or `-GameDir`); without it they use a model of the bug. The forge bucket
-tests check the sprite flags against a stub of the game's sprite manager.
+tests check the sprite flags against a stub of the game's sprite manager. The partly eaten tests load the game's own
+`ISEatFoodAction.lua` (without it, a model of it) with a model of `IsoGameCharacter.Eat` from the
+bytecode.
 
 ## Contributing
 
