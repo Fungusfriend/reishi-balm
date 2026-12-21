@@ -71,3 +71,11 @@ option ReishiBalm.PartlyEaten
     page = ReishiBalm,
     translation = ReishiBalm_PartlyEaten,
 }
+
+option ReishiBalm.ModOptionTooltips
+{
+    type = boolean,
+    default = true,
+    page = ReishiBalm,
+    translation = ReishiBalm_ModOptionTooltips,
+}
