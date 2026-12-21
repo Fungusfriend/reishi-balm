@@ -348,3 +348,25 @@ text, so an emoji or added word would break links to the entry.
   reishi-balm).
 - **By:** Fungusfriend (the tweak, in reishi-balm); Claude (the approach and rejected options, accepted by
   Fungusfriend; option read at load)
+
+### Eat cancel fix: a canceled eat takes no more than what's left
+
+- **Date:** 2026-12-20
+- **Decision:** A bug fix (`shared/ReishiBalm/EatCancel.lua`) wraps `ISEatFoodAction:serverStop`: while vanilla's
+  code runs, the action's `percentage` (a share of the whole item) is lowered to what's left of the item
+  (`getHungChange() / getBaseHunger()`) when it asks for more, and put back afterwards, even if vanilla errors. So
+  canceling Eat > All halfway through half a can eats a quarter of the can, not all of it. Completed eats and eating
+  times stay vanilla's. Shared, since the server runs `serverStop` in multiplayer. Sandbox option `EatCancel` ("Fix:
+  canceled eating finishes a partly eaten item"), default on; Lua flag `ReishiBalm.EatCancel.enabled`.
+  `modversion=` 0.10.0 (MINOR).
+- **Reason:** Found testing Snack, Dine, Gorge (case 9, cancel mid-bite): its Gorge option, like vanilla's All,
+  passes 1 to finish an item, and on cancel vanilla counts the share against the whole item, which can be all of
+  what's left. Fixing it in vanilla's action covers All, Gorge and any other caller that asks for more than is left,
+  and subclasses of `ISEatFoodAction` that don't replace `serverStop`. Scaling only the canceled amount changes only
+  the buggy behavior, as Reishi Balm's bug fixes do.
+- **Rejected:** Fixing it in Snack, Dine, Gorge (it's vanilla's bug; that mod records it as known vanilla behavior);
+  lowering `percentage` when the action is created (also shortens Eat > All on a partly eaten item, which vanilla
+  times as a whole one: a gameplay change, so a tweak, not this fix); wrapping `ISEatFoodAction:eat` (a subclass that
+  replaces `eat` but not `serverStop` would miss the fix).
+- **By:** Fungusfriend (fix it in Reishi Balm, not in Snack, Dine, Gorge); Claude (the approach and rejected options),
+  not yet reviewed by Fungusfriend

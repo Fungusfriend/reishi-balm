@@ -79,6 +79,18 @@
   empty sprite for an unknown name; the `GroupName` check leaves such a sprite alone.
 - Shared, so the server's zombie collision matches. Zombies pass the bucket too.
 
+### Eat cancel (`shared\EatCancel.lua`)
+- Depends on `ISEatFoodAction:serverStop` calling `self:eat(item, progress)`, which passes `self.percentage * progress`
+  (over 0.95 counts as 1) to `IsoGameCharacter.Eat`, and on `Eat` turning that share of the whole item
+  (`getBaseHunger`) into a share of what's left (`getHungChange`), clamped to 0..1, when both are non-zero, and eating
+  it all if under 0.01 hunger would be left. Checked against build 27379912 (`Eat(InventoryItem, float, boolean)`).
+- While vanilla's `serverStop` runs, `self.percentage` is lowered to `hungChange / baseHunger` when it's more, and put
+  back even if vanilla errors (`pcall`, then rethrows). Only cancels change: `complete` and the duration are vanilla's.
+- Shared: `serverStop` runs on the server in multiplayer, from `stop()` in single player. Subclasses (e.g. Snack, Dine,
+  Gorge's `SnackDineGorgeTasteAction`) look `serverStop` up in `ISEatFoodAction`, so they get it.
+- `Eat` reduces a custom-weight item's weight by the share of the whole item, applied to the current weight (vanilla,
+  as for any partial eat); the fix doesn't change that.
+
 ### Retired fixes
 - Reload speed (revolver / shotgun reload error with an ALICE belt, chest rig or shoulder holster and no ammo strap):
   fixed in vanilla 42.23.0, removed in 0.6.0 with its sandbox option `ReloadSpeed`.

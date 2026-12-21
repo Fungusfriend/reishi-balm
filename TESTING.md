@@ -9,7 +9,8 @@
 Runs every `tests\test_*.lua`. They model vanilla (the aim toggle and the hit and death code from the build 42
 bytecode, a reduced evolved-recipe menu) and check each fix against it; the fluid transfer tests load the game's own
 `ISFluidTransferUI.lua` and `ISFluidTransferAction.lua` from the install; the forge bucket tests check the sprite
-flags against a stub sprite manager. They don't prove the game calls work:
+flags against a stub sprite manager; the eat cancel tests load the game's own `ISEatFoodAction.lua` with a model of
+`IsoGameCharacter.Eat`. They don't prove the game calls work:
 that's what the in-game cases are for.
 
 ## Setup
@@ -134,6 +135,27 @@ that's what the in-game cases are for.
 | G7 | **Forge works.** Use the forge for a recipe (light it, smith something): the same as with the option off. Pick up / disassemble it: no errors, and the bucket comes back as in vanilla. | |
 | G8 | **Multiplayer.** On a server with the mod in its mod list: G2 and G4. | |
 
+## Eat cancel
+
+- Open Canned Chili (`Base.CannedChiliOpen`, 16 hunger), spawned with the debug item list, a few of them. The
+  character must be able to eat (not "Stuffed").
+- "Half a can": Eat > 1/2 on a fresh can, and let it finish. 8 hunger is left.
+- Hunger left in a can, from the debug Lua console:
+  `getPlayer():getInventory():getFirstTypeRecurse("Base.CannedChiliOpen"):getHungChange()` (-0.08 = 8 hunger), or the
+  can's tooltip. A can that's finished turns into an empty tin can.
+- "Cancel at half": press Esc when the progress bar is about halfway. Expect about half of what was left to be eaten;
+  anything between a quarter and three quarters of it passes, as long as the can isn't finished.
+
+| # | Case | Last run |
+|---|---|---|
+| E1 | **Repro without the fix.** Option off (O13). Half a can, Eat > All, cancel at half: the can is gone, an empty tin can in its place. | |
+| E2 | **Partly eaten.** Option on. Half a can, Eat > All, cancel at half: the can stays, with about 4 hunger left (2 to 6). With `-debug`, `console.txt` has `EatCancel: canceled: percentage 1.000 lowered to 0.500`. | |
+| E3 | **Full can unchanged.** Option on. A fresh can, Eat > All, cancel at three quarters: about 4 hunger left, as with the option off. No `EatCancel` log line. | |
+| E4 | **Finishing unchanged.** Option on. Half a can, Eat > All, let it finish: the can is finished (empty tin can). Cancel another one just before the bar fills (over 95%): finished too, as in vanilla. | |
+| E5 | **1/4 unchanged.** Option on. Half a can, Eat > 1/4, cancel at half: about 2 hunger eaten (6 left), as with the option off. No log line. | |
+| E6 | **Multiplayer.** Dedicated server with the mod in its mod list. E2 and E3 on a client; then relog: the can from E2 still has its 4 or so hunger, and the server's `console.txt` has the `EatCancel` line (server started with `-Ddebug`). | |
+| E7 | **Snack, Dine, Gorge.** Both mods in the mod list, Snack, Dine, Gorge after Reishi Balm or before it. Half a can, its Gorge option, cancel at half: the can stays, about half of what was left eaten (E2). In multiplayer too. | |
+
 ## Sandbox options
 
 - Each case changes one option and restarts: "Apply Changes" in the debug menu doesn't reliably apply sandbox changes
@@ -142,17 +164,18 @@ that's what the in-game cases are for.
 
 | # | Case | Last run |
 |---|---|---|
-| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with eight options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: zombie death splat on hit in multiplayer", "Fix: fluid left over after transferring", "Tweak: walk through the Advanced Forge's bucket". Each shows its tooltip on hover. | |
+| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with nine options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: zombie death splat on hit in multiplayer", "Fix: fluid left over after transferring", "Tweak: walk through the Advanced Forge's bucket", "Fix: canceled eating finishes a partly eaten item". Each shows its tooltip on hover. | |
 | O2 | **Aim toggle off.** Untick the aim toggle option: right-click held for 1 s and released leaves the character aiming (vanilla, as in A1). | |
 | O3 | **Seasoning fix off.** Untick "list each seasoning once": one "Salt (Spice)" entry per shaker, next to each other, and all seasoning entries still come after the vegetables. | |
 | O4 | **Seasonings last off.** Untick that tweak only: one entry per seasoning, in one alphabetical list with the vegetables. | |
 | O8 | **Alphabetical off.** Untick that tweak only: vegetables first, then seasonings, each group in the same order as with the mod off. Then untick seasonings last too: the same order as with the mod off, but each seasoning listed once. | |
 | O9 | **Poison warning off.** Untick "mark known poison" only: S18's mushrooms show one entry with no mark, as in vanilla. | |
-| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, F2, G2), and the save's sandbox settings show the page with all eight ticked. | |
+| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, F2, G2, E2), and the save's sandbox settings show the page with all nine ticked. | |
 | O7 | **Multiplayer.** `SeasoningsLast = false` in the server's `servertest_SandboxVars.lua`: a client sees each seasoning once, mixed with the vegetables. Set it back to `true`: seasonings last again. | |
 | O10 | **Death effects off.** `DeathEffects = false` in the server's `servertest_SandboxVars.lua`: kills on a client play on landing, as in D1. Set it back to `true`: on contact again (D2). | |
 | O11 | **Fluid transfer fix off.** Untick "fluid left over after transferring": F1's 330 ml and 3 ml leftover come back with the mod on. | |
 | O12 | **Forge bucket off, then on, one session.** Load a save with the option on (G2), quit to the main menu, load another save with it off without restarting the game: the bucket blocks (G1). Back to the first save: walkable again. | |
+| O13 | **Eat cancel off.** Untick "canceled eating finishes a partly eaten item": E2's case eats the whole can, as in E1. | |
 
 ## All
 

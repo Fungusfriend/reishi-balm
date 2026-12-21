@@ -16,6 +16,8 @@ Bug fixes:
   when the hit lands, as in single player, not once its body lands.
 - [Fluid transfer](#fluid-transfer): pouring all of a container's fluid into another empties it, and a few milliliters
   left in a container can be poured out.
+- [Eat cancel](#eat-cancel): stopping **Eat > All** partway through a partly eaten item eats part of what's left, not
+  all of it.
 
 Gameplay tweaks:
 
@@ -45,6 +47,7 @@ the game (or server) after changing one.
 | Fix: zombie death splat on hit in multiplayer | `DeathEffects` | [Death effects](#death-effects) |
 | Fix: fluid left over after transferring | `FluidTransfer` | [Fluid transfer](#fluid-transfer) |
 | Tweak: walk through the Advanced Forge's bucket | `ForgeBucket` | [Forge bucket](#forge-bucket) |
+| Fix: canceled eating finishes a partly eaten item | `EatCancel` | [Eat cancel](#eat-cancel) |
 
 Another mod can also turn them off in Lua, whatever the sandbox options say:
 
@@ -57,6 +60,7 @@ ReishiBalm.EvolvedRecipeMenu.markPoison = false    -- poison warning only
 ReishiBalm.DeathEffects.enabled = false
 ReishiBalm.FluidTransfer.enabled = false
 ReishiBalm.ForgeBucket.enabled = false             -- read when a world loads
+ReishiBalm.EatCancel.enabled = false
 ```
 
 ## Aim toggle
@@ -276,6 +280,38 @@ and the tweak leaves them as they are.
   Each load starts from the game's own flags, so another save loaded in the same session isn't affected.
 - It runs on the server too (`shared`), since the server moves zombies with the same flags.
 
+## Eat cancel
+
+### The bug
+
+How much an eat takes (`ISEatFoodAction`'s `percentage`) is a share of the whole item, not of what's left: **Eat >
+All** asks for 1, the whole item, however much is left. When an eat is canceled (Esc, or anything else that stops it),
+`ISEatFoodAction:serverStop` eats `percentage` times how far the eat got (over 95% counts as done).
+`IsoGameCharacter.Eat` then turns that share of the whole item into a share of what's left, and eats everything if
+less than 1 hunger point would be left.
+
+So on a full can (50 hunger), All canceled at 75% leaves 12.5 hunger, as expected. On a can with 25 hunger left, All
+canceled at 50% asks for half the whole can, 25 hunger: everything that's left. Checked against build 27379912.
+
+Any eat that asks for more than is left does the same, not only vanilla's All: a mod's eat option that passes 1 to
+finish an item, such as Snack, Dine, Gorge's Gorge, eats the whole item when canceled on a partly eaten one. Vanilla's
+1/2 and 1/4 only show when at least that much is left, so they aren't affected.
+
+### The fix
+
+`EatCancel.lua` wraps `ISEatFoodAction:serverStop`. While vanilla's code runs, the action's `percentage` is lowered to
+what's left of the item (its hunger left over its base hunger), if it asked for more, and put back afterwards. So All
+canceled at 50% on half a can eats half of what's left, a quarter of the can. The rest is vanilla's: the 95% rule,
+cigarettes and items of 1 hunger or less eating nothing on cancel, and what `Eat` does with the share. An item with no
+base hunger, or no hunger left, is left alone, as `Eat` doesn't convert those.
+
+Only a canceled eat changes. A finished eat already eats all that's left, and the eating time stays vanilla's: All on
+half a can still takes as long as on a full one.
+
+It runs on the server in multiplayer, where `serverStop` runs (`shared`), and in single player, where `stop()` calls
+it. Actions derived from `ISEatFoodAction` (other mods' eat actions) get the fix as long as they don't replace
+`serverStop`.
+
 ## Retired fixes
 
 Fixes are removed once the game fixes their bug.
@@ -297,7 +333,9 @@ See [TESTING.md](TESTING.md). Offline tests: `.\tests\run-tests.ps1` (needs LuaJ
 and its hit and death code from the bytecode, and a reduced evolved-recipe menu, and check each fix
 against them. The fluid transfer tests load the game's own `ISFluidTransferUI.lua` and `ISFluidTransferAction.lua`
 from the install (found through pz-tools, or `-GameDir`); without it they use a model of the bug. The forge bucket
-tests check the sprite flags against a stub of the game's sprite manager.
+tests check the sprite flags against a stub of the game's sprite manager. The eat cancel tests load the game's own
+`ISEatFoodAction.lua` (without it, a model of its cancel code) with a model of `IsoGameCharacter.Eat` from the
+bytecode.
 
 ## Contributing
 
