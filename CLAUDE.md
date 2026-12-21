@@ -94,6 +94,9 @@
 - Shared: the server rebuilds the action with `new` and runs `serverStop` in multiplayer; `stop()` calls it in single
   player. Java's `RecipeCodeOnCreate.openAndEat` calls `ISEatFoodAction.new` from the table too. Snack, Dine, Gorge's
   `SnackDineGorgeTasteAction:new` calls `ISEatFoodAction.new` (taken at its load) and sets its own `maxTime`.
+- Snack, Dine, Gorge calls `PartlyEaten.isOn()` and `PartlyEaten.percentageFor(item, percentage)` by name to estimate
+  eating times (`estimateEatTicks` in its `SnackDineGorge.lua`). Keep both names and what they return, or change that
+  mod too: without them it falls back to vanilla's timing without an error.
 - `Eat` reduces a custom-weight item's weight by the share of the whole item, applied to the current weight (vanilla,
   as for any partial eat); the fix doesn't change that.
 
