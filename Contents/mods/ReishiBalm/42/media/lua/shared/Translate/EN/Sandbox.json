@@ -16,6 +16,6 @@
     "Sandbox_ReishiBalm_FluidTransfer_tooltip": "Bug fix. The Transfer Liquid window moves the exact amount instead of rounding it to 10 ml, so transferring all of a container's fluid empties it, and a few milliliters left in a container (shown as Max Pour: 0 ml) can be transferred. Off: vanilla, which can leave up to 5 ml behind that can't be transferred.",
     "Sandbox_ReishiBalm_ForgeBucket": "Tweak: walk through the Advanced Forge's bucket",
     "Sandbox_ReishiBalm_ForgeBucket_tooltip": "Gameplay tweak, not a bug fix. Characters can walk through the bucket at the end of the Advanced Forge, on forges already built too. Zombies can as well. Takes effect when the game is loaded. Off: vanilla, where the bucket blocks the way.",
-    "Sandbox_ReishiBalm_EatCancel": "Fix: canceled eating finishes a partly eaten item",
-    "Sandbox_ReishiBalm_EatCancel_tooltip": "Bug fix. Stopping Eat > All (or a mod's eat of more than is left) partway through a partly eaten item eats the share of what's left that matches how far the eat got: stopped halfway through half a can, a quarter of the can is eaten. Off: vanilla, which counts the share against the whole item, so stopping halfway through half a can eats all of it."
+    "Sandbox_ReishiBalm_PartlyEaten": "Fix: eating all of a partly eaten item",
+    "Sandbox_ReishiBalm_PartlyEaten_tooltip": "Bug fix. Eat > All on a partly eaten item (or a mod's eat of more than is left) counts only what's left: eating half a can takes as long as eating half a can, and stopping partway eats that share of what's left. Off: vanilla, which counts it as a whole item: it takes as long as a full can, and stopping halfway through half a can eats all of it."
 }

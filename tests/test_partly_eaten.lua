@@ -1,9 +1,10 @@
 -- Copyright (C) 2026 Fungusfriend
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
--- Offline tests for the eat cancel fix: LuaJIT with stubs for the game API. Run tests/run-tests.ps1.
+-- Offline tests for the partly eaten fix: LuaJIT with stubs for the game API. Run tests/run-tests.ps1.
 -- With the game's media/lua path as arg[2], they load the game's own ISEatFoodAction.lua (from the install, not from
--- this repo) and run the fix through it. Without it, a model of vanilla's serverStop, eat and complete stands in.
+-- this repo) and run the fix through it. Without it, a model of vanilla's new, getDuration, serverStop, eat and
+-- complete stands in.
 -- Either way, IsoGameCharacter.Eat is a model of the Java (build 27379912): what each case eats is worked out the
 -- way the game does, not that the game does it, which is TESTING.md's job.
 local root, gameLua = arg[1], arg[2]
@@ -83,7 +84,7 @@ local function character()
     function inv:getFirstTypeEvalRecurse() return nil end
     function c:getInventory() return inv end
     function c:getVehicle() return nil end
-    function c:isTimedActionInstant() return true end
+    function c:isTimedActionInstant() return false end
     function c:getEmitter() return { isPlaying = function() return false end } end
     function c:stopOrTriggerSound() end
     function c:Eat(item, percentage)
@@ -113,9 +114,16 @@ else
     -- item has 1 hunger or less; complete eats percentage.
     package.preload["TimedActions/ISEatFoodAction"] = function()
         ISEatFoodAction = ISBaseTimedAction:derive("ISEatFoodAction")
-        function ISEatFoodAction:new(chr, item, percentage)
-            local o = ISBaseTimedAction.new(self, chr)
+        -- 232 ticks per eating loop: 1 loop under 30 hunger, 2 under 80, 3 from 80 (no utensil, not a drink).
+        function ISEatFoodAction:getDuration()
+            local hunger = math.abs(self.item:getBaseHunger() * self.percentage * 100)
+            local loops = hunger >= 80 and 3 or hunger >= 30 and 2 or 1
+            return 232 * loops
+        end
+        function ISEatFoodAction:new(character, item, percentage)
+            local o = ISBaseTimedAction.new(self, character)
             o.item, o.percentage = item, percentage or 1
+            o.maxTime = ISEatFoodAction.getDuration(o)
             return o
         end
         function ISEatFoodAction:stop()
@@ -143,8 +151,8 @@ local printed = {}
 local realPrint = print
 print = function(s) table.insert(printed, s) end
 
-require "ReishiBalm/EatCancel"
-local EatCancel = ReishiBalm.EatCancel
+require "ReishiBalm/PartlyEaten"
+local PartlyEaten = ReishiBalm.PartlyEaten
 
 local fails, count = 0, 0
 local function check(name, cond)
@@ -166,30 +174,64 @@ end
 SandboxVars = { ReishiBalm = {} }
 
 -- clamp (pure).
-check("clamp: full item, all", EatCancel.clamp(1, -0.5, -0.5) == 1)
-check("clamp: half left, all", near(EatCancel.clamp(1, -0.5, -0.25), 0.5))
-check("clamp: half left, a quarter", EatCancel.clamp(0.25, -0.5, -0.25) == 0.25)
-check("clamp: half left, exactly half", EatCancel.clamp(0.5, -0.5, -0.25) == 0.5)
-check("clamp: more than 1 on a full item", EatCancel.clamp(2, -0.5, -0.5) == 1)
-check("clamp: no base hunger", EatCancel.clamp(1, 0, -0.25) == 1)
-check("clamp: nothing left", EatCancel.clamp(1, -0.5, 0) == 1)
-check("clamp: signs differ", EatCancel.clamp(1, -0.5, 0.25) == 1)
-check("clamp: not numbers", EatCancel.clamp(nil, -0.5, -0.25) == nil and EatCancel.clamp(1, nil, -0.25) == 1)
+check("clamp: full item, all", PartlyEaten.clamp(1, -0.5, -0.5) == 1)
+check("clamp: half left, all", near(PartlyEaten.clamp(1, -0.5, -0.25), 0.5))
+check("clamp: half left, a quarter", PartlyEaten.clamp(0.25, -0.5, -0.25) == 0.25)
+check("clamp: half left, exactly half", PartlyEaten.clamp(0.5, -0.5, -0.25) == 0.5)
+check("clamp: more than 1 on a full item", PartlyEaten.clamp(2, -0.5, -0.5) == 1)
+check("clamp: no base hunger", PartlyEaten.clamp(1, 0, -0.25) == 1)
+check("clamp: nothing left", PartlyEaten.clamp(1, -0.5, 0) == 1)
+check("clamp: signs differ", PartlyEaten.clamp(1, -0.5, 0.25) == 1)
+check("clamp: not numbers", PartlyEaten.clamp(nil, -0.5, -0.25) == nil and PartlyEaten.clamp(1, nil, -0.25) == 1)
 
--- The bug: half a can (25 of 50 hunger), Eat All canceled at 50%. Fix off: all of it; fix on: half of what's left.
-SandboxVars = { ReishiBalm = { EatCancel = false } }
+-- The bug, fix off: half a can (25 of 50 hunger), Eat All takes as long as a full can, and canceled at 50% eats it all.
+SandboxVars = { ReishiBalm = { PartlyEaten = false } }
 local can = food(-0.5, -0.25)
-local chr = cancel(can, 1, 0.5)
+local chr, action = cancel(can, 1, 0.5)
+check("off: half can, All keeps percentage 1", action.percentage == 1)
+check("off: half can, All takes a full can's time (2 loops)", action.maxTime == 464)
 check("off: half can, All canceled at 50% eats it all (the bug)", can.gone and near(chr.hungerEaten, -0.25))
 
+-- Fix on: the eat counts only what's left.
 SandboxVars = { ReishiBalm = {} }
 can = food(-0.5, -0.25)
-local action
 chr, action = cancel(can, 1, 0.5)
+check("on: half can, All lowered to what's left", near(action.percentage, 0.5))
+check("on: half can, All takes half a can's time (1 loop)", action.maxTime == 232)
 check("on: half can, All canceled at 50%: one Eat", chr.eats == 1)
 check("on: eats half of what's left", near(chr.hungerEaten, -0.125))
 check("on: half of what's left stays", not can.gone and near(can.hung, -0.125))
-check("on: percentage put back after", action.percentage == 1)
+
+-- No percentage: vanilla's default of 1, lowered too; on a full item vanilla's nil is passed on.
+can = food(-0.5, -0.25)
+action = ISEatFoodAction:new(character(), can)
+check("no percentage, half can: lowered to what's left", near(action.percentage, 0.5))
+can = food(-0.5, -0.5)
+action = ISEatFoodAction:new(character(), can)
+check("no percentage, full can: vanilla's 1", action.percentage == 1 and action.maxTime == 464)
+
+-- Full can: unchanged, time included.
+can = food(-0.5, -0.5)
+action = ISEatFoodAction:new(character(), can, 1)
+check("full can, All: percentage and time unchanged", action.percentage == 1 and action.maxTime == 464)
+
+-- The parameter names of new are vanilla's: multiplayer sends the action's fields named after them.
+local names = {}
+for i = 1, 4 do names[i] = debug.getlocal(ISEatFoodAction.new, i) end
+check("new's parameters: self, character, item, percentage",
+    names[1] == "self" and names[2] == "character" and names[3] == "item" and names[4] == "percentage")
+
+-- Queued behind another eat of the same item: created when it was full, half left when canceled. serverStop lowers
+-- it again; the time stays what it was when queued.
+can = food(-0.5, -0.5)
+chr = character()
+action = ISEatFoodAction:new(chr, can, 1)
+can.hung = f(-0.25)
+action.jobDelta = 0.5
+action:stop()
+check("queued: created at 1 with a full can's time", action.maxTime == 464)
+check("queued: canceled at 50% eats half of what's left", not can.gone and near(can.hung, -0.125))
+check("queued: percentage put back after", action.percentage == 1)
 
 -- Full item: the same as vanilla.
 can = food(-0.5, -0.5)
@@ -235,8 +277,14 @@ chr = character()
 action = ISEatFoodAction:new(chr, can, 1)
 action:complete()
 check("complete: all eaten", can.gone and near(chr.hungerEaten, -0.25))
+can = food(-0.5, -0.255)
+chr = character()
+action = ISEatFoodAction:new(chr, can, 1)
+action:complete()
+check("complete, uneven amount left: all eaten", can.gone)
 
--- Multiplayer: the server calls serverStop with the action's netAction progress.
+-- Multiplayer: the server rebuilds the action with new (lowered against its own item) and calls serverStop with the
+-- netAction's progress.
 server = true
 can = food(-0.5, -0.25)
 chr = character()
@@ -253,34 +301,53 @@ chr = cancel(can, 1, 0.5)
 check("client: stop eats nothing", chr.eats == 0)
 client = false
 
--- Subclasses that only change the duration (Snack, Dine, Gorge's taste action) get the fix.
+-- A subclass that inherits new and only changes the duration gets the fix.
 local Sub = ISEatFoodAction:derive("SubEat")
 function Sub:getDuration() return 50 end
 can = food(-0.5, -0.25)
 chr, action = cancel(can, 1, 0.5, Sub)
 check("subclass: half of what's left", not can.gone and near(can.hung, -0.125))
-check("subclass: percentage put back", action.percentage == 1)
+check("subclass: percentage lowered at creation", near(action.percentage, 0.5))
+
+-- A subclass with its own new that calls ISEatFoodAction.new and sets its own time (like Snack, Dine, Gorge's taste
+-- action): lowered, its own time kept.
+local Own = ISEatFoodAction:derive("OwnEat")
+function Own:getDuration() return 696 end
+function Own:new(character, item, percentage)
+    local o = ISEatFoodAction.new(self, character, item, percentage)
+    o.maxTime = o:getDuration()
+    return o
+end
+can = food(-0.5, -0.25)
+action = Own:new(character(), can, 1)
+check("own new: lowered", near(action.percentage, 0.5))
+check("own new: its own time", action.maxTime == 696)
+check("own new: still its class", getmetatable(action) == Own)
 
 -- Lua flag off: vanilla.
-EatCancel.enabled = false
+PartlyEaten.enabled = false
 can = food(-0.5, -0.25)
-chr = cancel(can, 1, 0.5)
+chr, action = cancel(can, 1, 0.5)
+check("enabled = false: vanilla's percentage and time", action.percentage == 1 and action.maxTime == 464)
 check("enabled = false: vanilla eats it all", can.gone)
-EatCancel.enabled = true
+PartlyEaten.enabled = true
 
 -- An item whose getters fail: vanilla runs as is.
 local broken = food(-0.5, -0.25)
-broken.getBaseHunger = function() error("no such method") end
+broken.getHungChange = function() error("no such method") end
 chr = character()
-action = ISEatFoodAction:new(chr, broken, 1)
+local okNew
+okNew, action = pcall(ISEatFoodAction.new, ISEatFoodAction, chr, broken, 1)
+check("getter fails: vanilla's new still runs", okNew and action.percentage == 1)
 local ok = pcall(action.serverStop, action)
 check("getter fails: vanilla's serverStop still runs", ok and chr.eats == 1)
 
 -- Vanilla errors: the percentage is put back and the error goes on.
-local realStop = EatCancel.vanillaServerStop
-can = food(-0.5, -0.25)
+local realStop = PartlyEaten.vanillaServerStop
+can = food(-0.5, -0.5)
 chr = character()
 action = ISEatFoodAction:new(chr, can, 1)
+can.hung = f(-0.25)
 action.eat = function() error("boom") end
 local okErr, err = pcall(action.serverStop, action)
 check("vanilla errors: rethrown", not okErr and tostring(err):find("boom") ~= nil)

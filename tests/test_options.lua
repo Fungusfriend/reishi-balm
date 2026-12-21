@@ -60,7 +60,7 @@ end
 local used = {}
 for _, file in ipairs({ "client/ReishiBalm/AimToggle.lua", "client/ReishiBalm/EvolvedRecipeMenu.lua",
         "client/ReishiBalm/DeathEffects.lua", "client/ReishiBalm/FluidTransfer.lua",
-        "shared/ReishiBalm/ForgeBucket.lua", "shared/ReishiBalm/EatCancel.lua" }) do
+        "shared/ReishiBalm/ForgeBucket.lua", "shared/ReishiBalm/PartlyEaten.lua" }) do
     for name in read(root .. "/" .. file):gmatch('optionOn%("(%w+)"%)') do
         used[name] = true
         check(file .. " reads a defined option: " .. name, options[name] == true)
