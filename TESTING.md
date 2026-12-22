@@ -62,10 +62,10 @@ that's what the in-game cases are for.
 | S4 | **Stages kept apart.** Set one Basil to age 7 (stale): two entries, "Basil (Fresh)" and "Basil (Stale)". Each adds a basil of that stage. | |
 | S5 | **Least left on a tie.** Use some of one salt shaker (add it to a stew once). Next time, Salt adds from the partly used shaker. | |
 | S6 | **Frozen.** One Butter in a freezer until frozen, one thawed, both in reach: two entries; the frozen one greyed out with vanilla's tooltip. | |
-| S7 | **Containers.** Spread the salt across the main inventory, a bag and a nearby counter: still one entry; selecting it walks to / takes from the right container. | |
+| S7 | **Containers.** Spread the salt across the main inventory, a bag, and a nearby counter: still one entry; selecting it walks to / takes from the right container. | |
 | S8 | **Salad and soup.** Cases S2 and S4 in the bowl's Salad menu and the pot's Soup menu. | |
 | S9 | **Ingredients unchanged.** Non-seasoning food (several carrots) and the "Add random ..." entries show the same entries as with the mod off. | |
-| S10 | **Multiplayer.** On a server that has the mod in its mod list, S2, S3 and S11 behave the same, and the ingredient is added. | |
+| S10 | **Multiplayer.** On a server that has the mod in its mod list, S2, S3, and S11 behave the same, and the ingredient is added. | |
 | S11 | **Seasonings last.** Vegetables and seasonings in reach. Mod off: the menu mixes them. Mod on: the "Add random ..." entries first, then every vegetable entry, then every seasoning entry, each group in alphabetical order. `EvolvedRecipeMenu: reordered N submenu(s)` logged. | |
 | S12 | **Seasonings last, adding works.** In S11's menu, pick a vegetable, then a seasoning: each adds the item named in its entry. | |
 | S13 | **Alphabetical details.** Basil at age 7 (stale) and age 1 (fresh), with "Basil (Stale)" found first in the mod-off menu: with the mod on, "Basil (Fresh)" comes before "Basil (Stale)". Names that start with a lowercase letter (if any) sort among the others, not after them. | |
@@ -84,7 +84,7 @@ that's what the in-game cases are for.
   (pz-tools' PZ-NOTES.md, gotchas).
 - God mode (`/godmode -true`) keeps the zombies from interrupting; it only protects the player.
 - Sound Volume above 50%, so quiet sounds aren't missed (PZ-NOTES.md, gotchas).
-- Weapons: a blunt weapon (Baseball Bat), a blade (Machete), a knife (Hunting Knife) and a firearm with ammo.
+- Weapons: a blunt weapon (Baseball Bat), a blade (Machete), a knife (Hunting Knife), and a firearm with ammo.
 - "On contact" means the death sound and the blood on the floor come when the weapon connects; "on landing" means
   they come after the body has fallen and stopped.
 
@@ -97,7 +97,7 @@ that's what the in-game cases are for.
 | D5 | **Body and loot.** After D2 and D3: each body lies where it fell, can be looted, and has its usual items. The kill counter (character info) goes up by one per zombie. | |
 | D6 | **Two players.** Two clients near the same zombies. Each kills a few: no doubled death sound or splatter on either screen, and no errors. A zombie the other client's game controls may keep vanilla's timing (a known limit). | |
 | D7 | **Single player unchanged.** Single player, option on: kills play on contact as in vanilla, with no `DeathEffects` log line. | |
-| D8 | **Admin-spawned zombies.** Multiplayer, admin, option on. Type `/createhorde 5` in chat (they appear within 10 tiles) and kill them: each as in D2, on contact, once. Then right-click the ground, Tools > Horde Manager: spawn a few with Knocked Down ticked, then a few with Fake Dead ticked, and kill them (hits and stomps): each on contact, once, with no second sound or splat. Then spawn one with Invulnerable ticked and hit it until it would die: it doesn't die, with no death sound, no splat and no `DeathEffects` log line. Remove Zombies in the Horde Manager: no errors. | |
+| D8 | **Admin-spawned zombies.** Multiplayer, admin, option on. Type `/createhorde 5` in chat (they appear within 10 tiles) and kill them: each as in D2, on contact, once. Then right-click the ground, Tools > Horde Manager: spawn a few with Knocked Down ticked, then a few with Fake Dead ticked, and kill them (hits and stomps): each on contact, once, with no second sound or splat. Then spawn one with Invulnerable ticked and hit it until it would die: it doesn't die, with no death sound, no splat, and no `DeathEffects` log line. Remove Zombies in the Horde Manager: no errors. | |
 
 ## Fluid transfer
 
@@ -160,7 +160,7 @@ that's what the in-game cases are for.
 | P6 | **1/4 unchanged.** Option on. Half a jar, Eat > 1/4: as long as with the option off; cancel at half: about 6 hunger eaten (18 left). No log line. | |
 | P7 | **Queued.** Option on. A full jar: Eat > 1/2, and while it runs, Eat > All on the same jar, so it's queued. Cancel the All at half: about half of the 24 left is eaten, and the jar stays. `console.txt` has `PartlyEaten: canceled eat of Base.CannedPotato_Open: percentage 1.000 lowered to 0.500`. The All takes a full jar's time (a known limit). | |
 | P8 | **Open and eat.** Option on. An unopened Jar of Potatoes: Open and Eat > 1/2 opens it and eats half, as with the option off. No log line. | |
-| P9 | **Multiplayer.** Dedicated server with the mod in its mod list. P2, P3 and P4 on a client; then relog: the jar from P3 still has its 12 or so hunger. The server's `console.txt` has the `PartlyEaten` lines (server started with `-Ddebug`). | |
+| P9 | **Multiplayer.** Dedicated server with the mod in its mod list. P2, P3, and P4 on a client; then relog: the jar from P3 still has its 12 or so hunger. The server's `console.txt` has the `PartlyEaten` lines (server started with `-Ddebug`). | |
 | P10 | **Snack, Dine, Gorge.** Both mods in the mod list, Snack, Dine, Gorge after Reishi Balm or before it. Half a jar, its Gorge option: takes about half as long as Gorge on a full jar; cancel at half: the jar stays, about half of what was left eaten. Taste still takes its long time and a token bite. In multiplayer too. | |
 
 ## Mod option tooltips
@@ -185,7 +185,7 @@ that's what the in-game cases are for.
 | T7 | **Closing.** Tooltip up on a slider, then on the combo box: press Esc to close the screen. The tooltip goes with it. Open the screen again: it works as before. | |
 | T8 | **In a game.** Load a game with the same mods: T2 to T7 from the pause menu's options. Quit to the main menu: T2 and T4 again. | |
 | T9 | **Controls still work.** Drag a slider, click its arrows (with Shift too), pick a combo box entry, Apply, reopen: the values are kept, as with the mod off. | |
-| T10 | **Unchanged.** Snack, Dine, Gorge's sliders show no tooltip over the bar, and the Shift hint over the arrows. Tick boxes and buttons on the page show theirs as before. The other option pages (Display, Audio and so on) look and behave as with the mod off. | |
+| T10 | **Unchanged.** Snack, Dine, Gorge's sliders show no tooltip over the bar, and the Shift hint over the arrows. Tick boxes and buttons on the page show theirs as before. The other option pages (Display, Audio, and so on) look and behave as with the mod off. | |
 | T11 | **Multiplayer.** On a server with the mods in its mod list: T2 and T4 on a client, in the game. | |
 
 ## Sandbox options
@@ -214,7 +214,7 @@ that's what the in-game cases are for.
 
 | # | Case | Last run |
 |---|---|---|
-| B1 | **No errors.** Search `console.txt` for `ReishiBalm`, `ERROR` and `tried to call nil`. No `isn't available in this build` line. | |
+| B1 | **No errors.** Search `console.txt` for `ReishiBalm`, `ERROR`, and `tried to call nil`. No `isn't available in this build` line. | |
 
 ## Results
 

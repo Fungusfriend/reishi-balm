@@ -10,7 +10,7 @@ Bug fixes:
 
 - [Aim toggle](#aim-toggle): with **Options > Controls > "Toggle Left Control key to Aim"** on, right-click no longer
   toggles aiming.
-- [Seasoning menu](#seasoning-menu): when adding to a stew, soup, salad or other evolved recipe, each seasoning is
+- [Seasoning menu](#seasoning-menu): when adding to a stew, soup, salad, or other evolved recipe, each seasoning is
   listed once instead of once per item, and the one picked is the one closest to going off.
 - [Death effects](#death-effects): in multiplayer, a zombie killed by a hit makes its death sound and blood splatter
   when the hit lands, as in single player, not once its body lands.
@@ -104,15 +104,15 @@ and the mouse button doesn't.
 
 ### The bug
 
-Right-clicking a pot of stew, soup, a salad bowl or another evolved recipe (or an ingredient for one) gives a submenu
+Right-clicking a pot of stew, soup, a salad bowl, or another evolved recipe (or an ingredient for one) gives a submenu
 with one entry per usable item. `ISInventoryPaneContextMenu.doEvorecipeMenu` deduplicates non-seasoning food by type
-and amount used, but seasonings (items with `Spice = true`: salt, pepper, herbs, butter, mayonnaise, vinegar and so
+and amount used, but seasonings (items with `Spice = true`: salt, pepper, herbs, butter, mayonnaise, vinegar, and so
 on) skip that check. Ten salt shakers in reach give ten identical "Salt (Spice)" entries.
 
 ### The fix
 
 `EvolvedRecipeMenu.lua` lets vanilla build the submenu as usual, then collapses entries that look the same (same item
-type, same label, same availability and tooltip) to one. Labels include the freshness stage, so "Basil (Fresh)" and
+type, same label, same availability, and tooltip) to one. Labels include the freshness stage, so "Basil (Fresh)" and
 "Basil (Stale)" stay separate entries, as do frozen and thawed items.
 
 With the [poison warning](#poison-warning) on, a copy the player knows is poisoned has a different tooltip, so it's
@@ -192,7 +192,7 @@ with mods that can.
 
 Other ingredients are marked too. Vanilla lists those once per type and amount, keeping the first copy it finds,
 poisoned or not, so a poisoned mushroom could hide a clean one (or the other way around). With the tweak on, once vanilla
-has built the menu, the mod goes through the same item list vanilla used and adds one entry for each type, amount and
+has built the menu, the mod goes through the same item list vanilla used and adds one entry for each type, amount, and
 known poison that vanilla skipped: a clean mushroom and a poisoned mushroom of the same kind and amount get one entry
 each. It adds
 them through vanilla's `addItemInEvoRecipe`, so other mods that wrap it see them like any other entry, and works out
@@ -310,7 +310,7 @@ Vanilla's 1/2 and 1/4 only show when at least that much is left, so they aren't 
 over its base hunger), the action is made with what's left instead, before vanilla works out its time. So All on half
 a can takes as long as eating half a can, and canceled at 50% it eats half of what's left, a quarter of the can.
 Completing it still eats all that's left. The rest is vanilla's: how long a given amount takes, the 95% rule,
-cigarettes and items of 1 hunger or less eating nothing on cancel, and what `Eat` does with the share. An item with no
+cigarettes, and items of 1 hunger or less eating nothing on cancel, and what `Eat` does with the share. An item with no
 base hunger, or no hunger left, is left alone, as `Eat` doesn't convert those.
 
 An eat queued behind another eat of the same item is made while more is left. So the fix also wraps
@@ -357,7 +357,7 @@ says so.
 
 Fixes are removed once the game fixes their bug.
 
-- Reload speed: reloading a revolver or shotgun while wearing an ALICE belt, chest rig or shoulder holster without an
+- Reload speed: reloading a revolver or shotgun while wearing an ALICE belt, chest rig, or shoulder holster without an
   ammo strap threw errors for the whole reload (42.22,
   [forum report](https://theindiestone.com/forums/topic/102797-42220-error-when-reloading-a-revolver-while-wearing-alice-belt-and-suspenders/)).
   Fixed in the game in 42.23.0; the fix and its `ReloadSpeed` sandbox option were removed in 0.6.0.
@@ -376,12 +376,12 @@ against them. The fluid transfer tests load the game's own `ISFluidTransferUI.lu
 from the install (found through pz-tools, or `-GameDir`); without it they use a model of the bug. The forge bucket
 tests check the sprite flags against a stub of the game's sprite manager. The partly eaten tests load the game's own
 `ISEatFoodAction.lua` (without it, a model of it) with a model of `IsoGameCharacter.Eat` from the
-bytecode. The mod option tooltip tests build and draw the page with the game's own `MainOptions.lua`, `ModOptions.lua`
+bytecode. The mod option tooltip tests build and draw the page with the game's own `MainOptions.lua`, `ModOptions.lua`,
 and controls, on a model of the Java side of the UI; without the install they're skipped.
 
 ## Contributing
 
-Bug reports, fixes and translations are welcome: see the shared
+Bug reports, fixes, and translations are welcome: see the shared
 [contributing guide](https://github.com/Fungusfriend/.github/blob/main/CONTRIBUTING.md).
 
 ## License

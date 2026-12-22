@@ -12,7 +12,7 @@
 --
 -- The fix: every option is added as vanilla adds it (so other mods' wrappers of addItemInEvoRecipe still run), and
 -- each one addItemInEvoRecipe adds is recorded. When doEvorecipeMenu returns, options that look the same (same item
--- type, label, availability and tooltip) are collapsed to one: a copy the player doesn't know is poisoned over one
+-- type, label, availability, and tooltip) are collapsed to one: a copy the player doesn't know is poisoned over one
 -- they do; then the one whose item is nearest to its next freshness stage (fresh -> stale -> rotten). On a tie (no
 -- decay, or rotten), the one with the least left; then the first.
 -- The kept option still holds its own item; the others are removed.
@@ -31,7 +31,7 @@
 -- type and amount, keeping the first copy it finds, so a poisoned and a clean copy of the same food would share one
 -- entry. With the warning on, after vanilla's loop the mod goes through the same item list vanilla used (captured
 -- from getEvoItemCategories, so the containers aren't searched again) and adds, through addItemInEvoRecipe, one copy
--- for each type, amount and known-poison combination vanilla skipped. The "(amount)" text comes from
+-- for each type, amount, and known-poison combination vanilla skipped. The "(amount)" text comes from
 -- EvolvedRecipeMenuVanilla.lua, a copy of vanilla's.
 
 require "ISUI/ISInventoryPaneContextMenu"
@@ -232,7 +232,7 @@ end
 
 -- Pure: the new option list for one menu. options = the menu's options in order; records as for pickDuplicates, each
 -- with spice = true/false, name = the item's name without state labels (getDisplayName), state = stateRank (plus
--- KNOWN_POISON if the player knows it's poisonous) and amount = amountLeft; remove = pickDuplicates' result. Options
+-- KNOWN_POISON if the player knows it's poisonous), and amount = amountLeft; remove = pickDuplicates' result. Options
 -- in remove are dropped. With spicesLast or alphabetical, the slots held by recorded options are refilled with the
 -- kept recorded options: with spicesLast, non-spices first, then spices; with alphabetical, each group sorted by item
 -- name (ignoring case), then by state, then by amount left (least first), then in recorded order; else in recorded
@@ -299,7 +299,7 @@ local function isPlainFood(item)
 end
 
 -- Pure: the items vanilla skipped that should get an entry after all. items: vanilla's list for one recipe (a Java
--- list: size() / get(i)); recorded: item -> true for items that have an entry; keyOf(item): the item's type, amount
+-- list: size() / get(i)); recorded: item -> true for items that have an entry; keyOf(item): the item's type, amount,
 -- and known poison as one string, or nil to leave it alone. Returns the first unrecorded item of each key that no
 -- recorded item has, in vanilla's order. Spices and the base item are never added (vanilla lists every spice).
 function EvolvedRecipeMenu.skippedVersions(items, recorded, baseItem, keyOf)
@@ -344,7 +344,7 @@ function EvolvedRecipeMenu.logTimes(rec, t0, t1, context, items, player, evoreci
 end
 
 -- While doEvorecipeMenu runs: menu -> list of {option, item}, the menus in the order first seen, and per recipe its
--- submenu, its item list and the items that got an entry in it (vanilla deduplicates each recipe on its own).
+-- submenu, its item list, and the items that got an entry in it (vanilla deduplicates each recipe on its own).
 local recording = nil
 
 local vanillaAdd = ISInventoryPaneContextMenu.addItemInEvoRecipe

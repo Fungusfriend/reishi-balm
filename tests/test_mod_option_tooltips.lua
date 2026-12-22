@@ -3,7 +3,7 @@
 
 -- Offline tests for the mod option tooltips fix: LuaJIT with stubs for the game API. Run tests/run-tests.ps1.
 -- They need the game's media/lua path as arg[2] and are skipped without it: the page is built and drawn by the
--- game's own MainOptions, ModOptions, ISSliderPanel, ISComboBox, ISTickBox and ISToolTip (from the install, not from
+-- game's own MainOptions, ModOptions, ISSliderPanel, ISComboBox, ISTickBox, and ISToolTip (from the install, not from
 -- this repo). The Java side (UIElement, UIManager) is a model of the parts that matter here, from the bytecode of
 -- build 27379912: which elements are drawn, which get mouse events, and what counts as under the mouse.
 local root, gameLua = arg[1], arg[2]

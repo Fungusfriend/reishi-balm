@@ -1,7 +1,7 @@
 -- Copyright (C) 2026 Fungusfriend
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
--- Offline tests for the sandbox options: ReishiBalm.optionOn, and that sandbox-options.txt, its English text and the
+-- Offline tests for the sandbox options: ReishiBalm.optionOn, and that sandbox-options.txt, its English text, and the
 -- fixes' optionOn calls agree. LuaJIT. Run tests/run-tests.ps1.
 local root = arg[1]
 package.path = root .. "/client/?.lua;" .. root .. "/shared/?.lua;" .. package.path

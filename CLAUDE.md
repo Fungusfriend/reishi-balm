@@ -4,8 +4,8 @@
 - A bundle of small fixes for vanilla bugs, plus small gameplay tweaks (changes to vanilla behavior that isn't a
   bug). Docs and the Workshop page call each one a bug fix or a gameplay tweak. Repo `reishi-balm`, mod ID and Lua
   namespace `ReishiBalm`. One file per fix in `Contents\mods\ReishiBalm\42\media\lua\<client|shared>\ReishiBalm\`,
-  each under `ReishiBalm.<Fix>` with its own `enabled` flag, its own README section and its own `TESTING.md` cases. A
-  tweak tied to a fix can share its file (seasonings last, alphabetical order and poison warning in
+  each under `ReishiBalm.<Fix>` with its own `enabled` flag, its own README section, and its own `TESTING.md` cases. A
+  tweak tied to a fix can share its file (seasonings last, alphabetical order, and poison warning in
   `EvolvedRecipeMenu.lua`, with the seasoning menu fix). Client-only fixes go in `client`; a fix for code the server
   also runs goes in `shared`.
 - Each fix and tweak has a boolean sandbox option, default on (`media\sandbox-options.txt`, English text in
@@ -19,7 +19,7 @@
   holds only the function it fixes, and marks each change with `FIX`.
 
 ### Aim toggle (`client\AimToggle.lua`)
-- Depends on `CharacterInputComponent.updateToggleToAim`, `TimedInputHandler` and `GameKeyboard.whichKeyDown`.
+- Depends on `CharacterInputComponent.updateToggleToAim`, `TimedInputHandler`, and `GameKeyboard.whichKeyDown`.
 - `IsoPlayer:isForceAim` / `setForceAim` are default methods on `CharacterInputComponentEntity`. If Lua can't reach
   them the fix logs once and turns itself off.
 
@@ -33,7 +33,7 @@
 - Skipped copies (poison warning on): vanilla's loop lists non-spice food once per type and `getRealEvolvedItemUse`
   amount, per recipe. The mod keeps each recipe's item list from `getEvoItemCategories` (vanilla passes it the list
   from `getItemsCanBeUse`; never fetch it again outside the debug timing), then calls the global
-  `addItemInEvoRecipe` once for each type, amount and known poison vanilla skipped (`skippedVersions`, pure).
+  `addItemInEvoRecipe` once for each type, amount, and known poison vanilla skipped (`skippedVersions`, pure).
   `EvolvedRecipeMenuVanilla.lua` is vanilla's "(amount)" / Chum text (42.22.2): The Indie Stone's code, not GPL;
   after a game update, diff it against `doEvorecipeMenu`. Errors there are caught and logged; the menu still builds.
 - Duplicates keep a copy without known poison first (`isBetterRecord`), then `isBetter` (nearest to the next stage,
@@ -84,7 +84,7 @@
   `option.tooltip` on for every type but `slider` and `combobox`; on `PZAPI.ModOptions.Data[i].data` and the options'
   `type` / `tooltip` fields; on `ISComboBox:prerender` calling `self:getOptionTooltip` and drawing it in
   `self.tooltipUI`, made only if nil; and on `ISSliderPanel`'s `render`, `toolTip` (its hint, while up),
-  `toolTipText`, `doToolTip`, `stepValue` / `shiftValue`, `doButtons`, `btnLeftDim` and `btnRightDim`. Checked against
+  `toolTipText`, `doToolTip`, `stepValue` / `shiftValue`, `doButtons`, `btnLeftDim`, and `btnRightDim`. Checked against
   build 27379912. If vanilla passes either tooltip on, remove that half.
 - Changes only the page's own controls (instance fields), never `ISSliderPanel` or `ISComboBox`. A page is built on
   `OnMainMenuEnter` and on `OnGameStart`, with new controls each time; the option is read when a tooltip would show.
@@ -118,7 +118,7 @@
   as for any partial eat); the fix doesn't change that.
 
 ### Retired fixes
-- Reload speed (revolver / shotgun reload error with an ALICE belt, chest rig or shoulder holster and no ammo strap):
+- Reload speed (revolver / shotgun reload error with an ALICE belt, chest rig, or shoulder holster and no ammo strap):
   fixed in vanilla 42.23.0, removed in 0.6.0 with its sandbox option `ReloadSpeed`.
 
 ## Testing
