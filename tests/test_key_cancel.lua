@@ -6,6 +6,7 @@
 -- dialogs, Back, No, Apply, loading, and saving are the game's own MainOptions, GameOption, ModOptions,
 -- ISSetKeybindDialog, and ISDuplicateKeybindDialog (from the install, not from this repo). The files are lists of
 -- lines here, the key bindings are a short list of the test's own, and nothing is drawn.
+---@type string, string?
 local root, gameLua = arg[1], arg[2]
 if gameLua == "" then gameLua = nil end
 if not gameLua then
@@ -34,6 +35,7 @@ GameKeyboard = { setDoLuaKeyPressed = function() end }
 Keyboard = { initKeyNames = function() end }
 Mouse = { BTN_OFFSET = 10000 }
 UIFont = { Small = "Small", Medium = "Medium", Large = "Large", NewSmall = "NewSmall" }
+---@diagnostic disable-next-line: duplicate-set-field
 string.contains = function(s, part) return s:find(part, 1, true) ~= nil end
 string.trim = function(s) return s:match("^%s*(.-)%s*$") end
 string.split = function(s, sep)
@@ -451,6 +453,7 @@ check("no saved key: none", pageIs(first, 0, "NONE"))
 fresh()
 local titles = 0
 local setTitle = first.element.btn.setTitle
+---@diagnostic disable-next-line: duplicate-set-field
 first.element.btn.setTitle = function(...) titles = titles + 1; return setTitle(...) end
 screen.gameOptions:toUI()
 screen.gameOptions:restoreOriginalValues()
@@ -547,6 +550,7 @@ debugOn = false
 fresh()
 press(first, 40)
 press(otherKey, 41)
+---@diagnostic disable-next-line: duplicate-set-field
 first.element.btn.setTitle = function() error("boom") end
 capture(function() screen.gameOptions:restoreOriginalValues() end)
 check("one fails: logged", #printed == 1 and printed[1]:find("Test.First skipped", 1, true) ~= nil

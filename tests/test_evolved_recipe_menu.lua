@@ -604,6 +604,7 @@ check("stale, never rots: never", toNext(food("X", { age = 5, offAge = 4 })) == 
 -- EvolvedRecipeMenuVanilla.lua copies part of vanilla's doEvorecipeMenu loop. With the game's media/lua path as
 -- arg[2], check the installed game still has those lines (whitespace ignored), so a game update that changes them
 -- fails here.
+---@type string?
 local gameLua = arg[2]
 if gameLua == "" then gameLua = nil end
 if gameLua then
