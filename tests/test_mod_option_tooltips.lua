@@ -6,6 +6,7 @@
 -- game's own MainOptions, ModOptions, ISSliderPanel, ISComboBox, ISTickBox, and ISToolTip (from the install, not from
 -- this repo). The Java side (UIElement, UIManager) is a model of the parts that matter here, from the bytecode of
 -- build 27379912: which elements are drawn, which get mouse events, and what counts as under the mouse.
+---@type string, string?
 local root, gameLua = arg[1], arg[2]
 if gameLua == "" then gameLua = nil end
 if not gameLua then
@@ -28,6 +29,7 @@ isShiftKeyDown = function() return false end
 isTable = function(t) return type(t) == "table" end
 iter = function() return function() return nil end end -- no saved mod options
 GameFile = { MOD_OPTIONS = { lines = function() return {} end } }
+---@diagnostic disable-next-line: duplicate-set-field
 string.contains = function(s, part) return s:find(part, 1, true) ~= nil end
 getSoundManager = stub
 getJoypadAimingAxisX = function() return 0 end

@@ -5,6 +5,7 @@
 -- With the game's media/lua path as arg[2], they load the game's own ISFluidTransferUI.lua and
 -- ISFluidTransferAction.lua (from the install, not from this repo) and run the fix through them. Without it, a model
 -- of the rounding in validatePanel and of the action's last step stands in for vanilla.
+---@type string, string?
 local root, gameLua = arg[1], arg[2]
 if gameLua == "" then gameLua = nil end
 package.path = root .. "/client/?.lua;" .. root .. "/shared/?.lua;" .. package.path
@@ -24,6 +25,7 @@ function base:derive(name) return setmetatable({ Type = name }, { __index = self
 ISPanelJoypad = base
 ISBaseTimedAction = base
 package.preload["ISUI/ISPanelJoypad"] = function() return ISPanelJoypad end
+---@diagnostic disable-next-line: duplicate-set-field
 package.preload["TimedActions/ISBaseTimedAction"] = function() return ISBaseTimedAction end
 ISFluidUtil = { validateContainer = function(c) return c ~= nil end }
 ISTimedActionQueue = { hasAction = function() return false end }

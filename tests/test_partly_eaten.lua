@@ -7,6 +7,7 @@
 -- complete stands in.
 -- Either way, IsoGameCharacter.Eat is a model of the Java (build 27379912): what each case eats is worked out the
 -- way the game does, not that the game does it, which is TESTING.md's job.
+---@type string, string?
 local root, gameLua = arg[1], arg[2]
 if gameLua == "" then gameLua = nil end
 package.path = root .. "/client/?.lua;" .. root .. "/shared/?.lua;" .. package.path
@@ -30,6 +31,7 @@ ISInventoryPaneContextMenu = { hasOpenFlame = function() return false end }
 
 ISBaseTimedAction = { Type = "ISBaseTimedAction" }
 ISBaseTimedAction.__index = ISBaseTimedAction
+---@return table
 function ISBaseTimedAction:derive(name)
     local o = setmetatable({}, self)
     self.__index = self
@@ -44,6 +46,7 @@ function ISBaseTimedAction.new(self, character)
 end
 function ISBaseTimedAction:stop() end
 function ISBaseTimedAction:getJobDelta() return self.jobDelta or 0 end
+---@diagnostic disable-next-line: duplicate-set-field
 package.preload["TimedActions/ISBaseTimedAction"] = function() return ISBaseTimedAction end
 
 -- Food: hunger values are negative fractions (-0.5 = 50 hunger). hungChange is what's left.
@@ -217,7 +220,10 @@ check("full can, All: percentage and time unchanged", action.percentage == 1 and
 
 -- The parameter names of new are vanilla's: multiplayer sends the action's fields named after them.
 local names = {}
-for i = 1, 4 do names[i] = debug.getlocal(ISEatFoodAction.new, i) end
+for i = 1, 4 do
+    ---@diagnostic disable-next-line: param-type-mismatch -- LuaJIT's getlocal also takes a function
+    names[i] = debug.getlocal(ISEatFoodAction.new, i)
+end
 check("new's parameters: self, character, item, percentage",
     names[1] == "self" and names[2] == "character" and names[3] == "item" and names[4] == "percentage")
 
@@ -334,6 +340,7 @@ PartlyEaten.enabled = true
 
 -- An item whose getters fail: vanilla runs as is.
 local broken = food(-0.5, -0.25)
+---@diagnostic disable-next-line: duplicate-set-field
 broken.getHungChange = function() error("no such method") end
 chr = character()
 local okNew

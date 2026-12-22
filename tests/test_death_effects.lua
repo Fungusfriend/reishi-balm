@@ -190,6 +190,7 @@ local printed = {}
 local realPrint = print
 print = function(s) table.insert(printed, s) end
 z = newZombie(1)
+---@diagnostic disable-next-line: duplicate-set-field
 z.Kill = function() error("no such method") end
 vanillaHit(player, z, axe, 2)
 local ok = pcall(frame)
