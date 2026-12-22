@@ -416,3 +416,23 @@ text, so an emoji or added word would break links to the entry.
 - **By:** Fungusfriend (the fix, wrapping the page, keeping the hint over the arrows, leaving set tooltips alone);
   Claude (`getOptionTooltip` instead of `setToolTipMap`, reading everything while hovering, the scrolled-out check, the
   option's name), not yet reviewed by Fungusfriend
+
+### Key cancel fix: one entry puts the saved keys back
+
+- **Date:** 2026-12-22
+- **Decision:** A bug fix (`client/ReishiBalm/KeyCancel.lua`) for the game's own keys (Options > Key Bindings) and
+  every mod's (Options > Mods). It wraps `MainOptions:addKeybindingPanel` and `addModOptionsPanel`, and adds one
+  `GameOption` to the screen's `gameOptions`. When changes are dropped (Back, then No) or the screen opens, it puts each key bind's
+  saved key back on the page, with its button's text and its Shift, Ctrl, and Alt. A mod's saved key is `option.key`;
+  the game's keys, and the modifiers of both, are remembered as the page was built or last applied. Saving stays
+  vanilla's. Sandbox option `KeyCancel` ("Fix: canceled key changes in Options"), default on, read when a key would be
+  put back; Lua flag `ReishiBalm.KeyCancel.enabled`. `modversion=` 0.12.0 (MINOR).
+- **Reason:** Found adding a Reset to defaults button to Item Stats Expanded, which works around the bug for its own
+  two keys only. Vanilla adds a `GameOption` for every other control that holds a value, so adding the missing one uses
+  the screen's own way of dropping changes and needs no copy of vanilla's code. The game's own keys have the same bug,
+  and with mods' keys alone, a game key cleared to give its key to a mod stayed cleared after No.
+- **Rejected:** Mods' keys only. One entry per key bind, named like vanilla's other entries (a mod or a later game
+  version could add its own under the same name). Reading the game's saved keys from `getCore():getKey` (the tutorial
+  and some mods change those for a while).
+- **By:** Fungusfriend (the fix, in Reishi Balm, for every mod, and covering the game's keys); Claude (one entry for the
+  screen, the modifiers, remembering the game's keys, the option's name), not yet reviewed by Fungusfriend

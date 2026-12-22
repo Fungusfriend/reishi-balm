@@ -2,7 +2,9 @@
     "runtime.version": "Lua 5.1",
     "diagnostics.globals": [
         "Events",
+        "GameOption",
         "getCore",
+        "getKeyName",
         "getSpecificPlayer",
         "getText",
         "getTextManager",

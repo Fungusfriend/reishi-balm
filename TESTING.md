@@ -11,7 +11,8 @@ bytecode, a reduced evolved-recipe menu) and check each fix against it; the flui
 `ISFluidTransferUI.lua` and `ISFluidTransferAction.lua` from the install; the forge bucket tests check the sprite
 flags against a stub sprite manager; the partly eaten tests load the game's own `ISEatFoodAction.lua` with a model of
 `IsoGameCharacter.Eat`; the mod option tooltip tests build and draw the game's own Options > Mods page, on a model of
-the Java side of the UI. They don't prove the game calls work:
+the Java side of the UI; the key cancel tests use the game's own options screen and key dialogs. They don't prove
+the game calls work:
 that's what the in-game cases are for.
 
 ## Setup
@@ -188,6 +189,37 @@ that's what the in-game cases are for.
 | T10 | **Unchanged.** Snack, Dine, Gorge's sliders show no tooltip over the bar, and the Shift hint over the arrows. Tick boxes and buttons on the page show theirs as before. The other option pages (Display, Audio, and so on) look and behave as with the mod off. | |
 | T11 | **Multiplayer.** On a server with the mods in its mod list: T2 and T4 on a client, in the game. | |
 
+## Key cancel
+
+- Other mods, enabled together with Reishi Balm:
+  - Clothing Actions (Workshop 2786689104): a key bind, default Z.
+  - Hand Crank Flashlights (2897115343): a key bind with no key by default.
+  - Item Stats Expanded: two key binds and a Reset to defaults button. Before 0.2.2, use only the button: its keys
+    can't be changed by pressing one (a key bind named with a translation key throws an error, see CLAUDE.md).
+- "The page" is Options > Mods in K1 to K11, Options > Key Bindings in K12 to K16. "Leave with No" is Back, then No to
+  "Options were changed. Apply the changes?".
+- With `-debug`, `console.txt` has `KeyCancel: watching N key bind(s) on Key Bindings` and `... on Mods` when the screen
+  is built, and `KeyCancel: <name>: key A put back to B` each time a key is put back.
+
+| # | Case | Last run |
+|---|---|---|
+| K1 | **Repro without the fix.** Reishi Balm off, main menu. Change Clothing Actions' key to K, leave with No, open Options again: the page still shows K. Change another option and Apply, restart the game: K was saved. Set it back to Z and Apply. | |
+| K2 | **No, main menu.** Reishi Balm on. Change the key to K, leave with No, open Options again: Z. Change another option and Apply, restart the game: still Z. | |
+| K3 | **Apply, Accept, and Yes.** Change the key to K and Apply: K on the page, and after a restart. Then the same with Accept, and with Back and Yes, each with another key. | |
+| K4 | **No after Apply.** Change the key to K and Apply, then to J and leave with No: K. | |
+| K5 | **No key.** Set a key for Hand Crank Flashlights, leave with No, open Options again: no key. Set one and Apply. Then Assign No Key in the key dialog and leave with No: the applied key. | |
+| K6 | **Ctrl.** Change the key to Ctrl+K, leave with No: Z, without Ctrl. | |
+| K7 | **In a game.** Load a game with the same mods: K2 to K5 from the pause menu's options, and the key does what the page says in the game. Also change the key, then close the menu with Esc without Back, and open Options again: the saved key. | |
+| K8 | **Item Stats Expanded.** With the game closed, save other keys for it: in the profile's `Lua\ModOptions.ini`, set the lines `keybind\|ItemStatsExpanded\|ShowKey\|37` (K) and `keybind\|ItemStatsExpanded\|HideBonusKey\|36` (J). Start the game: the page shows K and J. Press its Reset to defaults, leave with No, open Options again: K and J, and Clothing Actions' saved key. Press it again and Apply: Left Shift and Left Alt. | |
+| K9 | **Together with the tooltips.** T2 and T4 still pass on the same page. | |
+| K10 | **Unchanged.** The page's other controls behave as with the mod off. | |
+| K11 | **Multiplayer.** On a server with the mods in its mod list: K2 and K3 on a client, in the game. | |
+| K12 | **Repro without the fix, game's keys.** Reishi Balm off, main menu. Change Sneak to a key nothing uses, leave with No, open Options again: the page still shows the changed key. Change another option and Apply, restart the game: it was saved. Set it back and Apply. | |
+| K13 | **No, game's keys.** Reishi Balm on. Change Sneak to a key nothing uses, and Aim to Ctrl and another, leave with No, open Options again: both saved keys, and the text of the tick box under Aim names the saved key. Change another option and Apply, restart the game: still the saved keys. | |
+| K14 | **Apply, game's keys.** Change Sneak and Apply: the new key on the page, in the game, and after a restart. Change it again and leave with No: the applied key. Then the same with Accept, and with Back and Yes. Set it back. | |
+| K15 | **A key that's taken.** Change Clothing Actions' key to the one Sneak has, and choose Assign No Key in the "already assigned" dialog: Sneak has no key. Leave with No, open Options again: both have their saved keys. In a game, both do what they did before. | |
+| K16 | **In a game, game's keys.** K13 and K14 from the pause menu's options. The other controls on the page behave as with the mod off. | |
+
 ## Sandbox options
 
 - Each case changes one option and restarts: "Apply Changes" in the debug menu doesn't reliably apply sandbox changes
@@ -196,19 +228,20 @@ that's what the in-game cases are for.
 
 | # | Case | Last run |
 |---|---|---|
-| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with ten options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: zombie death splat on hit in multiplayer", "Fix: fluid left over after transferring", "Tweak: walk through the Advanced Forge's bucket", "Fix: eating all of a partly eaten item", "Fix: missing tooltips in Options > Mods". Each shows its tooltip on hover. | |
+| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with eleven options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: zombie death splat on hit in multiplayer", "Fix: fluid left over after transferring", "Tweak: walk through the Advanced Forge's bucket", "Fix: eating all of a partly eaten item", "Fix: missing tooltips in Options > Mods", "Fix: canceled key changes in Options". Each shows its tooltip on hover. | |
 | O2 | **Aim toggle off.** Untick the aim toggle option: right-click held for 1 s and released leaves the character aiming (vanilla, as in A1). | |
 | O3 | **Seasoning fix off.** Untick "list each seasoning once": one "Salt (Spice)" entry per shaker, next to each other, and all seasoning entries still come after the vegetables. | |
 | O4 | **Seasonings last off.** Untick that tweak only: one entry per seasoning, in one alphabetical list with the vegetables. | |
 | O8 | **Alphabetical off.** Untick that tweak only: vegetables first, then seasonings, each group in the same order as with the mod off. Then untick seasonings last too: the same order as with the mod off, but each seasoning listed once. | |
 | O9 | **Poison warning off.** Untick "mark known poison" only: S18's mushrooms show one entry with no mark, as in vanilla. | |
-| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, F2, G2, P2, T8), and the save's sandbox settings show the page with all ten ticked. | |
+| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, F2, G2, P2, T8, K7, K16), and the save's sandbox settings show the page with all eleven ticked. | |
 | O7 | **Multiplayer.** `SeasoningsLast = false` in the server's `servertest_SandboxVars.lua`: a client sees each seasoning once, mixed with the vegetables. Set it back to `true`: seasonings last again. | |
 | O10 | **Death effects off.** `DeathEffects = false` in the server's `servertest_SandboxVars.lua`: kills on a client play on landing, as in D1. Set it back to `true`: on contact again (D2). | |
 | O11 | **Fluid transfer fix off.** Untick "fluid left over after transferring": F1's 330 ml and 3 ml leftover come back with the mod on. | |
 | O12 | **Forge bucket off, then on, one session.** Load a save with the option on (G2), quit to the main menu, load another save with it off without restarting the game: the bucket blocks (G1). Back to the first save: walkable again. | |
 | O13 | **Partly eaten fix off.** Untick "eating all of a partly eaten item": P2's eat takes a full jar's time, and P3's eats the whole jar, as in P1. | |
 | O14 | **Mod option tooltips off.** Untick "missing tooltips in Options > Mods" and load the save: in the game, the slider and the combo box show no tooltip (T1), and the Shift hint still shows. Quit to the main menu: both show theirs again (T2, T4). | |
+| O15 | **Key cancel off.** Untick "canceled key changes in Options" and load the save: in the game, K1's and K12's changed keys stay on the page after No. Quit to the main menu: K2 and K13 pass again. | |
 
 ## All
 
