@@ -18,6 +18,8 @@ Bug fixes:
   left in a container can be poured out.
 - [Partly eaten](#partly-eaten): **Eat > All** on a partly eaten item takes as long as eating what's left, and
   stopping it partway eats part of what's left, not all of it.
+- [Mod option tooltips](#mod-option-tooltips): sliders and combo boxes in **Options > Mods** show the tooltips their
+  mods gave them.
 
 Gameplay tweaks:
 
@@ -48,6 +50,7 @@ the game (or server) after changing one.
 | Fix: fluid left over after transferring | `FluidTransfer` | [Fluid transfer](#fluid-transfer) |
 | Tweak: walk through the Advanced Forge's bucket | `ForgeBucket` | [Forge bucket](#forge-bucket) |
 | Fix: eating all of a partly eaten item | `PartlyEaten` | [Partly eaten](#partly-eaten) |
+| Fix: missing tooltips in Options > Mods | `ModOptionTooltips` | [Mod option tooltips](#mod-option-tooltips) |
 
 Another mod can also turn them off in Lua, whatever the sandbox options say:
 
@@ -61,6 +64,7 @@ ReishiBalm.DeathEffects.enabled = false
 ReishiBalm.FluidTransfer.enabled = false
 ReishiBalm.ForgeBucket.enabled = false             -- read when a world loads
 ReishiBalm.PartlyEaten.enabled = false
+ReishiBalm.ModOptionTooltips.enabled = false
 ```
 
 ## Aim toggle
@@ -318,6 +322,37 @@ single player, where `stop()` calls `serverStop`. The wrapper of `new` keeps van
 multiplayer the game sends the action's fields named after them to the server. Actions derived from
 `ISEatFoodAction` (other mods' eat actions) get the fix as long as they call or inherit its `new` and `serverStop`.
 
+## Mod option tooltips
+
+### The bug
+
+Mods add their options to **Options > Mods** through `PZAPI.ModOptions`. `addSlider` and `addComboBox` take a tooltip
+and store it, as the other controls do, but `MainOptions:addModOptionsPanel`, which builds the page, never passes it
+on for those two. Tick boxes, text entries, color pickers, buttons, and key binds show theirs. A slider only shows
+vanilla's own hint, 'Hold "Shift" key to increase step size.', over its arrow buttons (checked against build 27379912).
+
+### The fix
+
+`ModOptionTooltips.lua` wraps `addModOptionsPanel`. Once vanilla has built the page, each slider and combo box whose
+option has a tooltip shows it on hover, with the same look as a tick box's. It works for every mod that uses the
+vanilla API, with no change to those mods.
+
+- **Combo box:** vanilla's combo box can already draw tooltips, so the fix only gives it the text.
+- **Slider:** the tooltip shows over the slider, except over the arrow buttons, where vanilla's hint shows as before.
+  The two never show at once.
+
+Only the controls of that page change: sliders and combo boxes elsewhere, and vanilla's own option pages, stay as they
+are. Options without a tooltip do too, and so does a control that already has a tooltip from the game or another mod.
+
+The tooltip goes away when the mouse leaves the control, the page scrolls, or the screen closes. The game stops
+drawing a control that's scrolled out of the page, so a tooltip hidden only by its control's code could stay up; these
+check for themselves. Tick boxes keep vanilla's behavior.
+
+The game builds the page for the main menu and again when a game starts. There are no sandbox settings in the main
+menu, so the fix is always on there, as long as the mod is enabled in the player's own mod list. In a game, the sandbox
+option decides. If something in the fix fails, the page still opens, without the tooltip in question, and the console
+says so.
+
 ## Retired fixes
 
 Fixes are removed once the game fixes their bug.
@@ -341,7 +376,8 @@ against them. The fluid transfer tests load the game's own `ISFluidTransferUI.lu
 from the install (found through pz-tools, or `-GameDir`); without it they use a model of the bug. The forge bucket
 tests check the sprite flags against a stub of the game's sprite manager. The partly eaten tests load the game's own
 `ISEatFoodAction.lua` (without it, a model of it) with a model of `IsoGameCharacter.Eat` from the
-bytecode.
+bytecode. The mod option tooltip tests build and draw the page with the game's own `MainOptions.lua`, `ModOptions.lua`
+and controls, on a model of the Java side of the UI; without the install they're skipped.
 
 ## Contributing
 

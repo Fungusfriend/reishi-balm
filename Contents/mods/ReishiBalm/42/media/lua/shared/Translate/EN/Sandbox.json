@@ -17,5 +17,7 @@
     "Sandbox_ReishiBalm_ForgeBucket": "Tweak: walk through the Advanced Forge's bucket",
     "Sandbox_ReishiBalm_ForgeBucket_tooltip": "Gameplay tweak, not a bug fix. Characters can walk through the bucket at the end of the Advanced Forge, on forges already built too. Zombies can as well. Takes effect when the game is loaded. Off: vanilla, where the bucket blocks the way.",
     "Sandbox_ReishiBalm_PartlyEaten": "Fix: eating all of a partly eaten item",
-    "Sandbox_ReishiBalm_PartlyEaten_tooltip": "Bug fix. Eat > All on a partly eaten item (or a mod's eat of more than is left) counts only what's left: eating half a can takes as long as eating half a can, and stopping partway eats that share of what's left. Off: vanilla, which counts it as a whole item: it takes as long as a full can, and stopping halfway through half a can eats all of it."
+    "Sandbox_ReishiBalm_PartlyEaten_tooltip": "Bug fix. Eat > All on a partly eaten item (or a mod's eat of more than is left) counts only what's left: eating half a can takes as long as eating half a can, and stopping partway eats that share of what's left. Off: vanilla, which counts it as a whole item: it takes as long as a full can, and stopping halfway through half a can eats all of it.",
+    "Sandbox_ReishiBalm_ModOptionTooltips": "Fix: missing tooltips in Options > Mods",
+    "Sandbox_ReishiBalm_ModOptionTooltips_tooltip": "Bug fix. On the Mods page of the options screen, sliders and combo boxes show the tooltip their mod gave them when you hover over them, as tick boxes do. Applies during a game; in the main menu the fix is always on. Off: vanilla, where those tooltips never show."
 }

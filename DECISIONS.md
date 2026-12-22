@@ -393,3 +393,26 @@ text, so an emoji or added word would break links to the entry.
   their own time in `new`, which that would overwrite).
 - **By:** Fungusfriend (scale the selected amount); Claude (the wrappers, the queued-eat safety net, the rename and
   the rejected option for queued eats), not yet reviewed by Fungusfriend
+
+### Mod option tooltips fix: sliders and combo boxes in Options > Mods show their tooltips
+
+- **Date:** 2026-12-21
+- **Decision:** A bug fix (`client/ReishiBalm/ModOptionTooltips.lua`) wraps `MainOptions:addModOptionsPanel` and works
+  on the finished page: each slider and combo box whose option has a tooltip shows it, for every mod that uses
+  `PZAPI.ModOptions`. The combo box's `getOptionTooltip` returns the text and vanilla draws it; the slider's `render`
+  shows an `ISToolTip` except over the arrows, where vanilla's Shift hint stays. Only the page's own controls change,
+  not their classes. A control that has a tooltip from vanilla or another mod is left alone. The tooltips also check
+  for themselves that the mouse is over their control. Sandbox option `ModOptionTooltips` ("Fix: missing tooltips in
+  Options > Mods"), default on, read when a tooltip would show; Lua flag `ReishiBalm.ModOptionTooltips.enabled`. No
+  mod options of its own. `modversion=` 0.11.0 (MINOR).
+- **Reason:** Vanilla stores these tooltips and never shows them, so mods' help text is lost. Working on the finished
+  page needs no copy of vanilla's code. Reading the sandbox option and the control's own tooltip while hovering, not
+  when the page is built, means the load order of mods doesn't matter, nor whether the sandbox settings are there yet.
+  The game doesn't draw a control that's scrolled out of the page, so its own code can't hide its tooltip then.
+- **Rejected:** A corrected copy of `addModOptionsPanel` (The Indie Stone's code, and other mods wrap it); changing
+  `ISSliderPanel` (used all over the game); setting the slider's `toolTipText` (replaces the Shift hint, and still
+  shows only over the arrows); `setToolTipMap` on the combo box (fixed when the page is built, so it can't follow the
+  sandbox option, and `clear()` drops it).
+- **By:** Fungusfriend (the fix, wrapping the page, keeping the hint over the arrows, leaving set tooltips alone);
+  Claude (`getOptionTooltip` instead of `setToolTipMap`, reading everything while hovering, the scrolled-out check, the
+  option's name), not yet reviewed by Fungusfriend

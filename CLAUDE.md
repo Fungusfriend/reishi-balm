@@ -79,6 +79,23 @@
   empty sprite for an unknown name; the `GroupName` check leaves such a sprite alone.
 - Shared, so the server's zombie collision matches. Zombies pass the bucket too.
 
+### Mod option tooltips (`client\ModOptionTooltips.lua`)
+- Depends on `MainOptions:addModOptionsPanel` leaving each option's control in `option.element` and passing
+  `option.tooltip` on for every type but `slider` and `combobox`; on `PZAPI.ModOptions.Data[i].data` and the options'
+  `type` / `tooltip` fields; on `ISComboBox:prerender` calling `self:getOptionTooltip` and drawing it in
+  `self.tooltipUI`, made only if nil; and on `ISSliderPanel`'s `render`, `toolTip` (its hint, while up),
+  `toolTipText`, `doToolTip`, `stepValue` / `shiftValue`, `doButtons`, `btnLeftDim` and `btnRightDim`. Checked against
+  build 27379912. If vanilla passes either tooltip on, remove that half.
+- Changes only the page's own controls (instance fields), never `ISSliderPanel` or `ISComboBox`. A page is built on
+  `OnMainMenuEnter` and on `OnGameStart`, with new controls each time; the option is read when a tooltip would show.
+- A control with a tooltip of its own (map, entry tooltip, changed `toolTipText`, `tooltip` field) is left alone,
+  checked while hovering, not at build: another mod may set it after this file's wrapper has run.
+- `UIElement.render` skips a control scrolled out of its parent, so its own code can't hide its tooltip. The
+  tooltip's `prerender` checks `control:isMouseOver()` for that. Vanilla's tick boxes don't, and can leave theirs up.
+- Errors: caught per option while building (logged, skipped) and per control while drawing (logged once, then off).
+- `tests/test_mod_option_tooltips.lua` runs the game's own page and controls on a model of `UIElement` /
+  `UIManager`; skipped without the install.
+
 ### Partly eaten (`shared\PartlyEaten.lua`)
 - Depends on `ISEatFoodAction:new` setting `maxTime` from `ISEatFoodAction.getDuration` (base hunger × `percentage`),
   on `serverStop` calling `self:eat(item, progress)`, which passes `self.percentage * progress` (over 0.95 counts as 1)

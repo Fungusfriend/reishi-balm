@@ -10,7 +10,8 @@ Runs every `tests\test_*.lua`. They model vanilla (the aim toggle and the hit an
 bytecode, a reduced evolved-recipe menu) and check each fix against it; the fluid transfer tests load the game's own
 `ISFluidTransferUI.lua` and `ISFluidTransferAction.lua` from the install; the forge bucket tests check the sprite
 flags against a stub sprite manager; the partly eaten tests load the game's own `ISEatFoodAction.lua` with a model of
-`IsoGameCharacter.Eat`. They don't prove the game calls work:
+`IsoGameCharacter.Eat`; the mod option tooltip tests build and draw the game's own Options > Mods page, on a model of
+the Java side of the UI. They don't prove the game calls work:
 that's what the in-game cases are for.
 
 ## Setup
@@ -162,6 +163,31 @@ that's what the in-game cases are for.
 | P9 | **Multiplayer.** Dedicated server with the mod in its mod list. P2, P3 and P4 on a client; then relog: the jar from P3 still has its 12 or so hunger. The server's `console.txt` has the `PartlyEaten` lines (server started with `-Ddebug`). | |
 | P10 | **Snack, Dine, Gorge.** Both mods in the mod list, Snack, Dine, Gorge after Reishi Balm or before it. Half a jar, its Gorge option: takes about half as long as Gorge on a full jar; cancel at half: the jar stays, about half of what was left eaten. Taste still takes its long time and a token bite. In multiplayer too. | |
 
+## Mod option tooltips
+
+- Other mods, enabled together with Reishi Balm:
+  - Sip, Gulp, Chug: sliders with tooltips.
+  - Smarter Storage (Workshop 3290232938), its joypad button option, or P4TidyUpMeister (2769706949), its debug output
+    option: a combo box with a tooltip.
+  - Snack, Dine, Gorge: sliders without tooltips.
+- "The page" is Options > Mods. In the main menu, the mods must be enabled on the Mods screen; in a game, in the
+  save's or server's mod list.
+- Compare with the tooltip of a tick box on the same page (Smarter Storage has some).
+
+| # | Case | Last run |
+|---|---|---|
+| T1 | **Repro without the fix.** Reishi Balm off, main menu. On the page, hover a Sip, Gulp, Chug slider's bar and the combo box: no tooltip. Over the slider's arrows: 'Hold "Shift" key to increase step size.' | |
+| T2 | **Slider, main menu.** Reishi Balm on. Hover the slider's bar: its mod's tooltip, by the mouse, looking like a tick box's. It follows the mouse along the slider. With `-debug`, `console.txt` has `ModOptionTooltips: N slider(s) and combo box(es) given their tooltip`. | |
+| T3 | **Arrows.** Move slowly from the left arrow over the bar to the right arrow and back: vanilla's Shift hint over the arrows, the mod's tooltip over the rest, never both at once. | |
+| T4 | **Combo box, main menu.** Hover the closed combo box: its mod's tooltip. Click it: the tooltip goes away while the list is open. Pick another entry: the tooltip shows again. | |
+| T5 | **Mouse leaves.** From a slider, then from the combo box, move the mouse off quickly in each direction: the tooltip disappears. | |
+| T6 | **Scrolling.** Tooltip up on a slider, then on the combo box: scroll the page with the mouse wheel, without moving the mouse, a step and then far enough that the control leaves the page. The tooltip disappears each time (another control's may show if it's now under the mouse). Also with the control right at the top or bottom edge of the page, scrolled out in one step. | |
+| T7 | **Closing.** Tooltip up on a slider, then on the combo box: press Esc to close the screen. The tooltip goes with it. Open the screen again: it works as before. | |
+| T8 | **In a game.** Load a game with the same mods: T2 to T7 from the pause menu's options. Quit to the main menu: T2 and T4 again. | |
+| T9 | **Controls still work.** Drag a slider, click its arrows (with Shift too), pick a combo box entry, Apply, reopen: the values are kept, as with the mod off. | |
+| T10 | **Unchanged.** Snack, Dine, Gorge's sliders show no tooltip over the bar, and the Shift hint over the arrows. Tick boxes and buttons on the page show theirs as before. The other option pages (Display, Audio and so on) look and behave as with the mod off. | |
+| T11 | **Multiplayer.** On a server with the mods in its mod list: T2 and T4 on a client, in the game. | |
+
 ## Sandbox options
 
 - Each case changes one option and restarts: "Apply Changes" in the debug menu doesn't reliably apply sandbox changes
@@ -170,18 +196,19 @@ that's what the in-game cases are for.
 
 | # | Case | Last run |
 |---|---|---|
-| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with nine options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: zombie death splat on hit in multiplayer", "Fix: fluid left over after transferring", "Tweak: walk through the Advanced Forge's bucket", "Fix: eating all of a partly eaten item". Each shows its tooltip on hover. | |
+| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with ten options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: zombie death splat on hit in multiplayer", "Fix: fluid left over after transferring", "Tweak: walk through the Advanced Forge's bucket", "Fix: eating all of a partly eaten item", "Fix: missing tooltips in Options > Mods". Each shows its tooltip on hover. | |
 | O2 | **Aim toggle off.** Untick the aim toggle option: right-click held for 1 s and released leaves the character aiming (vanilla, as in A1). | |
 | O3 | **Seasoning fix off.** Untick "list each seasoning once": one "Salt (Spice)" entry per shaker, next to each other, and all seasoning entries still come after the vegetables. | |
 | O4 | **Seasonings last off.** Untick that tweak only: one entry per seasoning, in one alphabetical list with the vegetables. | |
 | O8 | **Alphabetical off.** Untick that tweak only: vegetables first, then seasonings, each group in the same order as with the mod off. Then untick seasonings last too: the same order as with the mod off, but each seasoning listed once. | |
 | O9 | **Poison warning off.** Untick "mark known poison" only: S18's mushrooms show one entry with no mark, as in vanilla. | |
-| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, F2, G2, P2), and the save's sandbox settings show the page with all nine ticked. | |
+| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, F2, G2, P2, T8), and the save's sandbox settings show the page with all ten ticked. | |
 | O7 | **Multiplayer.** `SeasoningsLast = false` in the server's `servertest_SandboxVars.lua`: a client sees each seasoning once, mixed with the vegetables. Set it back to `true`: seasonings last again. | |
 | O10 | **Death effects off.** `DeathEffects = false` in the server's `servertest_SandboxVars.lua`: kills on a client play on landing, as in D1. Set it back to `true`: on contact again (D2). | |
 | O11 | **Fluid transfer fix off.** Untick "fluid left over after transferring": F1's 330 ml and 3 ml leftover come back with the mod on. | |
 | O12 | **Forge bucket off, then on, one session.** Load a save with the option on (G2), quit to the main menu, load another save with it off without restarting the game: the bucket blocks (G1). Back to the first save: walkable again. | |
 | O13 | **Partly eaten fix off.** Untick "eating all of a partly eaten item": P2's eat takes a full jar's time, and P3's eats the whole jar, as in P1. | |
+| O14 | **Mod option tooltips off.** Untick "missing tooltips in Options > Mods" and load the save: in the game, the slider and the combo box show no tooltip (T1), and the Shift hint still shows. Quit to the main menu: both show theirs again (T2, T4). | |
 
 ## All
 

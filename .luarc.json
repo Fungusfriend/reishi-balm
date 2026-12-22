@@ -15,7 +15,10 @@
         "ISFluidTransferUI",
         "ISInventoryPaneContextMenu",
         "isKeyDown",
+        "ISToolTip",
+        "MainOptions",
         "Perks",
+        "PZAPI",
         "SandboxVars"
     ]
 }
