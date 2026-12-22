@@ -19,5 +19,7 @@
     "Sandbox_ReishiBalm_PartlyEaten": "Fix: eating all of a partly eaten item",
     "Sandbox_ReishiBalm_PartlyEaten_tooltip": "Bug fix. Eat > All on a partly eaten item (or a mod's eat of more than is left) counts only what's left: eating half a can takes as long as eating half a can, and stopping partway eats that share of what's left. Off: vanilla, which counts it as a whole item: it takes as long as a full can, and stopping halfway through half a can eats all of it.",
     "Sandbox_ReishiBalm_ModOptionTooltips": "Fix: missing tooltips in Options > Mods",
-    "Sandbox_ReishiBalm_ModOptionTooltips_tooltip": "Bug fix. On the Mods page of the options screen, sliders and combo boxes show the tooltip their mod gave them when you hover over them, as tick boxes do. Applies during a game; in the main menu the fix is always on. Off: vanilla, where those tooltips never show."
+    "Sandbox_ReishiBalm_ModOptionTooltips_tooltip": "Bug fix. On the Mods page of the options screen, sliders and combo boxes show the tooltip their mod gave them when you hover over them, as tick boxes do. Applies during a game; in the main menu the fix is always on. Off: vanilla, where those tooltips never show.",
+    "Sandbox_ReishiBalm_KeyCancel": "Fix: canceled key changes in Options",
+    "Sandbox_ReishiBalm_KeyCancel_tooltip": "Bug fix. On the Key Bindings and Mods pages of the options screen, a key you change goes back to the saved one if you leave without applying. Applies during a game; in the main menu the fix is always on. Off: vanilla, where the changed key stays on the page and is saved the next time you apply anything."
 }

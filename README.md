@@ -20,6 +20,8 @@ Bug fixes:
   stopping it partway eats part of what's left, not all of it.
 - [Mod option tooltips](#mod-option-tooltips): sliders and combo boxes in **Options > Mods** show the tooltips their
   mods gave them.
+- [Key cancel](#key-cancel): a key changed in the options, the game's own or a mod's, goes back to the saved one when
+  you leave without applying, instead of being saved the next time you apply something.
 
 Gameplay tweaks:
 
@@ -51,6 +53,7 @@ the game (or server) after changing one.
 | Tweak: walk through the Advanced Forge's bucket | `ForgeBucket` | [Forge bucket](#forge-bucket) |
 | Fix: eating all of a partly eaten item | `PartlyEaten` | [Partly eaten](#partly-eaten) |
 | Fix: missing tooltips in Options > Mods | `ModOptionTooltips` | [Mod option tooltips](#mod-option-tooltips) |
+| Fix: canceled key changes in Options | `KeyCancel` | [Key cancel](#key-cancel) |
 
 Another mod can also turn them off in Lua, whatever the sandbox options say:
 
@@ -65,6 +68,7 @@ ReishiBalm.FluidTransfer.enabled = false
 ReishiBalm.ForgeBucket.enabled = false             -- read when a world loads
 ReishiBalm.PartlyEaten.enabled = false
 ReishiBalm.ModOptionTooltips.enabled = false
+ReishiBalm.KeyCancel.enabled = false
 ```
 
 ## Aim toggle
@@ -353,6 +357,37 @@ menu, so the fix is always on there, as long as the mod is enabled in the player
 option decides. If something in the fix fails, the page still opens, without the tooltip in question, and the console
 says so.
 
+## Key cancel
+
+### The bug
+
+Change one of the game's keys in **Options > Key Bindings**, or a mod's in **Options > Mods**, click Back, and answer No
+to "Options were changed. Apply the changes?". When the screen opens again, every other control is back to its saved
+value, but the key bind still shows the changed key, and the next Apply (or Accept, which doesn't need a change) saves
+it.
+
+Each other control that holds a value has a `GameOption` in the screen's `gameOptions`, which puts the saved value back
+when the screen opens (`toUI`). For key binds, `MainOptions:addKeybindingPanel` and `addModOptionsPanel` add none, and
+`MainOptions.saveKeys` and `PZAPI.ModOptions:save` read the keys from the page (checked against build 27379912).
+
+### The fix
+
+`KeyCancel.lua` wraps those two page builders. Once vanilla has built a page, its key binds are added to one more
+`GameOption`, which puts the saved keys back on the page, and on their buttons: on No (`restoreOriginalValue`), and when
+the screen opens (`toUI`). Saving the keys stays vanilla's.
+
+- **Mods' keys:** it works for every mod that uses the vanilla API (`PZAPI.ModOptions`' `addKeyBind`), with no change to
+  those mods, and next to a mod that does the same for its own keys (Item Stats Expanded).
+- **The game's keys:** also any key that a mod adds to the Key Bindings page. The saved key is the one the page was
+  built with, or had at the last Apply.
+- **Shift, Ctrl, and Alt** pressed with a key go back too. Vanilla's mod options save a key without them, but show them
+  on the page until it's built again, so for mods' keys the fix puts back what the page showed when it was built or
+  last applied.
+- If you give a key bind a key that another one uses, and clear the other, No puts both back.
+- As with the [tooltips](#mod-option-tooltips), the page is built for the main menu and again when a game starts, and
+  the fix is always on in the main menu, as long as the mod is enabled in the player's own mod list. In a game, the
+  sandbox option decides. If something in the fix fails, the page still opens, and the console says so.
+
 ## Retired fixes
 
 Fixes are removed once the game fixes their bug.
@@ -377,7 +412,8 @@ from the install (found through pz-tools, or `-GameDir`); without it they use a 
 tests check the sprite flags against a stub of the game's sprite manager. The partly eaten tests load the game's own
 `ISEatFoodAction.lua` (without it, a model of it) with a model of `IsoGameCharacter.Eat` from the
 bytecode. The mod option tooltip tests build and draw the page with the game's own `MainOptions.lua`, `ModOptions.lua`,
-and controls, on a model of the Java side of the UI; without the install they're skipped.
+and controls, on a model of the Java side of the UI; without the install they're skipped. The key cancel tests
+change, drop, and apply keys with the game's own options screen and key dialogs; they're skipped without it too.
 
 ## Contributing
 

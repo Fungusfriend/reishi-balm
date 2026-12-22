@@ -96,6 +96,29 @@
 - `tests/test_mod_option_tooltips.lua` runs the game's own page and controls on a model of `UIElement` /
   `UIManager`; skipped without the install.
 
+### Key cancel (`client\KeyCancel.lua`)
+- Depends on `MainOptions:addKeybindingPanel` and `addModOptionsPanel` adding no `GameOption` for a key bind; on each
+  key bind being an entry of `MainOptions.keyText` (`keyCode`, `shift`, `ctrl`, `alt`, `btn`, `txt`; a heading has
+  `value` instead, a mod's has `isModBind`), which for a mod's is also `option.element`; on `option.key` being a mod's
+  saved key; on `saveKeys` and `PZAPI.ModOptions:save` reading `keyCode`; on `MainOptions:apply` calling
+  `gameOptions:apply()` before that second save and `gameOptions:toUI()` after it; and on `GameOptions` calling every
+  entry's `toUI` (screen opened), `restoreOriginalValue` (No), and `apply`. Checked against build 27379912. If vanilla
+  gives key binds a `GameOption`, remove the fix.
+- One entry per screen (`KeyCancel.ENTRY`), with the key binds of both pages. The Key Bindings page has its own
+  wrap because the Mods page is only built when a mod has options.
+- `apply` remembers what's on the page, also while the fix is off: the game's keys have no other record on the Lua
+  side that's up to date (`MainOptions.keys` is only read again on Back), and vanilla doesn't save a mod key's
+  modifiers. Don't read the game's keys from `getCore():getKey`: the tutorial (`Steps.lua`) and lockpicking mods
+  change them there for a while, and the page would show those and the next Apply save them.
+- The tick boxes that name a key (Aim, Run, Sprint) need nothing: their own `toUI` rewrites the text.
+- Item Stats Expanded adds an entry of its own for its two keys once its Reset to defaults is pressed. Either can run
+  first: each does nothing if the saved key is already back, and this one also puts the modifiers back.
+- A key bind whose name is a translation key (`addKeyBind(id, "UI_...")`) can't be rebound in vanilla:
+  `keyPressHandler` compares the untranslated name with the label's translated one, finds nothing, and throws. Not
+  fixed here; use a mod that passes plain or already translated text for the in-game cases.
+- `tests/test_key_cancel.lua` runs the game's own screen, dialogs, key loading and saving, and `ModOptions`; skipped
+  without the install.
+
 ### Partly eaten (`shared\PartlyEaten.lua`)
 - Depends on `ISEatFoodAction:new` setting `maxTime` from `ISEatFoodAction.getDuration` (base hunger × `percentage`),
   on `serverStop` calling `self:eat(item, progress)`, which passes `self.percentage * progress` (over 0.95 counts as 1)

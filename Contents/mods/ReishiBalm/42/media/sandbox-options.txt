@@ -79,3 +79,11 @@ option ReishiBalm.ModOptionTooltips
     page = ReishiBalm,
     translation = ReishiBalm_ModOptionTooltips,
 }
+
+option ReishiBalm.KeyCancel
+{
+    type = boolean,
+    default = true,
+    page = ReishiBalm,
+    translation = ReishiBalm_KeyCancel,
+}
