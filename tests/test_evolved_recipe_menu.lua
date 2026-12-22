@@ -413,7 +413,7 @@ local poisonFirst = { veg({ use = 2, poison = true }), veg({ use = 2 }) }
 m = build({ recipe("Stew", poisonFirst, nil, true) })[1]
 check("skipped: clean added, listed first", m.numOptions == 4 and m.options[2].param2 == poisonFirst[2]
     and tip(m.options[2]) == "" and m.options[3].param2 == poisonFirst[1] and tip(m.options[3]) == WARNING)
--- Many copies: one entry per type, amount and known poison, the first of each in vanilla's order (then sorted).
+-- Many copies: one entry per type, amount, and known poison, the first of each in vanilla's order (then sorted).
 local many = { veg({ use = 2 }), veg({ use = 2, poison = true }), veg({ use = 2 }), veg({ use = 2, poison = true }),
     veg({ use = 3, poison = true }), veg({ use = 3 }) }
 m = build({ recipe("Stew", many, nil, true) })[1]

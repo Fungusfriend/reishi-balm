@@ -3,7 +3,7 @@
 
 -- Offline tests for the partly eaten fix: LuaJIT with stubs for the game API. Run tests/run-tests.ps1.
 -- With the game's media/lua path as arg[2], they load the game's own ISEatFoodAction.lua (from the install, not from
--- this repo) and run the fix through it. Without it, a model of vanilla's new, getDuration, serverStop, eat and
+-- this repo) and run the fix through it. Without it, a model of vanilla's new, getDuration, serverStop, eat, and
 -- complete stands in.
 -- Either way, IsoGameCharacter.Eat is a model of the Java (build 27379912): what each case eats is worked out the
 -- way the game does, not that the game does it, which is TESTING.md's job.

@@ -112,7 +112,7 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-09
 - **Decision:** Entries count as duplicates only when they look the same: same item type, label, availability
-  (greyed out or not) and tooltip. The game's labels include the freshness stage, so fresh, stale, rotten and frozen
+  (greyed out or not), and tooltip. The game's labels include the freshness stage, so fresh, stale, rotten, and frozen
   copies of a seasoning keep separate entries.
 - **Reason:** Merging them would hide which stage the player is adding.
 - **Rejected:** Merging every copy of a seasoning into one entry, whatever its stage.
@@ -201,7 +201,7 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-13
 - **Decision:** Each fix and tweak gets a boolean sandbox option, default on: `AimToggle`, `SeasoningDuplicates`,
-  `SeasoningsLast` and `ReloadSpeed` on a "Reishi Balm" page, named `Fix: ...` or `Tweak: ...`. The mod's
+  `SeasoningsLast`, and `ReloadSpeed` on a "Reishi Balm" page, named `Fix: ...` or `Tweak: ...`. The mod's
   descriptions (README, Workshop page, `mod.info`) say it holds small gameplay tweaks as well as bug fixes, and the
   README lists them separately. Seasonings last is a tweak; the other three are bug fixes. The Lua `enabled` flags
   stay, for other mods.
@@ -257,7 +257,7 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-13
 - **Decision:** With the poison warning on, after vanilla builds the evolved recipe menu, the mod adds one entry for
-  each type, amount and known poison that vanilla's per-type deduplication of non-seasonings skipped, through the
+  each type, amount, and known poison that vanilla's per-type deduplication of non-seasonings skipped, through the
   global `addItemInEvoRecipe`. It uses the item list vanilla fetched (kept from `getEvoItemCategories`) instead of
   fetching it again, and a copy of vanilla's amount text code in its own not-GPL file, `SeasoningMenuVanilla.lua`.
   Debug mode logs the build times and what a re-fetch would cost.
@@ -273,7 +273,7 @@ text, so an emoji or added word would break links to the entry.
 ### Reload fix retired
 
 - **Date:** 2026-12-14
-- **Decision:** Remove the reload speed fix (`ReloadSpeed.lua`, `ReloadSpeedVanilla.lua`, its tests and in-game
+- **Decision:** Remove the reload speed fix (`ReloadSpeed.lua`, `ReloadSpeedVanilla.lua`, its tests, and in-game
   cases) and its `ReloadSpeed` sandbox option, and bump `modversion=` to 0.6.0 (MINOR).
 - **Reason:** Vanilla 42.23.0 fixed the bug: `ISReloadWeaponAction.setReloadSpeed` now checks that an ammo strap is
   worn before reading its name, and the fix's load-time probe already left vanilla in place. CLAUDE.md: when vanilla
@@ -363,7 +363,7 @@ text, so an emoji or added word would break links to the entry.
   `modversion=` 0.10.0 (MINOR).
 - **Reason:** Found testing Snack, Dine, Gorge (case 9, cancel mid-bite): its Gorge option, like vanilla's All,
   passes 1 to finish an item, and on cancel vanilla counts the share against the whole item, which can be all of
-  what's left. Fixing it in vanilla's action covers All, Gorge and any other caller that asks for more than is left,
+  what's left. Fixing it in vanilla's action covers All, Gorge, and any other caller that asks for more than is left,
   and subclasses of `ISEatFoodAction` that don't replace `serverStop`. Scaling only the canceled amount changes only
   the buggy behavior, as Reishi Balm's bug fixes do.
 - **Rejected:** Fixing it in Snack, Dine, Gorge (it's vanilla's bug; that mod records it as known vanilla behavior);
@@ -391,7 +391,7 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** Scaling only the canceled amount (the superseded entry), which left the eating time counting the
   whole item; working the time out again when a queued eat starts (subclasses such as Snack, Dine, Gorge's Taste set
   their own time in `new`, which that would overwrite).
-- **By:** Fungusfriend (scale the selected amount); Claude (the wrappers, the queued-eat safety net, the rename and
+- **By:** Fungusfriend (scale the selected amount); Claude (the wrappers, the queued-eat safety net, the rename, and
   the rejected option for queued eats), not yet reviewed by Fungusfriend
 
 ### Mod option tooltips fix: sliders and combo boxes in Options > Mods show their tooltips
