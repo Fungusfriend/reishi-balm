@@ -22,6 +22,8 @@ Bug fixes:
   mods gave them.
 - [Key cancel](#key-cancel): a key changed in the options, the game's own or a mod's, goes back to the saved one when
   you leave without applying, instead of being saved the next time you apply something.
+- [Picked furniture](#picked-furniture): of several radios, lamps, or other one-tile furniture that look the same, the
+  one you picked is the one that's placed, and rotating one doesn't swap it for one you carry.
 
 Gameplay tweaks:
 
@@ -54,6 +56,7 @@ the game (or server) after changing one.
 | Fix: eating all of a partly eaten item | `PartlyEaten` | [Partly eaten](#partly-eaten) |
 | Fix: missing tooltips in Options > Mods | `ModOptionTooltips` | [Mod option tooltips](#mod-option-tooltips) |
 | Fix: canceled key changes in Options | `KeyCancel` | [Key cancel](#key-cancel) |
+| Fix: placing the picked furniture | `PickedFurniture` | [Picked furniture](#picked-furniture) |
 
 Another mod can also turn them off in Lua, whatever the sandbox options say:
 
@@ -69,6 +72,7 @@ ReishiBalm.ForgeBucket.enabled = false             -- read when a world loads
 ReishiBalm.PartlyEaten.enabled = false
 ReishiBalm.ModOptionTooltips.enabled = false
 ReishiBalm.KeyCancel.enabled = false
+ReishiBalm.PickedFurniture.enabled = false
 ```
 
 ## Aim toggle
@@ -388,6 +392,37 @@ the screen opens (`toUI`). Saving the keys stays vanilla's.
   the fix is always on in the main menu, as long as the mod is enabled in the player's own mod list. In a game, the
   sandbox option decides. If something in the fix fails, the page still opens, and the console says so.
 
+## Picked furniture
+
+### The bug
+
+Carry several radios that look the same, right-click one, and pick **Install furniture**: another one may be placed.
+To place a one-tile piece of furniture, vanilla takes the first item in the inventory with the same world sprite
+(`ISMoveableSpriteProps:findInInventory`), whatever its channel, volume, or presets, and whichever one was picked. The
+same goes for anything else that keeps something of its own when it's picked up: a TV, a lamp's bulb and battery, a
+mannequin's pose and clothes, a broken oven, a renamed or locked crate, or what a mod keeps in the item's mod data.
+Checked against build 27379912:
+
+- **Right-click, or dragging out of the inventory:** the furniture cursor looks the item up by its sprite, so it shows
+  the first one that looks the same.
+- **R (Rotate Building):** it goes through every item, but each time the mouse gets to another square, the cursor makes
+  its list again and goes to the last one that looks the same.
+- **Placing:** the action carries an item, but searches the inventory again by sprite when it finishes.
+- **Rotating:** the furniture is picked up and placed again, which can place one that you carry and keep the other.
+
+### The fix
+
+`PickedFurnitureCursor.lua` keeps the cursor on the picked item: it remembers the one it shows, by ID, and goes back to
+it in each new list. R still goes to the next one. `PickedFurniture.lua` makes `findInInventory` return that item while
+`ISMoveablesAction` places it, and the item that was just picked up while `rotateMoveable` runs. The rest stays
+vanilla's.
+
+- In multiplayer, the server places the furniture, so the fix runs there too. The action already sends its item.
+- If the picked item is gone by the time the action finishes, or is in a hand, nothing is placed, rather than another
+  one.
+- **Several tiles:** left to vanilla, which finds those items by name, with other code.
+- The cursor's panel still doesn't say which of the items it shows, other than by its position in R's order.
+
 ## Retired fixes
 
 Fixes are removed once the game fixes their bug.
@@ -413,7 +448,8 @@ tests check the sprite flags against a stub of the game's sprite manager. The pa
 `ISEatFoodAction.lua` (without it, a model of it) with a model of `IsoGameCharacter.Eat` from the
 bytecode. The mod option tooltip tests build and draw the page with the game's own `MainOptions.lua`, `ModOptions.lua`,
 and controls, on a model of the Java side of the UI; without the install they're skipped. The key cancel tests
-change, drop, and apply keys with the game's own options screen and key dialogs; they're skipped without it too.
+change, drop, and apply keys with the game's own options screen and key dialogs; they're skipped without it too, and
+so are the picked furniture tests, which use the game's own furniture cursor, placing action, and item search.
 
 ## Contributing
 

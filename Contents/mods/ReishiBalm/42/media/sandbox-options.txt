@@ -87,3 +87,11 @@ option ReishiBalm.KeyCancel
     page = ReishiBalm,
     translation = ReishiBalm_KeyCancel,
 }
+
+option ReishiBalm.PickedFurniture
+{
+    type = boolean,
+    default = true,
+    page = ReishiBalm,
+    translation = ReishiBalm_PickedFurniture,
+}
