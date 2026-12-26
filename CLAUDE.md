@@ -7,7 +7,7 @@
   each under `ReishiBalm.<Fix>` with its own `enabled` flag, its own README section, and its own `TESTING.md` cases. A
   tweak tied to a fix can share its file (seasonings last, alphabetical order, and poison warning in
   `EvolvedRecipeMenu.lua`, with the seasoning menu fix). Client-only fixes go in `client`; a fix for code the server
-  also runs goes in `shared`.
+  also runs goes in `shared`; a wrapper of vanilla code from its `server` folder (cursors) goes in `server`.
 - Each fix and tweak has a boolean sandbox option, default on (`media\sandbox-options.txt`, English text in
   `Translate\EN\Sandbox.json`, names prefixed `Fix:` or `Tweak:`), read through `ReishiBalm.optionOn(<name>)` on every
   call, never cached at load (except forge bucket, below, which acts only at load). `tests\test_options.lua` checks
@@ -118,6 +118,26 @@
   fixed here; use a mod that passes plain or already translated text for the in-game cases.
 - `tests/test_key_cancel.lua` runs the game's own screen, dialogs, key loading and saving, and `ModOptions`; skipped
   without the install.
+
+### Picked furniture (`shared\PickedFurniture.lua`, `server\PickedFurnitureCursor.lua`)
+- Depends on `ISMoveableSpriteProps`: `placeMoveable` finding one-tile items with `findInInventory` (first match by
+  world sprite), `rotateMoveable` calling `pickUpMoveable`, then `placeMoveable`, and `pickUpMoveableInternal` returning
+  the item; on `ISMoveablesAction` keeping `item` (a parameter of `new`, so it reaches the server by container and ID)
+  and `complete` ignoring it; and on `ISMoveableCursor`: `create` asking `findInInventory` for the action's item,
+  `getInventoryObjectList` (entries with `object`; clears `tryInitialInvItem`), `objectIndex`, `objectListCache`,
+  `cacheInvObjectSprite`, and `rotateKey` adding 1 to `objectIndex`. Checked against build 27379912. If `complete`
+  places `self.item`, remove the fix.
+- The cursor's half is in `server` because vanilla's cursor is: that folder loads after `shared` and `client`, on
+  clients too. Requiring the cursor from `client` would load it early.
+- One tile means that the world sprite has no sprite grid (`isOneTile`). Items of several tiles go through
+  `findInInventoryMultiSprite`, by name. Not covered.
+- One click, one action: `walkToAndEquip` clears the queue, so two queued placements never share an item.
+- Items are compared by ID: the server's item is another object. `getItemById` also looks in bags, so `inInventory`
+  checks the container.
+- `TransactionProcessor`'s `placeMoveable` has no picked item set, so it keeps vanilla's pick.
+- Item Personalization leaves this bug to this mod (names and markings stay on their own radio either way).
+- `tests/test_picked_furniture.lua` runs the game's own cursor, action, and search on models of `new`,
+  `placeMoveableInternal`, and `pickUpMoveableInternal`; skipped without the install.
 
 ### Partly eaten (`shared\PartlyEaten.lua`)
 - Depends on `ISEatFoodAction:new` setting `maxTime` from `ISEatFoodAction.getDuration` (base hunger × `percentage`),

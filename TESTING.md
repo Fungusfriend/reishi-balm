@@ -11,7 +11,8 @@ bytecode, a reduced evolved-recipe menu) and check each fix against it; the flui
 `ISFluidTransferUI.lua` and `ISFluidTransferAction.lua` from the install; the forge bucket tests check the sprite
 flags against a stub sprite manager; the partly eaten tests load the game's own `ISEatFoodAction.lua` with a model of
 `IsoGameCharacter.Eat`; the mod option tooltip tests build and draw the game's own Options > Mods page, on a model of
-the Java side of the UI; the key cancel tests use the game's own options screen and key dialogs. They don't prove
+the Java side of the UI; the key cancel tests use the game's own options screen and key dialogs; the picked furniture
+tests use the game's own furniture cursor and placing action. They don't prove
 the game calls work:
 that's what the in-game cases are for.
 
@@ -220,6 +221,28 @@ that's what the in-game cases are for.
 | K15 | **A key that's taken.** Change Clothing Actions' key to the one Sneak has, and choose Assign No Key in the "already assigned" dialog: Sneak has no key. Leave with No, open Options again: both have their saved keys. In a game, both do what they did before. | |
 | K16 | **In a game, game's keys.** K13 and K14 from the pause menu's options. The other controls on the page behave as with the mod off. | |
 
+## Picked furniture
+
+- Three `Base.HamRadio1`, called A, B, and C here: put each on the floor as furniture, set another channel and volume on
+  each, and pick them up in the order A, B, C. Check which is which with Device Options.
+- "Place" means right-click > Install furniture, then click a square. In place mode, R is the Rotate Building key.
+- With `-debug`, `console.txt` has `PickedFurniture: <type> is gone, nothing placed` if a picked item is missing.
+
+| # | Case | Last run |
+|---|---|---|
+| U1 | **Repro without the fix.** Option off (O16). Place C: A is placed. | |
+| U2 | **Right-click.** Option on. Place B, moving the mouse over several squares first. B is placed: its Device Options show its channel and volume. Pick it up, and do the same with A and C. | |
+| U3 | **Drag.** Drag C out of the inventory window onto the ground and click a square: C is placed. | |
+| U4 | **R.** Open the furniture menu's place mode with only the three radios. Move over a few squares, click: note which one is placed, and pick it up. Again, but press R once before moving: another one is placed. Press R twice: the third one. | |
+| U5 | **Rotating.** B placed as furniture, A and C carried. Rotate B: it still has its own channel and volume, and A and C are still in the inventory. | |
+| U6 | **Lamps.** Two of the same table or floor lamp, one with a colored bulb. Place that one: it's the one with the colored bulb. | |
+| U7 | **Mannequins.** Two of the same kind in different clothes. Place each one: it wears its own clothes. | |
+| U8 | **Next one.** Two of the same chair. Place one, and click another square without leaving place mode: the second one is placed. | |
+| U9 | **Gone before it's placed.** Place B on a square some steps away, and drop B from the inventory on the way: the action stops or nothing is placed, and A and C stay in the inventory. No error in `console.txt`. | |
+| U10 | **Unchanged.** Furniture of several tiles (a bed or a couch), a crate, a curtain, and a window: placing, rotating, and picking up work as with the mod off. | |
+| U11 | **Multiplayer.** Dedicated server with the mod in its mod list. U2, U4, and U5 on a client; then relog: each radio still has its own channel and volume. | |
+| U12 | **Item Personalization.** Both mods on. Name the radios `A`, `B`, and `C`, and mark each: U2 and U5, and each radio picked up has its own name and marking. | |
+
 ## Sandbox options
 
 - Each case changes one option and restarts: "Apply Changes" in the debug menu doesn't reliably apply sandbox changes
@@ -228,13 +251,13 @@ that's what the in-game cases are for.
 
 | # | Case | Last run |
 |---|---|---|
-| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with eleven options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: zombie death splat on hit in multiplayer", "Fix: fluid left over after transferring", "Tweak: walk through the Advanced Forge's bucket", "Fix: eating all of a partly eaten item", "Fix: missing tooltips in Options > Mods", "Fix: canceled key changes in Options". Each shows its tooltip on hover. | |
+| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with twelve options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: zombie death splat on hit in multiplayer", "Fix: fluid left over after transferring", "Tweak: walk through the Advanced Forge's bucket", "Fix: eating all of a partly eaten item", "Fix: missing tooltips in Options > Mods", "Fix: canceled key changes in Options", "Fix: placing the picked furniture". Each shows its tooltip on hover. | |
 | O2 | **Aim toggle off.** Untick the aim toggle option: right-click held for 1 s and released leaves the character aiming (vanilla, as in A1). | |
 | O3 | **Seasoning fix off.** Untick "list each seasoning once": one "Salt (Spice)" entry per shaker, next to each other, and all seasoning entries still come after the vegetables. | |
 | O4 | **Seasonings last off.** Untick that tweak only: one entry per seasoning, in one alphabetical list with the vegetables. | |
 | O8 | **Alphabetical off.** Untick that tweak only: vegetables first, then seasonings, each group in the same order as with the mod off. Then untick seasonings last too: the same order as with the mod off, but each seasoning listed once. | |
 | O9 | **Poison warning off.** Untick "mark known poison" only: S18's mushrooms show one entry with no mark, as in vanilla. | |
-| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, F2, G2, P2, T8, K7, K16), and the save's sandbox settings show the page with all eleven ticked. | |
+| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, F2, G2, P2, T8, K7, K16, U2), and the save's sandbox settings show the page with all twelve ticked. | |
 | O7 | **Multiplayer.** `SeasoningsLast = false` in the server's `servertest_SandboxVars.lua`: a client sees each seasoning once, mixed with the vegetables. Set it back to `true`: seasonings last again. | |
 | O10 | **Death effects off.** `DeathEffects = false` in the server's `servertest_SandboxVars.lua`: kills on a client play on landing, as in D1. Set it back to `true`: on contact again (D2). | |
 | O11 | **Fluid transfer fix off.** Untick "fluid left over after transferring": F1's 330 ml and 3 ml leftover come back with the mod on. | |
@@ -242,6 +265,7 @@ that's what the in-game cases are for.
 | O13 | **Partly eaten fix off.** Untick "eating all of a partly eaten item": P2's eat takes a full jar's time, and P3's eats the whole jar, as in P1. | |
 | O14 | **Mod option tooltips off.** Untick "missing tooltips in Options > Mods" and load the save: in the game, the slider and the combo box show no tooltip (T1), and the Shift hint still shows. Quit to the main menu: both show theirs again (T2, T4). | |
 | O15 | **Key cancel off.** Untick "canceled key changes in Options" and load the save: in the game, K1's and K12's changed keys stay on the page after No. Quit to the main menu: K2 and K13 pass again. | |
+| O16 | **Picked furniture off.** Untick "placing the picked furniture": placing C places A, as in U1. | |
 
 ## All
 

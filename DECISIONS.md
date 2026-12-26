@@ -436,3 +436,20 @@ text, so an emoji or added word would break links to the entry.
   and some mods change those for a while).
 - **By:** Fungusfriend (the fix, in Reishi Balm, for every mod, and covering the game's keys); Claude (one entry for the
   screen, the modifiers, remembering the game's keys, the option's name), not yet reviewed by Fungusfriend
+
+### Picked furniture fix: the picked one of several that look the same is placed
+
+- **Date:** 2026-12-26
+- **Decision:** A bug fix (`shared/ReishiBalm/PickedFurniture.lua` and `server/ReishiBalm/PickedFurnitureCursor.lua`)
+  for all one-tile furniture: the item that was right-clicked, dragged out, or chosen with R is the one that's placed,
+  and rotating a piece of furniture doesn't swap it for a carried one. The cursor remembers its item by ID, and
+  `findInInventory` returns it while it's placed. If it's gone by then, nothing is placed. Furniture of several tiles is
+  left to vanilla. Sandbox option `PickedFurniture` ("Fix: placing the picked furniture"), default on; Lua flag
+  `ReishiBalm.PickedFurniture.enabled`. `modversion=` 0.13.0 (MINOR).
+- **Reason:** Vanilla takes the first item that looks the same, whatever settings it has. Radios that look the same are
+  hard to tell apart in the furniture menu, but R goes through all of them, so each one should count as unique. It was
+  first built for Item Personalization's radios, but it's a vanilla bug that has nothing to do with that mod.
+- **Rejected:** Keeping it in Item Personalization, for radios and TVs only; having that mod require Reishi Balm.
+- **By:** Fungusfriend (treating each radio as unique, moving the fix here, covering other one-tile furniture); Claude
+  (how it works, placing nothing if the item is gone, leaving out furniture of several tiles, the option's name), not
+  yet reviewed by Fungusfriend

@@ -21,5 +21,7 @@
     "Sandbox_ReishiBalm_ModOptionTooltips": "Fix: missing tooltips in Options > Mods",
     "Sandbox_ReishiBalm_ModOptionTooltips_tooltip": "Bug fix. On the Mods page of the options screen, sliders and combo boxes show the tooltip their mod gave them when you hover over them, as tick boxes do. Applies during a game; in the main menu the fix is always on. Off: vanilla, where those tooltips never show.",
     "Sandbox_ReishiBalm_KeyCancel": "Fix: canceled key changes in Options",
-    "Sandbox_ReishiBalm_KeyCancel_tooltip": "Bug fix. On the Key Bindings and Mods pages of the options screen, a key you change goes back to the saved one if you leave without applying. Applies during a game; in the main menu the fix is always on. Off: vanilla, where the changed key stays on the page and is saved the next time you apply anything."
+    "Sandbox_ReishiBalm_KeyCancel_tooltip": "Bug fix. On the Key Bindings and Mods pages of the options screen, a key you change goes back to the saved one if you leave without applying. Applies during a game; in the main menu the fix is always on. Off: vanilla, where the changed key stays on the page and is saved the next time you apply anything.",
+    "Sandbox_ReishiBalm_PickedFurniture": "Fix: placing the picked furniture",
+    "Sandbox_ReishiBalm_PickedFurniture_tooltip": "Bug fix. With several radios, lamps, mannequins, or other one-tile furniture that look the same, the one you right-click, drag out, or choose with the rotate key is the one that's placed, with its own settings, and rotating one doesn't swap it for one you carry. Off: vanilla, which places the first one in your inventory."
 }
