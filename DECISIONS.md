@@ -473,3 +473,15 @@ text, so an emoji or added word would break links to the entry.
 - **By:** Fungusfriend (the fix, a popup once the request has gone through, relaying refusals, both under one option);
   Claude (halo text, the arrival report, ignoring answers nobody asked for, the wording, and the option's name), not yet
   reviewed by Fungusfriend
+
+### Stay compatible with Unofficial Project Zomboid Patch
+
+- **Date:** 2026-12-31
+- **Decision:** If Reishi Balm is released as its own mod, it's kept compatible with
+  [Unofficial Project Zomboid Patch](https://github.com/Logovore/Unofficial-Project-Zomboid-Patch) (UPZP), and overlap
+  with its fixes is avoided. `TESTING.md` case B2 tests both together.
+- **Reason:** The mods don't currently overlap, so they should work alongside each other. Their testing methods, code
+  standards, and scope differ, which is enough to keep them separate.
+- **Rejected:** Contributing Reishi Balm's fixes to UPZP: it's only a few days old, with many fixes made in a
+  short time, so it's too early to rely on it.
+- **By:** Fungusfriend

@@ -6,6 +6,9 @@
 .\tests\run-tests.ps1
 ```
 
+Needs LuaJIT. The tests that load the game's own Lua find the install through pz-tools, or `-GameDir`; without it, they
+use a model of the game's code or are skipped.
+
 Runs every `tests\test_*.lua`. They model vanilla (the aim toggle and the hit and death code from the build 42
 bytecode, a reduced evolved-recipe menu) and check each fix against it; the fluid transfer tests load the game's own
 `ISFluidTransferUI.lua` and `ISFluidTransferAction.lua` from the install; the forge bucket tests check the sprite
@@ -161,7 +164,7 @@ the game calls work: that's what the in-game cases are for.
 | P5 | **Finishing.** Option on. Half a jar, Eat > All, let it finish: the jar is finished (Empty Jar). Cancel another one just before the bar fills (over 95%): finished too, as in vanilla. | |
 | P6 | **1/4 unchanged.** Option on. Half a jar, Eat > 1/4: as long as with the option off; cancel at half: about 6 hunger eaten (18 left). No log line. | |
 | P7 | **Queued.** Option on. A full jar: Eat > 1/2, and while it runs, Eat > All on the same jar, so it's queued. Cancel the All at half: about half of the 24 left is eaten, and the jar stays. `console.txt` has `PartlyEaten: canceled eat of Base.CannedPotato_Open: percentage 1.000 lowered to 0.500`. The All takes a full jar's time (a known limit). | |
-| P8 | **Open and eat.** Option on. An unopened Jar of Potatoes: Open and Eat > 1/2 opens it and eats half, as with the option off. No log line. | |
+| P8 | **Open and eat.** Option on. An unopened Jar of Potatoes, Open and Eat > 1/2. In multiplayer (dedicated server): the jar is opened and half is eaten (24 hunger left). In single player: the jar is opened, but nothing is eaten (48 left), a vanilla bug: `RecipeCodeOnCreate.openAndEat` divides 50 by 100 as whole numbers, which gives 0 (build 27379912). Both are the same with the option off. No `PartlyEaten` log line. With Unofficial Project Zomboid Patch, single player eats half too ([B2](#case-b2-with-unofficial-project-zomboid-patch)). | |
 | P9 | **Multiplayer.** Dedicated server with the mod in its mod list. P2, P3, and P4 on a client; then relog: the jar from P3 still has its 12 or so hunger. The server's `console.txt` has the `PartlyEaten` lines (server started with `-Ddebug`). | |
 | P10 | **Snack, Dine, Gorge.** Both mods in the mod list, Snack, Dine, Gorge after Reishi Balm or before it. Half a jar, its Gorge option: takes about half as long as Gorge on a full jar; cancel at half: the jar stays, about half of what was left eaten. Taste still takes its long time and a token bite. In multiplayer too. | |
 
@@ -293,6 +296,36 @@ the game calls work: that's what the in-game cases are for.
 | # | Case | Last run |
 |---|---|---|
 | B1 | **No errors.** Search `console.txt` for `ReishiBalm`, `ERROR`, and `tried to call nil`. No `isn't available in this build` line. | |
+| B2 | [With Unofficial Project Zomboid Patch](#case-b2-with-unofficial-project-zomboid-patch) | |
+
+### Case B2: With Unofficial Project Zomboid Patch
+
+Both mods work together, in either load order. The one game function both change is `ISEatFoodAction:new` (Reishi Balm's
+partly eaten fix, and UPZP's Open and Eat fix). They also change different parts of the mod options and the cooking
+menus. Compared by reading the code of UPZP 0.3.7: compare again when it updates.
+
+**Setup:**
+
+- [Unofficial Project Zomboid Patch](https://steamcommunity.com/sharedfiles/filedetails/?id=3865878566) (UPZP, mod id
+  `UnofficialProjectZomboidPatch`), in a dev profile with a new save. Both mods' sandbox options at their defaults.
+- The setups of [Partly eaten](#partly-eaten), [Seasoning menu](#seasoning-menu), and [Key cancel](#key-cancel), plus
+  an unopened Jar of Potatoes.
+- Single player, started with `-debug`. Load order: UPZP first, then Reishi Balm.
+
+1. Open and Eat > 1/2 on the unopened jar, and let it finish: half is eaten (24 hunger left).
+2. Eat > All on that half jar, and cancel at half: the jar stays, with about 12 hunger left (6 to 18), as in P3.
+3. Open the pot's Stew menu, and add a vegetable, then a seasoning: one entry per seasoning, seasonings last, and each
+   adds the item named in its entry, as in S2 and S12.
+4. In Options > Mods, change another mod's slider and Apply. Then change a mod's key and leave with No. Restart the game:
+   the slider has its new value, and the key its old one, as in K2.
+5. Search `console.txt` for `ERROR` and `tried to call nil`: no errors from either mod.
+6. Swap the load order (Reishi Balm first, then UPZP), restart, and repeat steps 1 to 5.
+7. On a dedicated server with both mods in its mod list, repeat steps 1, 2, and 5 on a client, in both load orders (the
+   order of `Mods=`). Search the server's `console.txt` too.
+
+**Pass:** every step gives the same result in both load orders.
+
+**If it fails:** repeat the step with only one of the mods on, to see which one it comes from.
 
 ## Results
 

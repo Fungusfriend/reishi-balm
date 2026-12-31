@@ -470,18 +470,9 @@ can have changes that aren't released yet.
 
 ## Testing
 
-See [TESTING.md](TESTING.md). Offline tests: `.\tests\run-tests.ps1` (needs LuaJIT). They model vanilla's aim toggle
-and its hit and death code from the bytecode, and a reduced evolved-recipe menu, and check each fix
-against them. The fluid transfer tests load the game's own `ISFluidTransferUI.lua` and `ISFluidTransferAction.lua`
-from the install (found through pz-tools, or `-GameDir`); without it they use a model of the bug. The forge bucket
-tests check the sprite flags against a stub of the game's sprite manager. The partly eaten tests load the game's own
-`ISEatFoodAction.lua` (without it, a model of it) with a model of `IsoGameCharacter.Eat` from the
-bytecode. The mod option tooltip tests build and draw the page with the game's own `MainOptions.lua`, `ModOptions.lua`,
-and controls, on a model of the Java side of the UI; without the install they're skipped. The key cancel tests
-change, drop, and apply keys with the game's own options screen and key dialogs; they're skipped without it too, and
-so are the picked furniture tests, which use the game's own furniture cursor, placing action, and item search. The
-medical request tests run the game's own menu handler and window handlers (without it, models of them) on a model of
-the server and two clients.
+Offline tests (`.\tests\run-tests.ps1`, needs LuaJIT) check each fix and tweak outside the game, against the game's own
+Lua code where possible and models of the rest. They can't show that everything works in the game itself, so each one
+also has cases to run by hand in the game. See [TESTING.md](TESTING.md) for the cases and results.
 
 ## Contributing
 
