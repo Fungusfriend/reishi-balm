@@ -26,6 +26,25 @@ the game calls work: that's what the in-game cases are for.
   are on a dedicated server (pz-tools' `docs\MP-TEST-SETUP.md`, and `docs\MP-TWO-CLIENTS.md` for D6 and M1 to M9).
 - Start the game with `-debug` to see the `[ReishiBalm] ...` lines in `console.txt` each time a fix acts.
 
+## Reproduce the bug first
+
+Every bug fix has a case that shows the bug in vanilla, before the cases that test the fix. Without it, a pass can mean
+that the setup never triggered the bug, or that the game has fixed it.
+
+- **Cover each bug.** If a fix covers several bugs, or one that shows in several ways, each gets its own step or case.
+- **Write it as the first case of the fix's section,** named "Repro without the fix", with the exact steps and what
+  vanilla does wrong. The fix's own case repeats those steps, so that only the fix differs.
+- **Turn off only that fix,** with its sandbox option (restart after changing it). Turn the whole mod off if the bug
+  shows in the main menu, where sandbox options don't apply, or if another fix or tweak hides it.
+- **Run it on the same build and setup as the fix's cases,** before them, and record its result too. For a repro case,
+  "pass" means that the bug showed.
+- **If the bug doesn't show,** the fix's cases prove nothing. Check the setup first. If vanilla has fixed the bug, the
+  fix is retired (`DECISIONS.md`).
+- **After a game update,** run the repro cases again first.
+- **Offline tests** do the same where they can: show the bug on the game's own code or a model of it, then the fix.
+
+A tweak has no bug to reproduce. Its first case shows what vanilla does instead.
+
 ## Aim toggle
 
 - Options > Controls: **Toggle Left Control key to Aim** on. Aim binding at its default (Left Ctrl, alt right mouse).
@@ -234,6 +253,8 @@ the game calls work: that's what the in-game cases are for.
 | # | Case | Last run |
 |---|---|---|
 | U1 | **Repro without the fix.** Option off (O16). Place C: A is placed. | |
+| U13 | **Repro without the fix, rotating.** Option off (O16). A, B, and C all picked up facing the same way. Install one of them, facing that way too, and note its channel (vanilla places A, whichever one you pick). Rotate it once: it now has the channel of one that you carried, and the one you installed is in the inventory. | |
+| U14 | **Repro without the fix, R.** Option off (O16). U4's steps: with no press of R, one press, and two, A is placed each time. In between, pick it up, then drop all three and pick them up in the order A, B, C again: vanilla places the first one in the inventory. The cursor also loses the choice when the mouse gets to another square, but that can't be seen with radios that look the same. | |
 | U2 | **Right-click.** Option on. Place B, moving the mouse over several squares first. B is placed: its Device Options show its channel and volume. Pick it up, and do the same with A and C. | |
 | U3 | **Drag.** Drag C out of the inventory window onto the ground and click a square: C is placed. | |
 | U4 | **R.** Open the furniture menu's place mode with only the three radios. Move over a few squares, click: note which one is placed, and pick it up. Again, but press R once before moving: another one is placed. Press R twice: the third one. | |
