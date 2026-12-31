@@ -12,15 +12,15 @@ bytecode, a reduced evolved-recipe menu) and check each fix against it; the flui
 flags against a stub sprite manager; the partly eaten tests load the game's own `ISEatFoodAction.lua` with a model of
 `IsoGameCharacter.Eat`; the mod option tooltip tests build and draw the game's own Options > Mods page, on a model of
 the Java side of the UI; the key cancel tests use the game's own options screen and key dialogs; the picked furniture
-tests use the game's own furniture cursor and placing action. They don't prove
-the game calls work:
-that's what the in-game cases are for.
+tests use the game's own furniture cursor and placing action; the medical request tests use the game's own menu
+and window handlers, on a model of the server and two clients. They don't prove
+the game calls work: that's what the in-game cases are for.
 
 ## Setup
 
 - Deploy: `..\pz-tools\scripts\Deploy-PzMods.ps1 reishi-balm`, then restart the game.
-- Single player covers most cases. The death effects fix acts only in multiplayer, so its cases are on a
-  dedicated server (pz-tools' `docs\MP-TEST-SETUP.md`, and `docs\MP-TWO-CLIENTS.md` for D6).
+- Single player covers most cases. The death effects and medical request fixes act only in multiplayer, so their cases
+  are on a dedicated server (pz-tools' `docs\MP-TEST-SETUP.md`, and `docs\MP-TWO-CLIENTS.md` for D6 and M1 to M9).
 - Start the game with `-debug` to see the `[ReishiBalm] ...` lines in `console.txt` each time a fix acts.
 
 ## Aim toggle
@@ -243,6 +243,26 @@ that's what the in-game cases are for.
 | U11 | **Multiplayer.** Dedicated server with the mod in its mod list. U2, U4, and U5 on a client; then relog: each radio still has its own channel and volume. | |
 | U12 | **Item Personalization.** Both mods on. Name the radios `A`, `B`, and `C`, and mark each: U2 and U5, and each radio picked up has its own name and marking. | |
 
+## Medical request
+
+- A dedicated server with the mod in its mod list, joined by two clients, A and B, standing next to each other. Neither
+  character is Hemophobic: vanilla gives those no Medical Check option.
+- "Ask" means that A right-clicks B and picks Medical Check.
+- "Sent" is the text "Medical check request sent to (B's name)" above A's character, and "refused" is "(B's name) refused
+  the medical check", in the game's bad-highlight color (red by default).
+
+| # | Case | Last run |
+|---|---|---|
+| M1 | **Repro without the fix.** Option off (O17). Ask: B gets the window to accept, and A sees nothing. B refuses: A still sees nothing. | |
+| M2 | **Sent.** Option on. Ask: B gets the window, and A sees "sent" at about the same time. B sees no text. | |
+| M3 | **Refused.** Ask, and B clicks No: A sees "refused". B sees no text. | |
+| M4 | **Accepted.** Ask, and B clicks Yes: A does the check and the health window opens, as with the option off, with no "refused". | |
+| M5 | **Too far.** A opens the menu on B, B walks several tiles away, and A then picks Medical Check: A may walk to B, but B gets no window, and A sees no text. | |
+| M6 | **Late refusal.** Ask, then A walks out of B's sight, and B clicks No: A sees "refused". | |
+| M7 | **Asked again.** Ask, B refuses, ask again: "sent" shows again, and B can accept. | |
+| M8 | **Vehicle.** Both in the same car: M2 and M3. | |
+| M9 | **Disguise.** On a server that hides disguised names, B covers their face: M2 and M3 show the name that the health window's title shows, not B's real one. | |
+
 ## Sandbox options
 
 - Each case changes one option and restarts: "Apply Changes" in the debug menu doesn't reliably apply sandbox changes
@@ -251,13 +271,13 @@ that's what the in-game cases are for.
 
 | # | Case | Last run |
 |---|---|---|
-| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with twelve options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: zombie death splat on hit in multiplayer", "Fix: fluid left over after transferring", "Tweak: walk through the Advanced Forge's bucket", "Fix: eating all of a partly eaten item", "Fix: missing tooltips in Options > Mods", "Fix: canceled key changes in Options", "Fix: placing the picked furniture". Each shows its tooltip on hover. | |
+| O1 | **Page.** New game > Sandbox: a "Reishi Balm" page with thirteen options, all ticked: "Fix: right-click aiming with Toggle to Aim", "Fix: list each seasoning once", "Tweak: list seasonings after other ingredients", "Tweak: list ingredients alphabetically", "Tweak: mark known poison in the recipe menu", "Fix: zombie death splat on hit in multiplayer", "Fix: fluid left over after transferring", "Tweak: walk through the Advanced Forge's bucket", "Fix: eating all of a partly eaten item", "Fix: missing tooltips in Options > Mods", "Fix: canceled key changes in Options", "Fix: placing the picked furniture", "Fix: no sign that a medical check request was sent". Each shows its tooltip on hover. | |
 | O2 | **Aim toggle off.** Untick the aim toggle option: right-click held for 1 s and released leaves the character aiming (vanilla, as in A1). | |
 | O3 | **Seasoning fix off.** Untick "list each seasoning once": one "Salt (Spice)" entry per shaker, next to each other, and all seasoning entries still come after the vegetables. | |
 | O4 | **Seasonings last off.** Untick that tweak only: one entry per seasoning, in one alphabetical list with the vegetables. | |
 | O8 | **Alphabetical off.** Untick that tweak only: vegetables first, then seasonings, each group in the same order as with the mod off. Then untick seasonings last too: the same order as with the mod off, but each seasoning listed once. | |
 | O9 | **Poison warning off.** Untick "mark known poison" only: S18's mushrooms show one entry with no mark, as in vanilla. | |
-| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, F2, G2, P2, T8, K7, K16, U2), and the save's sandbox settings show the page with all twelve ticked. | |
+| O6 | **Existing save.** A save made without the mod: add the mod, load it. Every fix and tweak acts (A2, S2, S11, F2, G2, P2, T8, K7, K16, U2), and the save's sandbox settings show the page with all thirteen ticked. | |
 | O7 | **Multiplayer.** `SeasoningsLast = false` in the server's `servertest_SandboxVars.lua`: a client sees each seasoning once, mixed with the vegetables. Set it back to `true`: seasonings last again. | |
 | O10 | **Death effects off.** `DeathEffects = false` in the server's `servertest_SandboxVars.lua`: kills on a client play on landing, as in D1. Set it back to `true`: on contact again (D2). | |
 | O11 | **Fluid transfer fix off.** Untick "fluid left over after transferring": F1's 330 ml and 3 ml leftover come back with the mod on. | |
@@ -266,6 +286,7 @@ that's what the in-game cases are for.
 | O14 | **Mod option tooltips off.** Untick "missing tooltips in Options > Mods" and load the save: in the game, the slider and the combo box show no tooltip (T1), and the Shift hint still shows. Quit to the main menu: both show theirs again (T2, T4). | |
 | O15 | **Key cancel off.** Untick "canceled key changes in Options" and load the save: in the game, K1's and K12's changed keys stay on the page after No. Quit to the main menu: K2 and K13 pass again. | |
 | O16 | **Picked furniture off.** Untick "placing the picked furniture": placing C places A, as in U1. | |
+| O17 | **Medical request off.** `MedicalRequest = false` in the server's `servertest_SandboxVars.lua`: asking for a medical check and refusing it show no text, as in M1. Set it back to `true`: M2 and M3. | |
 
 ## All
 

@@ -139,6 +139,21 @@
 - `tests/test_picked_furniture.lua` runs the game's own cursor, action, and search on models of `new`,
   `placeMoveableInternal`, and `pickUpMoveableInternal`; skipped without the install.
 
+### Medical request (`shared\MedicalRequest.lua`, `client\MedicalRequestClient.lua`)
+- Depends on `ISWorldObjectContextMenu.onMedicalCheck` calling the global `requestMedicalCheck(target, requester)`, and
+  `ISHealthPanel:onAnswerMedicalCheckRequest` the global `rejectMedicalCheck(target, requester)` (both Java,
+  `LuaManager.GlobalObject`; they send a packet if either player `isRemote()`); on the events `RequestMedicalCheck` (on
+  the target's client) and `AcceptedMedicalCheck` (on the requester's); and on `HaloTextHelper.addText` / `addBadText`.
+  Checked against build 27379912. If vanilla shows that a request was sent, or passes refusals on, remove that half.
+- Vanilla's server drops a request silently when `MedicalRequests.isCheckForbidden` (over 2 tiles in x or y, 1 or more
+  in z), and `RejectMedicalCheckPacket.processServer` only closes the request. So the "sent" text waits for the target's
+  client to report the arrival.
+- Messages: client command, then server command, module `ReishiBalm`, `MedicalRequestArrived` / `MedicalRequestRefused`.
+  The server takes the target from the command's `player`, never from `args`. The requester's client ignores reports
+  without an entry in `pending`, removed on an answer: the server counts one answer per pair of players too.
+- `tests/test_medical_request.lua` runs the game's own menu and window handlers (models without the install) on a model
+  of the server and two clients.
+
 ### Partly eaten (`shared\PartlyEaten.lua`)
 - Depends on `ISEatFoodAction:new` setting `maxTime` from `ISEatFoodAction.getDuration` (base hunger × `percentage`),
   on `serverStop` calling `self:eat(item, progress)`, which passes `self.percentage * progress` (over 0.95 counts as 1)
