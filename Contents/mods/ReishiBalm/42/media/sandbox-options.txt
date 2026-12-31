@@ -95,3 +95,11 @@ option ReishiBalm.PickedFurniture
     page = ReishiBalm,
     translation = ReishiBalm_PickedFurniture,
 }
+
+option ReishiBalm.MedicalRequest
+{
+    type = boolean,
+    default = true,
+    page = ReishiBalm,
+    translation = ReishiBalm_MedicalRequest,
+}

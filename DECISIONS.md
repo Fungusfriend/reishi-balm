@@ -453,3 +453,35 @@ text, so an emoji or added word would break links to the entry.
 - **By:** Fungusfriend (treating each radio as unique, moving the fix here, covering other one-tile furniture); Claude
   (how it works, placing nothing if the item is gone, leaving out furniture of several tiles, the option's name), not
   yet reviewed by Fungusfriend
+
+### Medical request fix: the player who asks sees that it was sent, and refused
+
+- **Date:** 2026-12-30
+- **Decision:** A bug fix (`shared/ReishiBalm/MedicalRequest.lua` and `client/ReishiBalm/MedicalRequestClient.lua`).
+  The asked player's game reports when the request arrives and when it's refused, and the server passes that on to the
+  player who asked, who sees "Medical check request sent to (name)" and "(name) refused the medical check" above their
+  character, as the game's own halo text. The server takes who answered from the connection, and the asking player's
+  game ignores answers from anyone it didn't ask. One sandbox option for both, `MedicalRequest` ("Fix: no sign that a
+  medical check request was sent"), default on; Lua flag `ReishiBalm.MedicalRequest.enabled`. `modversion=` 0.14.0
+  (MINOR).
+- **Reason:** Vanilla gives the player who asks no feedback, so it looks like the request didn't work. Everyone on a
+  server with the mod has it, so the players' games can report back through the server. Waiting for the report means that
+  "sent" is only shown for a request that arrived.
+- **Rejected:** Showing "sent" as soon as the request leaves, with a copy of vanilla's distance limits (the server
+  doesn't confirm it); leaving refusals out as a known limit; a chat bubble (other players would see it); a message when
+  a request isn't answered for a while (the window stays open and can still be accepted).
+- **By:** Fungusfriend (the fix, a popup once the request has gone through, relaying refusals, both under one option);
+  Claude (halo text, the arrival report, ignoring answers nobody asked for, the wording, and the option's name), not yet
+  reviewed by Fungusfriend
+
+### Stay compatible with Unofficial Project Zomboid Patch
+
+- **Date:** 2026-12-31
+- **Decision:** If Reishi Balm is released as its own mod, it's kept compatible with
+  [Unofficial Project Zomboid Patch](https://github.com/Logovore/Unofficial-Project-Zomboid-Patch) (UPZP), and overlap
+  with its fixes is avoided. `TESTING.md` case B2 tests both together.
+- **Reason:** The mods don't currently overlap, so they should work alongside each other. Their testing methods, code
+  standards, and scope differ, which is enough to keep them separate.
+- **Rejected:** Contributing Reishi Balm's fixes to UPZP: it's only a few days old, with many fixes made in a
+  short time, so it's too early to rely on it.
+- **By:** Fungusfriend

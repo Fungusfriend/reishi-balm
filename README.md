@@ -24,6 +24,8 @@ Bug fixes:
   you leave without applying, instead of being saved the next time you apply something.
 - [Picked furniture](#picked-furniture): of several radios, lamps, or other one-tile furniture that look the same, the
   one you picked is the one that's placed, and rotating one doesn't swap it for one you carry.
+- [Medical request](#medical-request): in multiplayer, asking another player for a medical check says when the request
+  was sent, and when it's refused.
 
 Gameplay tweaks:
 
@@ -57,6 +59,7 @@ the game (or server) after changing one.
 | Fix: missing tooltips in Options > Mods | `ModOptionTooltips` | [Mod option tooltips](#mod-option-tooltips) |
 | Fix: canceled key changes in Options | `KeyCancel` | [Key cancel](#key-cancel) |
 | Fix: placing the picked furniture | `PickedFurniture` | [Picked furniture](#picked-furniture) |
+| Fix: no sign that a medical check request was sent | `MedicalRequest` | [Medical request](#medical-request) |
 
 Another mod can also turn them off in Lua, whatever the sandbox options say:
 
@@ -73,6 +76,7 @@ ReishiBalm.PartlyEaten.enabled = false
 ReishiBalm.ModOptionTooltips.enabled = false
 ReishiBalm.KeyCancel.enabled = false
 ReishiBalm.PickedFurniture.enabled = false
+ReishiBalm.MedicalRequest.enabled = false
 ```
 
 ## Aim toggle
@@ -423,6 +427,32 @@ vanilla's.
 - **Several tiles:** left to vanilla, which finds those items by name, with other code.
 - The cursor's panel still doesn't say which of the items it shows, other than by its position in R's order.
 
+## Medical request
+
+### The bug
+
+In multiplayer, **Medical Check** on another player sends them a request, and they get a window to accept or refuse it.
+The player who asked sees nothing until it's accepted, so it looks like the click did nothing. A refusal isn't passed on
+to them either, and a request between players too far apart (more than 2 tiles, or a floor) is dropped by the server
+without telling anyone (checked against build 27379912).
+
+### The fix
+
+The asked player's game reports back when the request arrives, and when it's refused, and the server passes that on to
+the player who asked. Above their character, and only on their screen, it shows "Medical check request sent to (name)"
+once the request has arrived, and "(name) refused the medical check" if it's refused. The name is the one the health
+window shows, so it doesn't give away a disguised player. The request, the window, and the check itself stay vanilla's.
+
+`MedicalRequest.lua` (`shared`) has the server's part, and `MedicalRequestClient.lua` the players': it wraps the game's
+`requestMedicalCheck` and `rejectMedicalCheck`, and listens for the event that opens the window.
+
+- No text means that the request didn't arrive, usually because the players are too far apart.
+- If the other player leaves the window open, or disconnects, nothing more shows.
+- With the fix on, the player who asked can tell a refusal from an unanswered request, which vanilla hides.
+- The server takes who refused from the connection, not from the message, and a player's game only shows answers from
+  someone it asked, so a modified client can't refuse for someone else or put texts on other players' screens.
+- In split screen on one PC nothing goes through the server, and the window opens right away, so no text shows.
+
 ## Retired fixes
 
 Fixes are removed once the game fixes their bug.
@@ -440,16 +470,9 @@ can have changes that aren't released yet.
 
 ## Testing
 
-See [TESTING.md](TESTING.md). Offline tests: `.\tests\run-tests.ps1` (needs LuaJIT). They model vanilla's aim toggle
-and its hit and death code from the bytecode, and a reduced evolved-recipe menu, and check each fix
-against them. The fluid transfer tests load the game's own `ISFluidTransferUI.lua` and `ISFluidTransferAction.lua`
-from the install (found through pz-tools, or `-GameDir`); without it they use a model of the bug. The forge bucket
-tests check the sprite flags against a stub of the game's sprite manager. The partly eaten tests load the game's own
-`ISEatFoodAction.lua` (without it, a model of it) with a model of `IsoGameCharacter.Eat` from the
-bytecode. The mod option tooltip tests build and draw the page with the game's own `MainOptions.lua`, `ModOptions.lua`,
-and controls, on a model of the Java side of the UI; without the install they're skipped. The key cancel tests
-change, drop, and apply keys with the game's own options screen and key dialogs; they're skipped without it too, and
-so are the picked furniture tests, which use the game's own furniture cursor, placing action, and item search.
+Offline tests (`.\tests\run-tests.ps1`, needs LuaJIT) check each fix and tweak outside the game, against the game's own
+Lua code where possible and models of the rest. They can't show that everything works in the game itself, so each one
+also has cases to run by hand in the game. See [TESTING.md](TESTING.md) for the cases and results.
 
 ## Contributing
 
